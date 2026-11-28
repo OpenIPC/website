@@ -10,10 +10,15 @@
 //
 //   this -> opener   {ns, t:'hello'}          until the opener answers
 //   opener -> this   {ns, t:'camera', name}   the opener's origin is the camera
-//   this -> opener   {ns, t:'open'}           a fresh /ws/webrtc socket, please
-//   opener -> this   {ns, t:'up'} / {ns, t:'down'}
+//   this -> opener   {ns, t:'open', sid}      a fresh /ws/webrtc socket, please
+//   opener -> this   {ns, t:'up', sid} / {ns, t:'down', sid}
 //   this -> opener   {ns, t:'send', data}     a text frame for the camera
-//   opener -> this   {ns, t:'recv', data}     a text frame from it
+//   opener -> this   {ns, t:'recv', sid, data} a text frame from it
+//
+// sid is this window's session number. The opener sends it back with every
+// word about that socket, so a late reply from a socket this window has
+// moved past cannot land in the session that replaced it. The opener forwards
+// only an offer with one audio section, and candidates.
 //   this -> opener   {ns, t:'state', s, why}  asking | live | on | off
 //   opener -> this   {ns, t:'stop'}           the Talk button was turned off
 //
@@ -194,7 +199,7 @@
     closePeer();
     clearTimeout(timer);
     timer = setTimeout(slow, CONNECT_MS);
-    post({ t: 'open' });
+    post({ t: 'open', sid: session });
   }
 
   function slow() {
@@ -230,7 +235,9 @@
     try {
       await p.setLocalDescription(await p.createOffer());
     } catch (e) {
-      finish('this browser could not start a session');
+      // Only this session's failure ends it: a peer a newer session replaced
+      // fails quietly.
+      if (my === session && p === pc) finish('this browser could not start a session');
       return;
     }
     if (my === session) send('offer', p.localDescription.sdp);
@@ -327,6 +334,8 @@
       return;
     }
     if (e.origin !== peer) return;
+    // A socket this window has moved past.
+    if ((m.t === 'up' || m.t === 'recv' || m.t === 'down') && m.sid !== session) return;
     if (m.t === 'up') negotiate();
     else if (m.t === 'recv') reply(m.data);
     else if (m.t === 'down') { if (state === 'live') finish('the camera’s page closed the connection'); }
