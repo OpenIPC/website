@@ -1152,3 +1152,72 @@ func TestAPagesVerdictIsLoggedUnderItsSession(t *testing.T) {
 		t.Errorf("%d reports taken on one share, want %d", accepted, MaxReportsPerShare)
 	}
 }
+
+// The talk window (talk.js) is one page on a host of its own, under a policy
+// that lets it run its own files and nothing else, and its worker may take
+// that origin. Every other host still gets the share page.
+func TestTheTalkWindowHasAHostOfItsOwn(t *testing.T) {
+	for host, want := range map[string]bool{
+		"talk.share.openipc.cloud": true, "TALK.share.openipc.cloud:443": true,
+		id + ".share.openipc.cloud": false, "share.openipc.cloud": false, "talkative.share.openipc.cloud": false,
+	} {
+		if talkHost(host) != want {
+			t.Errorf("talkHost(%q) = %v", host, !want)
+		}
+	}
+	_, srv := rig(t)
+	get := func(host, p string) (*http.Response, string) {
+		req, _ := http.NewRequest("GET", srv.URL+p, nil)
+		req.Host = host
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		return resp, string(b)
+	}
+	resp, body := get("talk.share.openipc.cloud", "/")
+	csp := resp.Header.Get("Content-Security-Policy")
+	if resp.StatusCode != 200 || csp != talkCSP {
+		t.Fatalf("talk page: %d %q", resp.StatusCode, csp)
+	}
+	for _, want := range []string{"script-src 'self';", "connect-src 'none'", "frame-ancestors 'none'"} {
+		if !strings.Contains(csp, want) {
+			t.Fatalf("talk policy lacks %q", want)
+		}
+	}
+	if resp.Header.Get("Permissions-Policy") != "microphone=(self), camera=(), geolocation=()" {
+		t.Fatalf("permissions: %q", resp.Header.Get("Permissions-Policy"))
+	}
+	// An opener policy would cut the window off from the page that carries
+	// its signalling.
+	if resp.Header.Get("Cross-Origin-Opener-Policy") != "" {
+		t.Fatal("the talk window must keep its opener")
+	}
+	m := regexp.MustCompile(`src="(/__share/v/[0-9a-f]{12}/talk\.js)"`).FindStringSubmatch(body)
+	c := regexp.MustCompile(`href="(/__share/v/[0-9a-f]{12}/talk\.css)"`).FindStringSubmatch(body)
+	if m == nil || c == nil || strings.Contains(body, "shell.js") {
+		t.Fatalf("the talk page names the wrong files:\n%s", body)
+	}
+	for _, p := range []string{m[1], c[1]} {
+		resp, _ := get("talk.share.openipc.cloud", p)
+		if resp.StatusCode != 200 || resp.Header.Get("Cache-Control") != "public, max-age=31536000, immutable" {
+			t.Fatalf("%s: %d %q", p, resp.StatusCode, resp.Header.Get("Cache-Control"))
+		}
+	}
+	resp, _ = get("talk.share.openipc.cloud", "/__share/talk-sw.js")
+	if resp.StatusCode != 200 || resp.Header.Get("Service-Worker-Allowed") != "/" {
+		t.Fatalf("talk worker: %d %q", resp.StatusCode, resp.Header.Get("Service-Worker-Allowed"))
+	}
+	for _, p := range []string{"/cgi-bin/live.cgi", "/__share/talk.html"} {
+		if resp, _ := get("talk.share.openipc.cloud", p); resp.StatusCode != 404 {
+			t.Fatalf("%s on the talk host: %d", p, resp.StatusCode)
+		}
+	}
+	// A share's host is still the share page.
+	resp, body = get(id+".share.openipc.cloud", "/")
+	if resp.StatusCode != 200 || !strings.Contains(body, "shell.js") || resp.Header.Get("Content-Security-Policy") != csp {
+		t.Fatalf("share page: %d %q", resp.StatusCode, resp.Header.Get("Content-Security-Policy"))
+	}
+}
