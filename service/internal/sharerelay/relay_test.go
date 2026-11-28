@@ -1178,12 +1178,12 @@ func TestTheTalkWindowHasAHostOfItsOwn(t *testing.T) {
 		return resp, string(b)
 	}
 	resp, body := get("talk.share.openipc.cloud", "/")
-	csp := resp.Header.Get("Content-Security-Policy")
-	if resp.StatusCode != 200 || csp != talkCSP {
-		t.Fatalf("talk page: %d %q", resp.StatusCode, csp)
+	pol := resp.Header.Get("Content-Security-Policy")
+	if resp.StatusCode != 200 || pol != talkCSP {
+		t.Fatalf("talk page: %d %q", resp.StatusCode, pol)
 	}
 	for _, want := range []string{"script-src 'self';", "connect-src 'none'", "frame-ancestors 'none'"} {
-		if !strings.Contains(csp, want) {
+		if !strings.Contains(pol, want) {
 			t.Fatalf("talk policy lacks %q", want)
 		}
 	}
