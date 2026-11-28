@@ -95,6 +95,41 @@ on its own is give it a name. In order:
 apply it with `push.sh --apply`. Then restart the openipc.kz relay so cameras
 move over.
 
+## The talk window: talk.share.openipc.cloud
+
+The same role serves one more page, on a host of its own: the window a
+camera's plain-HTTP Live page opens for Talk (OpenIPC/majestic-webui#762). A
+browser gives a microphone only to a secure page, and most cameras have no
+certificate. A popup is a top-level window, so this one is a secure context
+whatever opened it. It holds the microphone and a sound-only WebRTC session
+with the camera. The camera's page carries that session's signalling over its
+own `/ws/webrtc` socket, in `postMessage` frames, and the audio goes straight
+to the camera on the local network. Nothing of a talk session passes through
+this host: it serves the page and nothing else. `static/talk.js` has the
+message table and the reasoning.
+
+- **Nothing to set up.** `*.share.openipc.cloud` already has the DNS name and
+  the wildcard certificate, and both vhosts pass every name in it to the relay
+  with its Host. `talkHost` in `server.go` answers `/` on `talk.` with the
+  window and 404s every other page path, so no camera page a share carries
+  opens under that name.
+- **Its policy is its own** (`talkCSP`): its script, style and service worker
+  only, no inline script, and no connection anywhere, this site included.
+  It is not frameable, and the microphone is for that page alone. It has **no
+  opener policy**, because the window is useless cut off from the camera page
+  that carries its signalling.
+- **The audio stays on the local network.** The peer connection gets no ICE
+  servers, and every camera candidate off a private, link-local, CGNAT or ULA
+  address is dropped, trickled or written into the answer alike. Any http://
+  page can open the window, so this is what stops it being a microphone for
+  them.
+- **A camera with no Internet** still gets the window it last had:
+  `talk-sw.js` keeps the last copy fetched, network first.
+- **Check:**
+  - `curl -sI https://talk.share.openipc.cloud/` answers 200 with the talk policy.
+  - `curl -so /dev/null -w '%{http_code}' https://talk.share.openipc.cloud/cgi-bin/live.cgi` answers 404.
+  - Then press Talk on an http:// camera's Live page.
+
 ## Settings
 
 In `/srv/www/.env.go-<env>`, all optional:

@@ -23,6 +23,25 @@ const csp = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'
 	"connect-src 'self'; worker-src 'self' blob:; frame-src 'self'; frame-ancestors 'none'; " +
 	"base-uri 'self'; form-action 'self'"
 
+// The talk window's policy (talk.js): its own script, style and worker, and
+// nothing else -- no inline script, no connection anywhere, not even to this
+// site. Its signalling goes through the camera page that opened it, and its
+// media is a peer connection, which no fetch directive governs. Not
+// frameable, and the microphone is for this page alone. No opener policy:
+// the window is useless without the opener that carries its signalling.
+const talkCSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " +
+	"connect-src 'none'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
+// talkHost reports whether a request is for the talk window's own host,
+// talk.<share domain>: a name of its own, so its microphone grant and storage
+// belong to no share, and a share id never has that shape (16 hex digits).
+func talkHost(host string) bool {
+	if h, _, ok := strings.Cut(host, ":"); ok {
+		host = h
+	}
+	return strings.HasPrefix(strings.ToLower(host), "talk.")
+}
+
 // The share page's scripts are the same bytes until the next deploy, and a
 // guest may be a phone on the far side of two proxies: every request is a
 // round trip or three. So the page names its scripts under a path that
@@ -67,6 +86,16 @@ func renderShell(sub fs.FS, ver string) []byte {
 	return []byte(page)
 }
 
+// renderTalk names the talk window's script and style under the version, as
+// renderShell does the share page's.
+func renderTalk(sub fs.FS, ver string) []byte {
+	b, _ := fs.ReadFile(sub, "talk.html")
+	base := versioned + ver + "/"
+	page := strings.Replace(string(b), `src="/__share/talk.js"`, `src="`+base+`talk.js"`, 1)
+	page = strings.Replace(page, `href="/__share/talk.css"`, `href="`+base+`talk.css"`, 1)
+	return []byte(page)
+}
+
 // Handlers are the share role's routes, keyed as the routes table names them.
 func Handlers(h *Hub, ice ICE) map[string]http.Handler {
 	if ice.Live == nil {
@@ -75,6 +104,7 @@ func Handlers(h *Hub, ice ICE) map[string]http.Handler {
 	sub, _ := fs.Sub(static, "static")
 	ver := version(sub)
 	page := renderShell(sub, ver)
+	talkPage := renderTalk(sub, ver)
 	etag := `"` + ver + `"`
 	files := http.FileServerFS(sub)
 	assets := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -89,13 +119,13 @@ func Handlers(h *Hub, ice ICE) map[string]http.Handler {
 			}
 		}
 		name := path.Base(r.URL.Path)
-		if _, err := fs.Stat(sub, name); err != nil || name == "index.html" {
+		if _, err := fs.Stat(sub, name); err != nil || name == "index.html" || name == "talk.html" {
 			http.NotFound(w, r)
 			return
 		}
 		w.Header().Set("Cache-Control", cache)
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		if name == "sw.js" {
+		if name == "sw.js" || name == "talk-sw.js" {
 			// Served from /__share/ and in charge of the whole origin.
 			w.Header().Set("Service-Worker-Allowed", "/")
 		}
@@ -108,6 +138,30 @@ func Handlers(h *Hub, ice ICE) map[string]http.Handler {
 	// here and reopens it.
 	shell := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
+		if talkHost(r.Host) {
+			// The talk window is one page, at /: no other page is there, so
+			// no camera page a share carries opens under this name. (The
+			// relay's own endpoints read the share from the host, and
+			// refuse this one.)
+			if r.URL.Path != "/" {
+				http.NotFound(w, r)
+				return
+			}
+			h.Set("Content-Type", "text/html; charset=utf-8")
+			h.Set("Cache-Control", "no-cache")
+			h.Set("ETag", etag)
+			h.Set("Content-Security-Policy", talkCSP)
+			h.Set("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
+			h.Set("Referrer-Policy", "no-referrer")
+			h.Set("X-Content-Type-Options", "nosniff")
+			h.Set("X-Robots-Tag", "noindex")
+			if inm := r.Header.Get("If-None-Match"); inm != "" && strings.Contains(inm, etag) {
+				w.WriteHeader(http.StatusNotModified)
+				return
+			}
+			_, _ = w.Write(talkPage)
+			return
+		}
 		h.Set("Content-Type", "text/html; charset=utf-8")
 		h.Set("Cache-Control", "no-cache")
 		h.Set("ETag", etag)

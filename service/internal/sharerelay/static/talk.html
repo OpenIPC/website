@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Talk to the camera · OpenIPC</title>
+<link rel="stylesheet" href="/__share/talk.css">
+</head>
+<body>
+<main>
+  <h1>Talk to the camera</h1>
+  <p class="camera"><b id="camera">Waiting for the camera’s page…</b><br><span id="origin" class="muted"></span></p>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div class="acts">
+    <button type="button" id="start" hidden>Start talking</button>
+    <button type="button" id="stop" hidden>Stop</button>
+  </div>
+  <p class="muted small">The camera’s page is plain HTTP, and a browser gives a microphone only to a secure page. This window holds the microphone and sends your voice straight to the camera on your network; it does not pass through OpenIPC. Closing it stops talking.</p>
+  <p class="small" id="forget-row" hidden><a href="#" id="forget">Ask before talking to this camera again</a></p>
+</main>
+<script src="/__share/talk.js"></script>
+</body>
+</html>
