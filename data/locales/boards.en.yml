@@ -898,3 +898,17 @@ en:
       sym_pending: 'Waiting for its backtrace (tried {n} times)'
       sym_failed: 'No backtrace'
       probable: 'probable'
+
+    samples:
+      title: 'Training samples'
+      lede: 'Let your cameras and recorders help train the models they run: plate reading, people and vehicles. Get a code here and enter it in the camera''s dataset settings (dataset.code) or the recorder''s Training samples settings; it is used once.'
+      privacy: 'They send frames their models were unsure about. The pictures are not blurred: they show the plates, cars and people your cameras saw. No one at OpenIPC reviews or labels them: its training machines label them with larger models. They are never published.'
+      code_get: 'Get an enrolment code'
+      code_hint: 'Valid for a day; a new code makes the earlier one stop working.'
+      none: 'No camera sends samples yet.'
+      count: '{count} sent, {today} today'
+      revoke: 'Stop this one'
+      revoked: 'stopped'
+      delete_all: 'Delete everything they sent'
+      delete_confirm: 'Delete every sample your cameras sent? This cannot be undone.'
+      deleted: '{count} deleted.'

@@ -17,6 +17,7 @@ import (
 	"github.com/OpenIPC/website/service/internal/boards"
 	"github.com/OpenIPC/website/service/internal/crashes"
 	"github.com/OpenIPC/website/service/internal/reports"
+	"github.com/OpenIPC/website/service/internal/samples"
 	"github.com/OpenIPC/website/service/internal/wallstars"
 )
 
@@ -57,6 +58,8 @@ type API struct {
 	Wall *wallstars.Store
 	// Crashes is the kernel crashes cameras sent, and their stars.
 	Crashes  *crashes.API
+	// Samples is what enrolled cameras sent to train their models on.
+	Samples *samples.Store
 	Telegram *Telegram
 	GitHub   *GitHub
 	Mail     Mailer
@@ -110,6 +113,11 @@ func (a *API) Handlers() map[string]http.Handler {
 	}
 	if a.Crashes != nil {
 		for k, v := range a.crashHandlers() {
+			h[k] = v
+		}
+	}
+	if a.Samples != nil {
+		for k, v := range a.sampleHandlers() {
 			h[k] = v
 		}
 	}

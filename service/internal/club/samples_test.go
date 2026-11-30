@@ -1,0 +1,246 @@
+package club
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"encoding/json"
+	"mime/multipart"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"github.com/OpenIPC/website/service/internal/samples"
+)
+
+// withSamples gives the env's club the samples, and mounts the cameras'
+// addresses beside the club's, as main does.
+func (e *env) withSamples(t *testing.T) *samples.Store {
+	t.Helper()
+	st := &samples.Store{DB: e.pool, Root: t.TempDir()}
+	e.api.Samples = st
+	e.mux = http.NewServeMux()
+	for k, h := range e.api.Handlers() {
+		e.mux.Handle(k, h)
+	}
+	for k, h := range (&samples.API{Store: st, Log: quiet()}).Handlers() {
+		e.mux.Handle(k, h)
+	}
+	return st
+}
+
+func (b *browser) enrol(t *testing.T, code string) (int, map[string]any) {
+	t.Helper()
+	form := url.Values{"code": {code}, "mac": {"00:11:22:33:44:55"}, "name": {"gate"}}
+	rec := b.do(t, "POST", "/api/v1/samples/enrol", strings.NewReader(form.Encode()), "application/x-www-form-urlencoded")
+	var out map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	return rec.Code, out
+}
+
+var jpeg = append([]byte{0xFF, 0xD8, 0xFF, 0xE0}, bytes.Repeat([]byte{1}, 100)...)
+
+const sum64 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+// A sample from two made-up models nobody told the site about: a detector
+// of fire (boxes) and, on its box, a classifier of cats and dogs. Nothing
+// in the site knows either: it handles their output types.
+func sampleDoc() string {
+	return `{"schema": 1, "time": "2026-11-30T22:14:05+03:00",
+	 "device": {"soc": "ssc378de"}, "scene": {"ir": true},
+	 "frame": {"w": 3840, "h": 2160, "file": "frame.jpg"},
+	 "stages": [
+	  {"id": "s0", "model": {"name": "fire-det", "rev": 3, "files": {"fire.img": "` + sum64 + `"}},
+	   "output": "boxes", "labels": ["fire"],
+	   "result": [{"box": [10, 20, 30, 40], "label": "fire", "score": 0.41}],
+	   "logic": {"name": "detect", "rev": 5, "decision": "below_threshold"}},
+	  {"id": "s1", "parent": {"stage": "s0", "item": 0},
+	   "model": {"name": "catdog", "rev": 1, "files": {"catdog.img": "` + sum64 + `"}},
+	   "output": "classes", "labels": ["cat", "dog"], "input": {"file": "regions/1.jpg"},
+	   "result": [{"label": "cat", "score": 0.52}]}
+	 ],
+	 "trigger": {"stage": "s0", "why": "uncertain"}}`
+}
+
+func (e *env) upload(t *testing.T, token, doc string, parts map[string][]byte) (int, map[string]any) {
+	t.Helper()
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	w, _ := mw.CreateFormFile("sample", "sample.json")
+	_, _ = w.Write([]byte(doc))
+	for name, data := range parts {
+		field := "region"
+		if name == "frame.jpg" {
+			field = "frame"
+		}
+		w, _ := mw.CreateFormFile(field, name)
+		_, _ = w.Write(data)
+	}
+	_ = mw.Close()
+	b := e.browser("198.51.100.9")
+	req := strings.NewReader(body.String())
+	rec := b.doWith(t, "POST", "/api/v1/samples", req, mw.FormDataContentType(), "Bearer "+token)
+	var out map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	return rec.Code, out
+}
+
+func TestSamplesFromAnEnrolledCameraGoOnlyToTheTrainingAndTheOwnerDeletesThem(t *testing.T) {
+	e := newEnv(t)
+	st := e.withSamples(t)
+	owner := e.signedIn(t, 101, "owner", "203.0.113.1")
+
+	code, out := owner.json(t, "POST", "/api/v1/club/samples/code", nil)
+	if code != http.StatusOK || !strings.HasPrefix(out["code"].(string), "data-") {
+		t.Fatalf("code: %d %v", code, out)
+	}
+	camera := e.browser("198.51.100.9")
+	if c, _ := camera.enrol(t, "data-zzzz-zzzz"); c != http.StatusForbidden {
+		t.Fatalf("an unknown code enrols: %d", c)
+	}
+	c, enrolled := camera.enrol(t, out["code"].(string))
+	if c != http.StatusOK || len(enrolled["token"].(string)) != 64 {
+		t.Fatalf("enrol: %d %v", c, enrolled)
+	}
+	if c, _ := camera.enrol(t, out["code"].(string)); c != http.StatusForbidden {
+		t.Fatalf("a code enrols twice: %d", c)
+	}
+	token := enrolled["token"].(string)
+	parts := map[string][]byte{"frame.jpg": jpeg, "regions/1.jpg": jpeg}
+
+	if c, _ := e.upload(t, strings.Repeat("0", 64), sampleDoc(), parts); c != http.StatusUnauthorized {
+		t.Fatalf("an unknown token sends: %d", c)
+	}
+	if c, out := e.upload(t, token, sampleDoc(), map[string][]byte{"frame.jpg": jpeg}); c != http.StatusUnprocessableEntity {
+		t.Fatalf("a named region not sent is taken: %d %v", c, out)
+	}
+	if c, _ := e.upload(t, token, sampleDoc(), map[string][]byte{"frame.jpg": []byte("not a jpeg at all"), "regions/1.jpg": jpeg}); c != http.StatusUnsupportedMediaType {
+		t.Fatalf("a frame that is no JPEG is taken: %d", c)
+	}
+	bad := strings.Replace(sampleDoc(), `"output": "classes"`, `"output": "smell"`, 1)
+	if c, _ := e.upload(t, token, bad, parts); c != http.StatusUnprocessableEntity {
+		t.Fatalf("an unknown output type is taken: %d", c)
+	}
+	c, sent := e.upload(t, token, sampleDoc(), parts)
+	if c != http.StatusCreated {
+		t.Fatalf("upload: %d %v", c, sent)
+	}
+	id := sent["id"].(string)
+	if _, err := os.Stat(filepath.Join(st.Root, id, "regions", "1.jpg")); err != nil {
+		t.Fatalf("the region is not stored: %v", err)
+	}
+
+	// The owner sees counts, never the samples; no address serves one to
+	// anybody, maintainers too: they go to the training machines.
+	_, mine := owner.json(t, "GET", "/api/v1/club/samples/mine", nil)
+	cams := mine["cameras"].([]any)
+	if len(cams) != 1 || cams[0].(map[string]any)["samples"].(float64) != 1 {
+		t.Fatalf("mine: %v", mine)
+	}
+	maint := e.githubIn(t, "maint", "203.0.113.7")
+	for _, path := range []string{"/api/v1/club/samples", "/api/v1/club/samples/" + id,
+		"/api/v1/club/samples/" + id + "/files/frame.jpg"} {
+		for _, b := range []*browser{owner, maint, e.browser("192.0.2.5")} {
+			if c := b.do(t, "GET", path, nil, "").Code; c != http.StatusNotFound && c != http.StatusMethodNotAllowed {
+				t.Fatalf("%s is served: %d", path, c)
+			}
+		}
+	}
+	var exported []string
+	if err := st.Export(context.Background(), "catdog", time.Time{}, func(x samples.Exported) error {
+		exported = append(exported, x.ID)
+		return nil
+	}); err != nil || len(exported) != 1 || exported[0] != id {
+		t.Fatalf("export for the training, by model: %v %v", exported, err)
+	}
+
+	// An upload received while the owner deletes everything is not kept
+	// after the delete: one that began before it is refused.
+	d, err := samples.Parse([]byte(sampleDoc()), map[string]bool{"frame.jpg": true, "regions/1.jpg": true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	camID0 := enrolled["camera"].(string)
+	var member string
+	if err := e.pool.QueryRow(context.Background(), `SELECT member_id FROM sample_cameras WHERE id = $1`, camID0).Scan(&member); err != nil {
+		t.Fatal(err)
+	}
+	before := time.Now().Add(-time.Second)
+	if _, err := st.Takedown(context.Background(), "", camID0, ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.Insert(context.Background(), camID0, member, d, []samples.Part{{Name: "frame.jpg", Data: jpeg},
+		{Name: "regions/1.jpg", Data: jpeg}}, before); !errors.Is(err, samples.ErrNoCamera) {
+		t.Fatalf("an upload begun before the delete is kept: %v", err)
+	}
+	if entries, _ := os.ReadDir(st.Root); len(entries) > 1 {
+		t.Fatalf("its pictures stay: %v", entries)
+	}
+	if c, out := e.upload(t, token, sampleDoc(), parts); c != http.StatusCreated {
+		t.Fatalf("an upload after the delete: %d %v", c, out)
+	}
+
+	// Two accounts of one person merged: the samples go with the cameras,
+	// nothing deleted.
+	other := e.signedIn(t, 202, "other", "203.0.113.2")
+	_, me2 := other.json(t, "GET", "/api/v1/club/me", nil)
+	into := me2["member"].(map[string]any)["id"].(string)
+	if err := pgx.BeginFunc(context.Background(), e.pool, func(tx pgx.Tx) error {
+		_, _, err := samples.MoveMember(context.Background(), tx, member, into)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	_, mine2 := other.json(t, "GET", "/api/v1/club/samples/mine", nil)
+	if cams := mine2["cameras"].([]any); len(cams) != 1 || cams[0].(map[string]any)["samples"].(float64) != 1 {
+		t.Fatalf("merged: %v", mine2)
+	}
+	if err := pgx.BeginFunc(context.Background(), e.pool, func(tx pgx.Tx) error {
+		_, _, err := samples.MoveMember(context.Background(), tx, into, member)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	// Revoked, the camera's token sends nothing; deleting removes it all.
+	camID := enrolled["camera"].(string)
+	if c, _ := owner.json(t, "POST", "/api/v1/club/samples/cameras/"+camID+"/revoke", nil); c != http.StatusOK {
+		t.Fatalf("revoke: %d", c)
+	}
+	if c, _ := e.upload(t, token, sampleDoc(), parts); c != http.StatusUnauthorized {
+		t.Fatalf("a revoked camera sends: %d", c)
+	}
+	if c, out := owner.json(t, "POST", "/api/v1/club/samples/delete", nil); c != http.StatusOK || out["deleted"].(float64) != 1 {
+		t.Fatalf("delete mine: %d %v", c, out)
+	}
+	if _, err := os.Stat(filepath.Join(st.Root, id)); !os.IsNotExist(err) {
+		t.Fatalf("the pictures outlive the delete: %v", err)
+	}
+	exported = nil
+	st.Export(context.Background(), "", time.Time{}, func(x samples.Exported) error {
+		exported = append(exported, x.ID)
+		return nil
+	})
+	if len(exported) != 0 {
+		t.Fatalf("a deleted sample is still exported: %v", exported)
+	}
+}
+
+// doWith is do with an Authorization header, as a camera sends.
+func (b *browser) doWith(t *testing.T, method, path string, body *strings.Reader, ct, authz string) *httptest.ResponseRecorder {
+	t.Helper()
+	req := httptest.NewRequest(method, site+path, body)
+	req.Header.Set("Content-Type", ct)
+	req.Header.Set("Authorization", authz)
+	req.RemoteAddr = b.ip + ":4000"
+	rec := httptest.NewRecorder()
+	b.e.mux.ServeHTTP(rec, req)
+	return rec
+}

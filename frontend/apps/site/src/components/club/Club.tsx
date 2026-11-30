@@ -18,6 +18,7 @@ import {
 } from '../../lib/club';
 import { size, waiting } from '../../lib/reports';
 import Cameras from './Cameras';
+import Samples from './Samples';
 import Crashes from './Crashes';
 import IpctoolCode from './IpctoolCode';
 import ClaimReport from './ClaimReport';
@@ -344,6 +345,7 @@ function MemberPage({ member, ways, locale, t, onChange }: {
           ? <Cameras data={cams} locale={locale} t={t} onChange={() => { void loadCams(); onChange(); }} />
           : !error && <div class="m-4 h-24 animate-pulse rounded bg-surface-alt" />}
         <Crashes locale={locale} t={t} onChange={onChange} />
+        <Samples t={t} />
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-hairline px-4 py-3">
           <h2 id="club-mine" class="m-0 text-lg font-semibold">{t('club.mine_title')}</h2>
           <span class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
