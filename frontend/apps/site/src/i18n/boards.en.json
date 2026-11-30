@@ -783,7 +783,7 @@
       "deleted": "{count} deleted.",
       "lede": "Let your cameras and recorders help train the models they run: plate reading, people and vehicles. Get a code here and enter it in the camera's dataset settings (dataset.code) or the recorder's Training samples settings; it is used once.",
       "none": "No camera sends samples yet.",
-      "privacy": "They send frames their models were unsure about. The pictures are not blurred: they show the plates, cars and people your cameras saw. Nobody looks through them: OpenIPC's training machines label them with larger models. They are never published.",
+      "privacy": "They send frames their models were unsure about. The pictures are not blurred: they show the plates, cars and people your cameras saw. No one at OpenIPC reviews or labels them: its training machines label them with larger models. They are never published.",
       "revoke": "Stop this one",
       "revoked": "stopped",
       "title": "Training samples"
