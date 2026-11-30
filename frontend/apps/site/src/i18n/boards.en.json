@@ -775,7 +775,7 @@
       "who_public": "Everyone, once published, with identifiers hashed"
     },
     "samples": {
-      "code_get": "Get a code",
+      "code_get": "Get an enrolment code",
       "code_hint": "Valid for a day; a new code makes the earlier one stop working.",
       "count": "{count} sent, {today} today",
       "delete_all": "Delete everything they sent",

@@ -34,7 +34,7 @@ test('a code is got, a camera stopped, and everything deleted', async () => {
   }));
   const { findByText, getByRole, findByTestId, queryByRole } = render(<Harness />);
   expect(await findByText('3 sent, 1 today')).toBeTruthy();
-  fireEvent.click(getByRole('button', { name: 'Get a code' }));
+  fireEvent.click(getByRole('button', { name: 'Get an enrolment code' }));
   expect((await findByTestId('sample-code')).textContent).toBe('data-ab12-cd34');
   fireEvent.click(getByRole('button', { name: 'Stop this one' }));
   expect(await findByText('stopped')).toBeTruthy();
