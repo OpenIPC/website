@@ -17,16 +17,13 @@ import (
 )
 
 const samplesUsage = `usage: openipc samples
-  list [--state s] [--model m] [--output o] [--why w] [--light l] [--logic name@rev] [--limit n]
-                                       the newest samples a filter picks (JSON)
-  stats [--days n]                     stages by model, logic revision, decision and light (JSON)
+  export --out dir [--model m] [--since 2026-12-01]
+                                       copy samples to dir for the training machines: samples.jsonl and <id>/ (pictures)
   takedown --member id | --camera k-... | --id s-... --note why
-                                       delete samples, rows and pictures
-  export --out dir [--model m] [--state accepted] [--since 2026-12-01]
-                                       copy samples to dir: samples.jsonl (document, labels) and <id>/ (pictures)`
+                                       delete samples, rows and pictures`
 
-// samplesCommand is `openipc samples ...`, run in the web container; the
-// review is on /club for maintainers.
+// samplesCommand is `openipc samples ...`, run in the web container: the
+// export the training job takes, and a takedown.
 func samplesCommand(ctx context.Context, cfg *config.Config, log *slog.Logger, args []string) error {
 	if len(args) == 0 {
 		return errors.New(samplesUsage)
@@ -39,14 +36,7 @@ func samplesCommand(ctx context.Context, cfg *config.Config, log *slog.Logger, a
 	st := &samples.Store{DB: pool, Root: cfg.SamplesRoot}
 
 	fs := flag.NewFlagSet("samples "+args[0], flag.ExitOnError)
-	state := fs.String("state", "", "new, accepted or rejected")
 	model := fs.String("model", "", "a model's name, or name@hash")
-	output := fs.String("output", "", "boxes, quads, text, classes or mask")
-	why := fs.String("why", "", "the trigger: uncertain, random, ...")
-	light := fs.String("light", "", "day, night or unknown")
-	logic := fs.String("logic", "", "name@rev of the logic after a stage")
-	limit := fs.Int("limit", 50, "at most this many")
-	days := fs.Int("days", 7, "the last this many days")
 	member := fs.String("member", "", "a member's id")
 	camera := fs.String("camera", "", "an enrolled camera, k-...")
 	id := fs.String("id", "", "a sample, s-...")
@@ -56,22 +46,7 @@ func samplesCommand(ctx context.Context, cfg *config.Config, log *slog.Logger, a
 	if _, err := parseInterleaved(fs, args[1:]); err != nil {
 		return err
 	}
-	enc := json.NewEncoder(os.Stdout)
-	enc.SetIndent("", "  ")
 	switch args[0] {
-	case "list":
-		list, err := st.List(ctx, samples.Filter{State: *state, Model: *model, Output: *output, Why: *why,
-			Light: *light, Logic: *logic, Limit: *limit})
-		if err != nil {
-			return err
-		}
-		return enc.Encode(list)
-	case "stats":
-		s, err := st.Stats(ctx, *days)
-		if err != nil {
-			return err
-		}
-		return enc.Encode(s)
 	case "takedown":
 		if *note == "" {
 			return errors.New("takedown: --note says why, for the record")
@@ -103,7 +78,7 @@ func samplesCommand(ctx context.Context, cfg *config.Config, log *slog.Logger, a
 		defer f.Close()
 		w := json.NewEncoder(f)
 		n := 0
-		err = st.Export(ctx, *model, *state, from, func(e samples.Exported) error {
+		err = st.Export(ctx, *model, from, func(e samples.Exported) error {
 			if err := copyDir(filepath.Join(cfg.SamplesRoot, e.ID), filepath.Join(*out, e.ID)); err != nil {
 				return err
 			}

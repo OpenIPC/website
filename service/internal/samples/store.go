@@ -41,7 +41,7 @@ var (
 )
 
 // Store is the samples' rows and files. Files live in Root/<id>/, outside
-// every other root, served only to maintainers.
+// every other root, never served: exported to the training machines.
 type Store struct {
 	DB   *pgxpool.Pool
 	Root string
@@ -228,12 +228,6 @@ func (s *Store) Insert(ctx context.Context, camera, member string, d *Doc, parts
 				return err
 			}
 		}
-		for _, l := range d.Labels {
-			if _, err := tx.Exec(ctx, `INSERT INTO sample_labels (sample_id, stage, item, label, source, by_member)
-				VALUES ($1, $2, $3, $4, 'owner', $5)`, id, l.Stage, l.Item, []byte(l.Value), member); err != nil {
-				return err
-			}
-		}
 		return nil
 	})
 	if err != nil {
@@ -274,16 +268,6 @@ func (s *Store) write(id string, doc []byte, parts []Part) error {
 	return nil
 }
 
-// Path is a sample's file, for a maintainer: "" when the name is not one.
-func (s *Store) Path(id, name string) string {
-	if !sampleIDRe.MatchString(id) || (name != "sample.json" && !fileRe.MatchString(name)) {
-		return ""
-	}
-	return filepath.Join(s.Root, id, name)
-}
-
-var sampleIDRe = regexp.MustCompile(`^s-[0-9a-z]{10}$`)
-
 // MyCamera is an enrolled camera, for its owner.
 type MyCamera struct {
 	ID         string     `json:"id"`
@@ -292,14 +276,12 @@ type MyCamera struct {
 	RevokedAt  *time.Time `json:"revoked_at,omitempty"`
 	Samples    int        `json:"samples"`
 	Today      int        `json:"today"`
-	Accepted   int        `json:"accepted"`
 }
 
 // Mine is the member's cameras and what each sent.
 func (s *Store) Mine(ctx context.Context, member string) ([]MyCamera, error) {
 	rows, err := s.DB.Query(ctx, `SELECT c.id, c.name, c.enrolled_at, c.revoked_at,
-			count(x.id), count(x.id) FILTER (WHERE x.received_at > now() - interval '1 day'),
-			count(x.id) FILTER (WHERE x.state = 'accepted')
+			count(x.id), count(x.id) FILTER (WHERE x.received_at > now() - interval '1 day')
 		FROM sample_cameras c LEFT JOIN samples x ON x.camera_id = c.id
 		WHERE c.member_id = $1 GROUP BY c.id ORDER BY c.enrolled_at`, member)
 	if err != nil {
@@ -307,7 +289,7 @@ func (s *Store) Mine(ctx context.Context, member string) ([]MyCamera, error) {
 	}
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (MyCamera, error) {
 		var c MyCamera
-		err := r.Scan(&c.ID, &c.Name, &c.EnrolledAt, &c.RevokedAt, &c.Samples, &c.Today, &c.Accepted)
+		err := r.Scan(&c.ID, &c.Name, &c.EnrolledAt, &c.RevokedAt, &c.Samples, &c.Today)
 		return c, err
 	})
 }
@@ -351,183 +333,36 @@ func (s *Store) Takedown(ctx context.Context, member, camera, id string) (int, e
 	return len(ids), nil
 }
 
-// Item is a sample in a maintainer's list.
-type Item struct {
-	ID         string          `json:"id"`
-	Camera     string          `json:"camera"`
-	ReceivedAt time.Time       `json:"received_at"`
-	Why        string          `json:"why"`
-	WhyStage   string          `json:"why_stage"`
-	Light      string          `json:"light"`
-	State      string          `json:"state"`
-	Models     []string        `json:"models"`
-	Labels     int             `json:"labels"`
-	Doc        json.RawMessage `json:"doc,omitempty"`
-}
-
-// Filter picks samples for a maintainer; empty fields match all.
-type Filter struct {
-	State, Model, Output, Why, Light, Logic string
-	Before                                  time.Time
-	Limit                                   int
-}
-
-// List is the samples a filter picks, newest first.
-func (s *Store) List(ctx context.Context, f Filter) ([]Item, error) {
-	if f.Limit <= 0 || f.Limit > 200 {
-		f.Limit = 50
-	}
-	if f.Before.IsZero() {
-		f.Before = time.Now().Add(time.Hour)
-	}
-	rows, err := s.DB.Query(ctx, `SELECT x.id, x.camera_id, x.received_at, x.why, x.why_stage, x.light, x.state,
-			array(SELECT DISTINCT model_key FROM sample_stages WHERE sample_id = x.id ORDER BY 1),
-			(SELECT count(*) FROM sample_labels WHERE sample_id = x.id)
-		FROM samples x
-		WHERE ($1 = '' OR x.state = $1) AND ($2 = '' OR x.why = $2) AND ($3 = '' OR x.light = $3)
-		  AND ($4 = '' OR EXISTS (SELECT 1 FROM sample_stages t JOIN sample_models m ON m.key = t.model_key
-		                          WHERE t.sample_id = x.id AND (m.name = $4 OR m.key = $4)))
-		  AND ($5 = '' OR EXISTS (SELECT 1 FROM sample_stages t WHERE t.sample_id = x.id AND t.output = $5))
-		  AND ($6 = '' OR EXISTS (SELECT 1 FROM sample_stages t WHERE t.sample_id = x.id AND t.logic_name || '@' || t.logic_rev = $6))
-		  AND x.received_at < $7
-		ORDER BY x.received_at DESC LIMIT $8`,
-		f.State, f.Why, f.Light, f.Model, f.Output, f.Logic, f.Before, f.Limit)
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (Item, error) {
-		var it Item
-		err := r.Scan(&it.ID, &it.Camera, &it.ReceivedAt, &it.Why, &it.WhyStage, &it.Light, &it.State, &it.Models, &it.Labels)
-		return it, err
-	})
-}
-
-// Get is one sample with its document and labels.
-func (s *Store) Get(ctx context.Context, id string) (*Item, []LabelRow, error) {
-	it := &Item{}
-	var doc []byte
-	err := s.DB.QueryRow(ctx, `SELECT id, camera_id, received_at, why, why_stage, light, state, doc,
-			array(SELECT DISTINCT model_key FROM sample_stages WHERE sample_id = $1 ORDER BY 1)
-		FROM samples WHERE id = $1`, id).Scan(&it.ID, &it.Camera, &it.ReceivedAt, &it.Why, &it.WhyStage, &it.Light,
-		&it.State, &doc, &it.Models)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, nil, nil
-	}
-	if err != nil {
-		return nil, nil, err
-	}
-	it.Doc = doc
-	rows, err := s.DB.Query(ctx, `SELECT stage, item, label, source, by_member, at FROM sample_labels WHERE sample_id = $1 ORDER BY id`, id)
-	if err != nil {
-		return nil, nil, err
-	}
-	labels, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (LabelRow, error) {
-		var l LabelRow
-		err := r.Scan(&l.Stage, &l.Item, &l.Value, &l.Source, &l.By, &l.At)
-		return l, err
-	})
-	it.Labels = len(labels)
-	return it, labels, err
-}
-
-// LabelRow is a label as stored.
-type LabelRow struct {
-	Stage  string          `json:"stage"`
-	Item   int             `json:"item"`
-	Value  json.RawMessage `json:"value"`
-	Source string          `json:"source"`
-	By     string          `json:"by"`
-	At     time.Time       `json:"at"`
-}
-
-// Decide accepts or rejects a sample for training.
-func (s *Store) Decide(ctx context.Context, id, state, by string) (bool, error) {
-	if state != "accepted" && state != "rejected" && state != "new" {
-		return false, errors.New("state: accepted, rejected or new")
-	}
-	t, err := s.DB.Exec(ctx, `UPDATE samples SET state = $2, decided_by = $3, decided_at = now() WHERE id = $1`, id, state, by)
-	return t.RowsAffected() == 1, err
-}
-
-// AddLabel records what a stage's item should have been.
-func (s *Store) AddLabel(ctx context.Context, id, stage string, item int, value json.RawMessage, source, by string) error {
-	if item < -1 || len(value) == 0 || len(value) > 4096 || !json.Valid(value) {
-		return errors.New("label: a stage's item (-1 for one it missed) and a JSON value of at most 4 KiB")
-	}
-	t, err := s.DB.Exec(ctx, `INSERT INTO sample_labels (sample_id, stage, item, label, source, by_member)
-		SELECT $1, $2, $3, $4, $5, $6 WHERE EXISTS (SELECT 1 FROM sample_stages WHERE sample_id = $1 AND stage = $2)`,
-		id, stage, item, []byte(value), source, by)
-	if err == nil && t.RowsAffected() == 0 {
-		return errors.New("no such sample or stage")
-	}
-	return err
-}
-
-// ModelStat is one model's samples by decision, for the dashboard.
-type ModelStat struct {
-	Model    string  `json:"model"`
-	Output   string  `json:"output"`
-	Logic    string  `json:"logic"`
-	Decision string  `json:"decision"`
-	Light    string  `json:"light"`
-	Samples  int     `json:"samples"`
-	AvgTop   float64 `json:"avg_top"`
-}
-
-// Stats is the last days' stages by model, logic revision, decision and light.
-func (s *Store) Stats(ctx context.Context, days int) ([]ModelStat, error) {
-	rows, err := s.DB.Query(ctx, `SELECT t.model_key, t.output, t.logic_name || '@' || t.logic_rev, t.decision, x.light,
-			count(*), coalesce(avg(t.top_score), 0)
-		FROM sample_stages t JOIN samples x ON x.id = t.sample_id
-		WHERE x.received_at > now() - make_interval(days => $1)
-		GROUP BY 1, 2, 3, 4, 5 ORDER BY 1, 3, 6 DESC`, days)
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (ModelStat, error) {
-		var m ModelStat
-		err := r.Scan(&m.Model, &m.Output, &m.Logic, &m.Decision, &m.Light, &m.Samples, &m.AvgTop)
-		return m, err
-	})
-}
-
-// Exported is one sample as training reads it: its document, its labels,
-// and where its files are.
+// Exported is one sample as training reads it: its document and where its
+// files are.
 type Exported struct {
 	ID     string          `json:"id"`
 	Camera string          `json:"camera"`
-	State  string          `json:"state"`
 	Light  string          `json:"light"`
 	Doc    json.RawMessage `json:"sample"`
-	Labels []LabelRow      `json:"labels"`
 	Dir    string          `json:"dir"`
 }
 
 // Export calls fn for each sample a model (by name or key, "" every one)
-// ran on since a time, in the given state ("" every one), oldest first.
-func (s *Store) Export(ctx context.Context, model, state string, since time.Time, fn func(Exported) error) error {
-	rows, err := s.DB.Query(ctx, `SELECT x.id, x.camera_id, x.state, x.light, x.doc,
-			coalesce((SELECT jsonb_agg(jsonb_build_object('stage', l.stage, 'item', l.item, 'value', l.label,
-				'source', l.source, 'by', l.by_member, 'at', l.at) ORDER BY l.id) FROM sample_labels l WHERE l.sample_id = x.id), '[]')
+// ran on since a time, oldest first: what the training machines take.
+func (s *Store) Export(ctx context.Context, model string, since time.Time, fn func(Exported) error) error {
+	rows, err := s.DB.Query(ctx, `SELECT x.id, x.camera_id, x.light, x.doc
 		FROM samples x
-		WHERE x.received_at >= $1 AND ($2 = '' OR x.state = $2)
-		  AND ($3 = '' OR EXISTS (SELECT 1 FROM sample_stages t JOIN sample_models m ON m.key = t.model_key
-		                          WHERE t.sample_id = x.id AND (m.name = $3 OR m.key = $3)))
-		ORDER BY x.received_at`, since, state, model)
+		WHERE x.received_at >= $1
+		  AND ($2 = '' OR EXISTS (SELECT 1 FROM sample_stages t JOIN sample_models m ON m.key = t.model_key
+		                          WHERE t.sample_id = x.id AND (m.name = $2 OR m.key = $2)))
+		ORDER BY x.received_at`, since, model)
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var e Exported
-		var doc, labels []byte
-		if err := rows.Scan(&e.ID, &e.Camera, &e.State, &e.Light, &doc, &labels); err != nil {
+		var doc []byte
+		if err := rows.Scan(&e.ID, &e.Camera, &e.Light, &doc); err != nil {
 			return err
 		}
 		e.Doc = doc
-		if err := json.Unmarshal(labels, &e.Labels); err != nil {
-			return err
-		}
 		e.Dir = e.ID
 		if err := fn(e); err != nil {
 			return err

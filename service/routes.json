@@ -406,36 +406,6 @@
   },
   {
     "role": "web",
-    "method": "GET",
-    "path": "/api/v1/club/samples"
-  },
-  {
-    "role": "web",
-    "method": "GET",
-    "path": "/api/v1/club/samples/stats"
-  },
-  {
-    "role": "web",
-    "method": "GET",
-    "path": "/api/v1/club/samples/{id}"
-  },
-  {
-    "role": "web",
-    "method": "GET",
-    "path": "/api/v1/club/samples/{id}/files/{name...}"
-  },
-  {
-    "role": "web",
-    "method": "POST",
-    "path": "/api/v1/club/samples/{id}/decision"
-  },
-  {
-    "role": "web",
-    "method": "POST",
-    "path": "/api/v1/club/samples/{id}/labels"
-  },
-  {
-    "role": "web",
     "method": "PUT",
     "path": "/api/v1/tools/{name}"
   },

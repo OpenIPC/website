@@ -318,11 +318,12 @@ restores the image but never the schema, so keep migrations additive.
   `POST /api/v1/samples/enrol` for its own token (stored as its sha256), and
   sends `POST /api/v1/samples` with it (multipart: `sample` = sample.json,
   `frame`, `region` with filename `regions/<n>.jpg`). Files in
-  `SAMPLES_ROOT/<id>/`, private: served only to maintainers under
-  `/api/v1/club/samples/{id}/files/`, never backed up. 500 samples and 50 MB
-  a camera a day. The owner revokes a camera and deletes all their samples
-  from `/club`; maintainers list, label, accept and see stats by model and
-  logic revision there; `openipc samples list|stats|takedown|export`.
+  `SAMPLES_ROOT/<id>/`, private, never served, never backed up. 500 samples and 50 MB
+  a camera a day. **No human in the loop:** nobody reviews, accepts or
+  labels samples, and no address serves one, maintainers' included; the
+  training machines take `openipc samples export` and label them with larger
+  models. The owner revokes a camera and deletes all their samples from
+  `/club`; `openipc samples takedown` for a request.
 - `internal/tools`, `internal/nfsro` — **ipctool for stock firmware**, which
   has no curl and no TLS. ipctool's release job pushes each build to
   `PUT /api/v1/tools/{name}` (OIDC, `internal/tools/PUSH.md`); nginx serves

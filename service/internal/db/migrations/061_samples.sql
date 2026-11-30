@@ -1,7 +1,8 @@
 -- Samples for training the cameras' models (internal/samples): a frame a
 -- camera's models were unsure about, with what each model in its pipeline
 -- found -- its stages -- sent by a camera its owner enrolled. Private: no
--- address serves one to anybody but OpenIPC's maintainers, and the owner
+-- address serves one, nobody reviews or labels them; they are exported to
+-- the training machines, which label them with larger models. The owner
 -- deletes theirs whenever they like.
 --
 -- Nothing here knows what a model is for. A stage is one model's results on
@@ -58,16 +59,13 @@ CREATE TABLE samples (
     -- the scene, for filtering: day, night (IR) or unknown
     light       text NOT NULL DEFAULT 'unknown' CHECK (light IN ('day', 'night', 'unknown')),
     doc         jsonb NOT NULL,
-    bytes       integer NOT NULL CHECK (bytes > 0),
-    state       text NOT NULL DEFAULT 'new' CHECK (state IN ('new', 'accepted', 'rejected')),
-    decided_by  text,
-    decided_at  timestamptz
+    bytes       integer NOT NULL CHECK (bytes > 0)
 );
 CREATE INDEX samples_by_camera ON samples (camera_id, received_at);
 CREATE INDEX samples_by_member ON samples (member_id);
-CREATE INDEX samples_by_state ON samples (state, received_at);
+CREATE INDEX samples_by_time ON samples (received_at);
 
--- Each model that ran: what the filters and the dashboard group by.
+-- Each model that ran: what the export and the training group samples by.
 CREATE TABLE sample_stages (
     sample_id    text NOT NULL REFERENCES samples ON DELETE CASCADE,
     stage        text NOT NULL CHECK (stage ~ '^[A-Za-z0-9_-]{1,16}$'),
@@ -83,16 +81,3 @@ CREATE TABLE sample_stages (
 );
 CREATE INDEX sample_stages_by_model ON sample_stages (model_key, sample_id);
 
--- What a result should have been: the owner's word or a maintainer's,
--- each on one stage's item (or a missing one: item -1).
-CREATE TABLE sample_labels (
-    id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    sample_id  text NOT NULL REFERENCES samples ON DELETE CASCADE,
-    stage      text NOT NULL,
-    item       integer NOT NULL CHECK (item >= -1),
-    label      jsonb NOT NULL,
-    source     text NOT NULL CHECK (source IN ('owner', 'maintainer')),
-    by_member  text NOT NULL,
-    at         timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX sample_labels_by_sample ON sample_labels (sample_id);

@@ -1,8 +1,10 @@
 // Package samples is what cameras send to train their models on: a frame one
 // of their models was unsure about, the regions each model saw, and what
 // each found -- its stages. A camera sends them only once its owner enrolled
-// it with a code from /club, and they are private: OpenIPC's maintainers
-// read them, the owner deletes theirs when they like, nobody else sees one.
+// it with a code from /club, and they are private: no address serves one,
+// nobody reviews or labels them -- the training machines take them (openipc
+// samples export) and label them with larger models -- and the owner deletes
+// theirs when they like.
 //
 // Nothing here knows what a model is for. A stage is one model's results,
 // typed by output -- boxes, quads, text, classes or mask -- and the model is
@@ -35,7 +37,6 @@ type Doc struct {
 	Frame   Frame           `json:"frame"`
 	Stages  []Stage         `json:"stages"`
 	Trigger Trigger         `json:"trigger"`
-	Labels  []Label         `json:"labels"`
 
 	Raw json.RawMessage `json:"-"`
 }
@@ -87,13 +88,6 @@ type Stage struct {
 type Trigger struct {
 	Stage string `json:"stage"`
 	Why   string `json:"why"`
-}
-
-// Label is what one stage's item (-1: one it missed) should have been.
-type Label struct {
-	Stage string          `json:"stage"`
-	Item  int             `json:"item"`
-	Value json.RawMessage `json:"value"`
 }
 
 var (
@@ -189,11 +183,6 @@ func Parse(b []byte, files map[string]bool) (*Doc, error) {
 	}
 	if d.Trigger.Stage != "" && seen[d.Trigger.Stage] == nil {
 		return nil, fmt.Errorf("trigger.stage: one of the stages")
-	}
-	for i, l := range d.Labels {
-		if seen[l.Stage] == nil || l.Item < -1 || len(l.Value) == 0 || len(l.Value) > 4096 {
-			return nil, fmt.Errorf("labels[%d]: a stage's item (-1 for one it missed) and its value", i)
-		}
 	}
 	for f := range named {
 		if !files[f] {

@@ -14,7 +14,7 @@ import (
 	"github.com/OpenIPC/website/service/internal/snapshots"
 )
 
-// API is what cameras call. The members' and maintainers' addresses are the
+// API is what cameras call. The members' addresses are the
 // club's (internal/club), under its cookie.
 type API struct {
 	Store *Store

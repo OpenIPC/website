@@ -2,6 +2,7 @@ package club
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"mime/multipart"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/OpenIPC/website/service/internal/samples"
 )
@@ -61,8 +63,7 @@ func sampleDoc() string {
 	   "output": "classes", "labels": ["cat", "dog"], "input": {"file": "regions/1.jpg"},
 	   "result": [{"label": "cat", "score": 0.52}]}
 	 ],
-	 "trigger": {"stage": "s0", "why": "uncertain"},
-	 "labels": [{"stage": "s1", "item": 0, "value": {"label": "dog"}}]}`
+	 "trigger": {"stage": "s0", "why": "uncertain"}}`
 }
 
 func (e *env) upload(t *testing.T, token, doc string, parts map[string][]byte) (int, map[string]any) {
@@ -88,7 +89,7 @@ func (e *env) upload(t *testing.T, token, doc string, parts map[string][]byte) (
 	return rec.Code, out
 }
 
-func TestSamplesFromAnEnrolledCameraReachOnlyMaintainersAndTheOwnerDeletesThem(t *testing.T) {
+func TestSamplesFromAnEnrolledCameraGoOnlyToTheTrainingAndTheOwnerDeletesThem(t *testing.T) {
 	e := newEnv(t)
 	st := e.withSamples(t)
 	owner := e.signedIn(t, 101, "owner", "203.0.113.1")
@@ -133,54 +134,28 @@ func TestSamplesFromAnEnrolledCameraReachOnlyMaintainersAndTheOwnerDeletesThem(t
 		t.Fatalf("the region is not stored: %v", err)
 	}
 
-	// The owner sees counts, never the list; nobody but a maintainer reads one.
+	// The owner sees counts, never the samples; no address serves one to
+	// anybody, maintainers too: they go to the training machines.
 	_, mine := owner.json(t, "GET", "/api/v1/club/samples/mine", nil)
 	cams := mine["cameras"].([]any)
 	if len(cams) != 1 || cams[0].(map[string]any)["samples"].(float64) != 1 {
 		t.Fatalf("mine: %v", mine)
 	}
-	for _, path := range []string{"/api/v1/club/samples", "/api/v1/club/samples/" + id, "/api/v1/club/samples/" + id + "/files/frame.jpg"} {
-		if c := owner.do(t, "GET", path, nil, "").Code; c != http.StatusForbidden {
-			t.Fatalf("a member reads %s: %d", path, c)
-		}
-		if c := e.browser("192.0.2.5").do(t, "GET", path, nil, "").Code; c != http.StatusUnauthorized {
-			t.Fatalf("anybody reads %s: %d", path, c)
-		}
-	}
-
 	maint := e.githubIn(t, "maint", "203.0.113.7")
-	_, list := maint.json(t, "GET", "/api/v1/club/samples?model=catdog&output=classes&light=night", nil)
-	if l := list["samples"].([]any); len(l) != 1 || l[0].(map[string]any)["id"] != id {
-		t.Fatalf("by model, output type and light: %v", list)
+	for _, path := range []string{"/api/v1/club/samples", "/api/v1/club/samples/" + id,
+		"/api/v1/club/samples/" + id + "/files/frame.jpg"} {
+		for _, b := range []*browser{owner, maint, e.browser("192.0.2.5")} {
+			if c := b.do(t, "GET", path, nil, "").Code; c != http.StatusNotFound && c != http.StatusMethodNotAllowed {
+				t.Fatalf("%s is served: %d", path, c)
+			}
+		}
 	}
-	_, none := maint.json(t, "GET", "/api/v1/club/samples?model=yolov8n", nil)
-	if len(none["samples"].([]any)) != 0 {
-		t.Fatalf("another model's filter finds it: %v", none)
-	}
-	rec := maint.do(t, "GET", "/api/v1/club/samples/"+id+"/files/regions/1.jpg", nil, "")
-	if rec.Code != http.StatusOK || !bytes.Equal(rec.Body.Bytes(), jpeg) || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
-		t.Fatalf("the region to a maintainer: %d %q", rec.Code, rec.Header().Get("Cache-Control"))
-	}
-	if c := maint.do(t, "GET", "/api/v1/club/samples/"+id+"/files/../../etc/passwd", nil, "").Code; c == http.StatusOK {
-		t.Fatal("a path outside the sample is served")
-	}
-	if c, out := maint.json(t, "POST", "/api/v1/club/samples/"+id+"/labels", map[string]any{"stage": "s0", "item": -1,
-		"value": map[string]any{"box": []int{500, 600, 40, 40}, "label": "fire"}}); c != http.StatusOK {
-		t.Fatalf("a missed box labelled: %d %v", c, out)
-	}
-	if c, _ := maint.json(t, "POST", "/api/v1/club/samples/"+id+"/labels", map[string]any{"stage": "nope", "item": 0, "value": 1}); c != http.StatusBadRequest {
-		t.Fatalf("a label on no stage: %d", c)
-	}
-	if c, _ := maint.json(t, "POST", "/api/v1/club/samples/"+id+"/decision", map[string]any{"state": "accepted"}); c != http.StatusOK {
-		t.Fatalf("accept: %d", c)
-	}
-	_, detail := maint.json(t, "GET", "/api/v1/club/samples/"+id, nil)
-	if labels := detail["labels"].([]any); len(labels) != 2 || labels[0].(map[string]any)["source"] != "owner" {
-		t.Fatalf("the owner's and the maintainer's labels: %v", detail)
-	}
-	_, stats := maint.json(t, "GET", "/api/v1/club/samples/stats", nil)
-	if len(stats["stages"].([]any)) != 2 {
-		t.Fatalf("stats by model: %v", stats)
+	var exported []string
+	if err := st.Export(context.Background(), "catdog", time.Time{}, func(x samples.Exported) error {
+		exported = append(exported, x.ID)
+		return nil
+	}); err != nil || len(exported) != 1 || exported[0] != id {
+		t.Fatalf("export for the training, by model: %v %v", exported, err)
 	}
 
 	// Revoked, the camera's token sends nothing; deleting removes it all.
@@ -197,8 +172,13 @@ func TestSamplesFromAnEnrolledCameraReachOnlyMaintainersAndTheOwnerDeletesThem(t
 	if _, err := os.Stat(filepath.Join(st.Root, id)); !os.IsNotExist(err) {
 		t.Fatalf("the pictures outlive the delete: %v", err)
 	}
-	if c := maint.do(t, "GET", "/api/v1/club/samples/"+id, nil, "").Code; c != http.StatusNotFound {
-		t.Fatalf("a deleted sample is still there: %d", c)
+	exported = nil
+	st.Export(context.Background(), "", time.Time{}, func(x samples.Exported) error {
+		exported = append(exported, x.ID)
+		return nil
+	})
+	if len(exported) != 0 {
+		t.Fatalf("a deleted sample is still exported: %v", exported)
 	}
 }
 
