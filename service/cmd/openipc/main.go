@@ -381,10 +381,6 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 		lock.Release()
 		return nil, err
 	}
-	if err := os.MkdirAll(cfg.SamplesRoot, 0o755); err != nil {
-		lock.Release()
-		return nil, err
-	}
 	// What owners found inside their devices (boards/contents.yml), reviewed
 	// in the repository: applied on every start, so a deploy publishes it.
 	if err := applyConfirmations(ctx, pool, log); err != nil {

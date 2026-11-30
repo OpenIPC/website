@@ -170,8 +170,9 @@ type Part struct {
 }
 
 // Insert stores a sample: its files, then its rows. A camera over its day's
-// quota gets ErrQuota.
-func (s *Store) Insert(ctx context.Context, camera, member string, d *Doc, parts []Part) (string, error) {
+// quota gets ErrQuota; one revoked, or whose samples were deleted, since the
+// upload `started` gets ErrNoCamera, and nothing is kept.
+func (s *Store) Insert(ctx context.Context, camera, member string, d *Doc, parts []Part, started time.Time) (string, error) {
 	id := "s-" + random(lower, 10)
 	size := len(d.Raw)
 	for _, p := range parts {
@@ -183,6 +184,19 @@ func (s *Store) Insert(ctx context.Context, camera, member string, d *Doc, parts
 	}
 	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('sample-camera:' || $1, 0))`, camera); err != nil {
+			return err
+		}
+		// Takedown holds this row while it deletes: an upload that began
+		// before that is not kept after it.
+		var revoked, purged *time.Time
+		var owner string
+		err := tx.QueryRow(ctx, `SELECT revoked_at, purged_at, member_id FROM sample_cameras WHERE id = $1 FOR SHARE`,
+			camera).Scan(&revoked, &purged, &owner)
+		if errors.Is(err, pgx.ErrNoRows) || err == nil && (revoked != nil || owner != member ||
+			purged != nil && !purged.Before(started)) {
+			return ErrNoCamera
+		}
+		if err != nil {
 			return err
 		}
 		var n, bytes int64
@@ -241,7 +255,7 @@ func (s *Store) Insert(ctx context.Context, camera, member string, d *Doc, parts
 // renamed, so a sample's directory is either complete or absent.
 func (s *Store) write(id string, doc []byte, parts []Part) error {
 	tmp := filepath.Join(s.Root, ".incoming", id)
-	if err := os.MkdirAll(filepath.Join(tmp, "regions"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(tmp, "regions"), 0o700); err != nil {
 		return err
 	}
 	ok := false
@@ -250,14 +264,14 @@ func (s *Store) write(id string, doc []byte, parts []Part) error {
 			os.RemoveAll(tmp)
 		}
 	}()
-	if err := os.WriteFile(filepath.Join(tmp, "sample.json"), doc, 0o444); err != nil {
+	if err := os.WriteFile(filepath.Join(tmp, "sample.json"), doc, 0o400); err != nil {
 		return err
 	}
 	for _, p := range parts {
 		if !fileRe.MatchString(p.Name) {
 			return fmt.Errorf("%s: not a sample's picture", p.Name)
 		}
-		if err := os.WriteFile(filepath.Join(tmp, p.Name), p.Data, 0o444); err != nil {
+		if err := os.WriteFile(filepath.Join(tmp, p.Name), p.Data, 0o400); err != nil {
 			return err
 		}
 	}
@@ -317,11 +331,27 @@ func (s *Store) Takedown(ctx context.Context, member, camera, id string) (int, e
 	default:
 		return 0, errors.New("takedown: one of member, camera or id")
 	}
-	rows, err := s.DB.Query(ctx, `DELETE FROM samples WHERE `+where+` RETURNING id`, arg)
-	if err != nil {
-		return 0, err
-	}
-	ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	var ids []string
+	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		// The cameras' purge time, under their rows' locks, which Insert
+		// takes too: what was being received now is not kept after.
+		switch {
+		case member != "":
+			if _, err := tx.Exec(ctx, `UPDATE sample_cameras SET purged_at = now() WHERE member_id = $1`, member); err != nil {
+				return err
+			}
+		case camera != "":
+			if _, err := tx.Exec(ctx, `UPDATE sample_cameras SET purged_at = now() WHERE id = $1`, camera); err != nil {
+				return err
+			}
+		}
+		rows, err := tx.Query(ctx, `DELETE FROM samples WHERE `+where+` RETURNING id`, arg)
+		if err != nil {
+			return err
+		}
+		ids, err = pgx.CollectRows(rows, pgx.RowTo[string])
+		return err
+	})
 	if err != nil {
 		return 0, err
 	}
@@ -369,4 +399,19 @@ func (s *Store) Export(ctx context.Context, model string, since time.Time, fn fu
 		}
 	}
 	return rows.Err()
+}
+
+// MoveMember makes one member's samples, cameras and codes another's, for a
+// merge of two accounts of one person (club.API.Merge): nothing is deleted,
+// as deleting the member would (ON DELETE CASCADE). Samples earn no stars.
+func MoveMember(ctx context.Context, tx pgx.Tx, from, into string) (map[string]int, int, error) {
+	moved := map[string]int{}
+	for _, table := range []string{"sample_codes", "sample_cameras", "samples"} {
+		tag, err := tx.Exec(ctx, `UPDATE `+table+` SET member_id = $2 WHERE member_id = $1`, from, into)
+		if err != nil {
+			return nil, 0, err
+		}
+		moved[table] = int(tag.RowsAffected())
+	}
+	return moved, 0, nil
 }

@@ -3,6 +3,7 @@ package club
 import (
 	"bytes"
 	"context"
+	"errors"
 	"encoding/json"
 	"mime/multipart"
 	"net/http"
@@ -13,6 +14,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 
 	"github.com/OpenIPC/website/service/internal/samples"
 )
@@ -156,6 +159,54 @@ func TestSamplesFromAnEnrolledCameraGoOnlyToTheTrainingAndTheOwnerDeletesThem(t 
 		return nil
 	}); err != nil || len(exported) != 1 || exported[0] != id {
 		t.Fatalf("export for the training, by model: %v %v", exported, err)
+	}
+
+	// An upload received while the owner deletes everything is not kept
+	// after the delete: one that began before it is refused.
+	d, err := samples.Parse([]byte(sampleDoc()), map[string]bool{"frame.jpg": true, "regions/1.jpg": true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	camID0 := enrolled["camera"].(string)
+	var member string
+	if err := e.pool.QueryRow(context.Background(), `SELECT member_id FROM sample_cameras WHERE id = $1`, camID0).Scan(&member); err != nil {
+		t.Fatal(err)
+	}
+	before := time.Now().Add(-time.Second)
+	if _, err := st.Takedown(context.Background(), "", camID0, ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.Insert(context.Background(), camID0, member, d, []samples.Part{{Name: "frame.jpg", Data: jpeg},
+		{Name: "regions/1.jpg", Data: jpeg}}, before); !errors.Is(err, samples.ErrNoCamera) {
+		t.Fatalf("an upload begun before the delete is kept: %v", err)
+	}
+	if entries, _ := os.ReadDir(st.Root); len(entries) > 1 {
+		t.Fatalf("its pictures stay: %v", entries)
+	}
+	if c, out := e.upload(t, token, sampleDoc(), parts); c != http.StatusCreated {
+		t.Fatalf("an upload after the delete: %d %v", c, out)
+	}
+
+	// Two accounts of one person merged: the samples go with the cameras,
+	// nothing deleted.
+	other := e.signedIn(t, 202, "other", "203.0.113.2")
+	_, me2 := other.json(t, "GET", "/api/v1/club/me", nil)
+	into := me2["member"].(map[string]any)["id"].(string)
+	if err := pgx.BeginFunc(context.Background(), e.pool, func(tx pgx.Tx) error {
+		_, _, err := samples.MoveMember(context.Background(), tx, member, into)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	_, mine2 := other.json(t, "GET", "/api/v1/club/samples/mine", nil)
+	if cams := mine2["cameras"].([]any); len(cams) != 1 || cams[0].(map[string]any)["samples"].(float64) != 1 {
+		t.Fatalf("merged: %v", mine2)
+	}
+	if err := pgx.BeginFunc(context.Background(), e.pool, func(tx pgx.Tx) error {
+		_, _, err := samples.MoveMember(context.Background(), tx, into, member)
+		return err
+	}); err != nil {
+		t.Fatal(err)
 	}
 
 	// Revoked, the camera's token sends nothing; deleting removes it all.

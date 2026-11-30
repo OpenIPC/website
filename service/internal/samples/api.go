@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/OpenIPC/website/service/internal/snapshots"
 )
@@ -75,6 +76,7 @@ func (a *API) enrol(w http.ResponseWriter, r *http.Request) {
 // it names one, and a part region per regions/<n>.jpg it names, each with
 // that name as its filename.
 func (a *API) upload(w http.ResponseWriter, r *http.Request) {
+	started := time.Now()
 	token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	if !ok {
 		a.refuse(w, http.StatusUnauthorized, "send the camera's token: Authorization: Bearer <token>")
@@ -103,7 +105,11 @@ func (a *API) upload(w http.ResponseWriter, r *http.Request) {
 		a.refuse(w, http.StatusUnprocessableEntity, err.Error())
 		return
 	}
-	id, err := a.Store.Insert(r.Context(), camera, member, d, parts)
+	id, err := a.Store.Insert(r.Context(), camera, member, d, parts, started)
+	if errors.Is(err, ErrNoCamera) {
+		a.refuse(w, http.StatusUnauthorized, err.Error())
+		return
+	}
 	if errors.Is(err, ErrQuota) {
 		w.Header().Set("Retry-After", "3600")
 		a.refuse(w, http.StatusTooManyRequests, err.Error())
@@ -130,6 +136,7 @@ func read(r *http.Request) ([]byte, []Part, int, error) {
 	}
 	var doc []byte
 	var parts []Part
+	regions := 0
 	for {
 		p, err := mr.NextPart()
 		if errors.Is(err, io.EOF) {
@@ -154,9 +161,10 @@ func read(r *http.Request) ([]byte, []Part, int, error) {
 			if !fileRe.MatchString(name) || name == "frame.jpg" {
 				return nil, nil, http.StatusBadRequest, errors.New("region: its filename is its name in sample.json, regions/<n>.jpg")
 			}
-			if len(parts) >= MaxRegions+1 {
+			if regions >= MaxRegions {
 				return nil, nil, http.StatusBadRequest, fmt.Errorf("at most %d regions", MaxRegions)
 			}
+			regions++
 		default:
 			continue
 		}

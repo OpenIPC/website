@@ -30,7 +30,9 @@ CREATE TABLE sample_cameras (
     mac_key      text NOT NULL DEFAULT '' CHECK (length(mac_key) <= 12),
     name         text NOT NULL DEFAULT '' CHECK (length(name) <= 100),
     enrolled_at  timestamptz NOT NULL DEFAULT now(),
-    revoked_at   timestamptz
+    revoked_at   timestamptz,
+    -- its samples deleted at: one being received then is not kept
+    purged_at    timestamptz
 );
 CREATE INDEX sample_cameras_by_member ON sample_cameras (member_id);
 

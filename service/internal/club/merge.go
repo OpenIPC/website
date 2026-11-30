@@ -12,6 +12,7 @@ import (
 
 	"github.com/OpenIPC/website/service/internal/crashes"
 	"github.com/OpenIPC/website/service/internal/reports"
+	"github.com/OpenIPC/website/service/internal/samples"
 	"github.com/OpenIPC/website/service/internal/wallstars"
 )
 
@@ -146,7 +147,7 @@ func (a *API) Merge(ctx context.Context, from, into, reason string, dryRun bool)
 		for _, l := range []struct {
 			ledger string
 			move   func(context.Context, pgx.Tx, string, string) (map[string]int, int, error)
-		}{{"reports", reports.MoveMember}, {"wall", wallstars.MoveMember}, {"crashes", crashes.MoveMember}} {
+		}{{"reports", reports.MoveMember}, {"wall", wallstars.MoveMember}, {"crashes", crashes.MoveMember}, {"samples", samples.MoveMember}} {
 			ledger := l.ledger
 			moved, stars, err := l.move(ctx, tx, from, into)
 			if err != nil {
