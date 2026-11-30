@@ -20,7 +20,7 @@ const k = (s: string) => t(`pages.privacy.${s}`);
 
 const RECORDS = ['page', 'place', 'device', 'clicks', 'tag', 'why'];
 const NEVER = ['cookies', 'individuals', 'region'];
-const ROWS = ['totals', 'session', 'log', 'images', 'details', 'days', 'browser'];
+const ROWS = ['totals', 'session', 'log', 'images', 'details', 'days', 'samples', 'browser'];
 ---
 <PageHeader title={k('hero_title')} lede={k('hero_lede')} />
 
@@ -97,6 +97,13 @@ const ROWS = ['totals', 'session', 'log', 'images', 'details', 'days', 'browser'
         <p class="mb-3" set:html={k('wall_history_html')} />
         <p class="mb-0" set:html={k('wall_club_html')} />
       </div>
+    </div>
+    <div class="mt-12 max-w-3xl">
+      <h2 class="mb-1 text-2xl">{k('samples_title')}</h2>
+      <p class="mb-4 text-body-secondary">{k('samples_lede')}</p>
+      <p class="mb-3" set:html={k('samples_what_html')} />
+      <p class="mb-3" set:html={k('samples_who_html')} />
+      <p class="mb-0" set:html={k('samples_delete_html')} />
     </div>
   </div>
 </section>

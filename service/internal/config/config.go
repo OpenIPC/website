@@ -40,6 +40,10 @@ type Config struct {
 	// hands a published file to nginx's internal location ReportsAccelPrefix.
 	ReportsRoot        string
 	ReportsAccelPrefix string
+	// Samples cameras sent to train their models on (internal/samples):
+	// private, beside the other roots and inside none of them, served only to
+	// maintainers through the web role.
+	SamplesRoot string
 	// The OpenIPC Club (internal/club): where its links point, and each way
 	// in, which works only when configured.
 	ClubSiteURL        string   // CLUB_SITE_URL: https://openipc.org, https://dev.openipc.org
@@ -101,6 +105,7 @@ func Load() (*Config, error) {
 		StaticRoot:          str("STATIC_ROOT", "/srv/static/current"),
 		ReportsRoot:         str("REPORTS_ROOT", "/srv/owner-reports"),
 		ReportsAccelPrefix:  str("REPORTS_ACCEL_PREFIX", "/report-files/"),
+		SamplesRoot:         str("SAMPLES_ROOT", "/srv/samples"),
 		ToolsRoot:           str("TOOLS_ROOT", "/srv/tools"),
 		ClubSiteURL:         strings.TrimSuffix(str("CLUB_SITE_URL", "https://openipc.org"), "/"),
 		ClubMirrorOrigins:   listOr("CLUB_MIRROR_ORIGINS", mirrorOrigins),

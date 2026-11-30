@@ -49,6 +49,7 @@ import (
 	"github.com/OpenIPC/website/service/internal/httpx"
 	"github.com/OpenIPC/website/service/internal/purge"
 	"github.com/OpenIPC/website/service/internal/reports"
+	"github.com/OpenIPC/website/service/internal/samples"
 	"github.com/OpenIPC/website/service/internal/sharerelay"
 	"github.com/OpenIPC/website/service/internal/snapshots"
 	"github.com/OpenIPC/website/service/internal/tools"
@@ -95,6 +96,8 @@ func main() {
 		err = clubCommand(ctx, cfg, log, args)
 	case "crashes":
 		err = crashesCommand(ctx, cfg, log, args)
+	case "samples":
+		err = samplesCommand(ctx, cfg, log, args)
 	case "routes":
 		err = printRoutes()
 	case "version":
@@ -108,7 +111,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: openipc serve --role web|firmware | migrate | purge [--snapshots] [--firmware] [--builds] | probe | builds import-history|import-uboot | boards import-openhisiipcam | boards import-snapshot | reports list|show|publish|reject|ask|link|unlink|takedown|verify | club settle-wall|wall-revoke|wall-unlink | crashes list|show|status|settle|takedown | routes --json | version")
+	fmt.Fprintln(os.Stderr, "usage: openipc serve --role web|firmware | migrate | purge [--snapshots] [--firmware] [--builds] | probe | builds import-history|import-uboot | boards import-openhisiipcam | boards import-snapshot | reports list|show|publish|reject|ask|link|unlink|takedown|verify | club settle-wall|wall-revoke|wall-unlink | crashes list|show|status|settle|takedown | samples list|takedown|export | routes --json | version")
 	os.Exit(2)
 }
 
@@ -228,6 +231,18 @@ var routes = []Route{
 	{"web", "POST", "/api/v1/crashes"},
 	{"web", "GET", "/api/v1/crashes"},
 	{"web", "GET", "/api/v1/crashes/{id}"},
+	{"web", "POST", "/api/v1/samples/enrol"},
+	{"web", "POST", "/api/v1/samples"},
+	{"web", "POST", "/api/v1/club/samples/code"},
+	{"web", "GET", "/api/v1/club/samples/mine"},
+	{"web", "POST", "/api/v1/club/samples/cameras/{id}/revoke"},
+	{"web", "POST", "/api/v1/club/samples/delete"},
+	{"web", "GET", "/api/v1/club/samples"},
+	{"web", "GET", "/api/v1/club/samples/stats"},
+	{"web", "GET", "/api/v1/club/samples/{id}"},
+	{"web", "GET", "/api/v1/club/samples/{id}/files/{name...}"},
+	{"web", "POST", "/api/v1/club/samples/{id}/decision"},
+	{"web", "POST", "/api/v1/club/samples/{id}/labels"},
 	{"web", "PUT", "/api/v1/tools/{name}"},
 	{"web", "GET", "/api/v1/tools"},
 	{"share", "GET", "/up"},
@@ -372,6 +387,10 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 		lock.Release()
 		return nil, err
 	}
+	if err := os.MkdirAll(cfg.SamplesRoot, 0o755); err != nil {
+		lock.Release()
+		return nil, err
+	}
 	// What owners found inside their devices (boards/contents.yml), reviewed
 	// in the repository: applied on every start, so a deploy publishes it.
 	if err := applyConfirmations(ctx, pool, log); err != nil {
@@ -412,6 +431,11 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 	// WebUI or from /club, triaged by the maintainers in the club.
 	crashAPI := &crashes.API{DB: pool, Log: log, SiteURL: cfg.ClubSiteURL}
 	clubAPI.Crashes = crashAPI
+	// Samples cameras send to train their models on (internal/samples):
+	// enrolled from /club, read by the maintainers there.
+	sampleStore := &samples.Store{DB: pool, Root: cfg.SamplesRoot}
+	sampleAPI := &samples.API{Store: sampleStore, Log: log}
+	clubAPI.Samples = sampleStore
 	proc := &variants.Processor{Wall: wallFS, Store: store, Log: log, FFmpeg: cfg.FFmpegBin,
 		Workers: cfg.VariantWorkers,
 		Published: func(ctx context.Context, id string) {
@@ -530,6 +554,9 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 		handlers[k] = h
 	}
 	for k, h := range crashAPI.Handlers() {
+		handlers[k] = h
+	}
+	for k, h := range sampleAPI.Handlers() {
 		handlers[k] = h
 	}
 	// ipctool's builds, pushed by its release job (tools/PUSH.md).

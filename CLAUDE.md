@@ -308,6 +308,21 @@ restores the image but never the schema, so keep migrations additive.
   the dump -- majestic's memory -- is deleted. Retried for days when the
   debuginfo is not there, then given up on. Cache under
   `RELEASE_CACHE_ROOT/symbols`, swept after 30 days unused.
+- `internal/samples` -- **samples cameras send to train their models on**:
+  a frame one of a camera's models was unsure about, the regions each model
+  saw, and what each found (its **stages**, migration 061). Nothing in it
+  knows what a model is for: a stage is typed by output (`boxes`, `quads`,
+  `text`, `classes`, `mask`) and its model is named by the manifest shipped
+  beside it (name, rev, files' sha256 -> `sample_models.key`). A member gets
+  a `data-xxxx-xxxx` code at `/club`; the camera spends it at
+  `POST /api/v1/samples/enrol` for its own token (stored as its sha256), and
+  sends `POST /api/v1/samples` with it (multipart: `sample` = sample.json,
+  `frame`, `region` with filename `regions/<n>.jpg`). Files in
+  `SAMPLES_ROOT/<id>/`, private: served only to maintainers under
+  `/api/v1/club/samples/{id}/files/`, never backed up. 500 samples and 50 MB
+  a camera a day. The owner revokes a camera and deletes all their samples
+  from `/club`; maintainers list, label, accept and see stats by model and
+  logic revision there; `openipc samples list|stats|takedown|export`.
 - `internal/tools`, `internal/nfsro` — **ipctool for stock firmware**, which
   has no curl and no TLS. ipctool's release job pushes each build to
   `PUT /api/v1/tools/{name}` (OIDC, `internal/tools/PUSH.md`); nginx serves

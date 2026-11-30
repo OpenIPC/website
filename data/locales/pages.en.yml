@@ -266,6 +266,11 @@ en:
       wall_retention_html: "A nightly sweep removes pictures, and the descriptions that came with them, once they are 2 days old, so nothing stays beyond 3."
       wall_history_html: "<strong>Kept:</strong> for each camera, the day it first sent a picture and, for every day since, whether its pictures had something in them and changed during the day — a few numbers a day, never a picture or an address. That is how the home page tells an established camera from a new one, and how the OpenIPC Club counts a linked camera's days."
       wall_club_html: "<strong>OpenIPC Club:</strong> a member who links a camera is named on the camera's page only if they choose it for that camera, and appears on the leaderboard with their stars unless they opt out on their club page. The code that links a camera is cut out of its caption before anything is stored."
+      samples_title: "Training samples"
+      samples_lede: "A camera owner can let their camera help train the models it runs: plate reading, person and vehicle detection. Off unless the owner turns it on."
+      samples_what_html: "<strong>What is sent:</strong> a picture the camera was unsure about, made smaller, the parts of it its models looked at, and what each model found and how sure it was — with the camera's chip, sensor and firmware, and whether it was day or night. The pictures are not blurred: plates and faces are what the models must learn to read and find, so they show other people's cars and other people."
+      samples_who_html: "<strong>Who sees them:</strong> only OpenIPC's maintainers, to check and label them and to train models on them. They are never published, never served to anyone else, and not copied to backups. A camera sends samples only after its owner, signed in to the OpenIPC Club, gave it a code; the camera then sends with its own key, which the owner can revoke."
+      samples_delete_html: "<strong>Deleting:</strong> the owner deletes every sample their cameras sent from their club page, at once and for good, and anyone who finds their car or themselves in one can write to privacy@openipc.org."
       retention_title: "How long things are kept"
       retention_what: "What"
       retention_where: "Where"
@@ -291,6 +296,9 @@ en:
       row_browser_what: "Notes in your browser: the question answered or closed, and whether you are signed in to the Club"
       row_browser_where: "Your browser only"
       row_browser_long: "until you clear it"
+      row_samples_what: "Training samples (pictures and what the models found)"
+      row_samples_where: "Our server, maintainers only"
+      row_samples_long: "until the owner deletes them"
     news:
       about: 'About this post'
       also_in: 'Also in'
