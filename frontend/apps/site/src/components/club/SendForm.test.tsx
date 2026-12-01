@@ -142,3 +142,40 @@ describe('a browser that signed in before', () => {
     expect(await findByText(/Signed in as Ivan/)).toBeTruthy();
   });
 });
+
+test('an answer with nothing but the note it opens with is not sent', () => {
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  const { container, getByRole, getByLabelText } = render(<SendForm answers="r-xg25iffz" kind="photo" locale="en" t={t} />);
+  expect((getByLabelText(/Anything else/) as HTMLInputElement).value).toBe('About r-xg25iffz: ');
+  fireEvent.submit(container.querySelector('form')!);
+  expect(getByRole('alert').textContent).toBe('Add a file, a photo or some text first.');
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test('choosing the kind already chosen keeps the file picked for it', async () => {
+  const sent: FormData[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+    sent.push(init?.body as FormData);
+    return new Response(JSON.stringify({ id: 'r-ans23456', receipt_url: '', files: [], answers: 'r-xg25iffz' }), { status: 201 });
+  }));
+  const { container, getByText } = render(<SendForm answers="r-xg25iffz" kind="boot_log" locale="en" t={t} />);
+  const input = () => container.querySelector('input[type="file"]') as HTMLInputElement;
+  const picked = input();
+  fireEvent.change(picked, { target: { files: [new File(['U-Boot 2014.04'], 'boot.txt', { type: 'text/plain' })] } });
+  fireEvent.click(getByText('Boot log'));
+  expect(input()).toBe(picked);
+  fireEvent.submit(container.querySelector('form')!);
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect((sent[0].getAll('boot_log')[0] as File).name).toBe('boot.txt');
+});
+
+test('another kind starts with an empty file input', () => {
+  const { container, getByText } = render(<SendForm answers="r-xg25iffz" kind="boot_log" locale="en" t={t} />);
+  const picked = container.querySelector('input[type="file"]')!;
+  fireEvent.change(picked, { target: { files: [new File(['x'], 'boot.txt', { type: 'text/plain' })] } });
+  fireEvent.click(getByText('U-Boot console'));
+  const now = container.querySelector('input[type="file"]') as HTMLInputElement;
+  expect(now).not.toBe(picked);
+  expect(now.files?.length ?? 0).toBe(0);
+});
