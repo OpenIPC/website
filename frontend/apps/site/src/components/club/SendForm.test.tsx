@@ -150,6 +150,10 @@ test('an answer with nothing but the note it opens with is not sent', () => {
   expect((getByLabelText(/Anything else/) as HTMLInputElement).value).toBe('About r-xg25iffz: ');
   fireEvent.submit(container.querySelector('form')!);
   expect(getByRole('alert').textContent).toBe('Add a file, a photo or some text first.');
+  // Nor with the note cleared.
+  fireEvent.input(getByLabelText(/Anything else/), { target: { value: '  ' } });
+  fireEvent.submit(container.querySelector('form')!);
+  expect(getByRole('alert').textContent).toBe('Add a file, a photo or some text first.');
   expect(fetch).not.toHaveBeenCalled();
 });
 

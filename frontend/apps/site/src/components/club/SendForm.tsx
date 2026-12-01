@@ -52,7 +52,8 @@ export default function SendForm({ model, answers, kind, locale, t, note }: {
   const submit = (e: Event) => {
     e.preventDefault();
     // Text pasted for a log is not sent once another kind is chosen.
-    if (!(textual && text.trim()) && files.length === 0 && extra.trim() === prefill.trim()) {
+    const said = extra.trim();
+    if (!(textual && text.trim()) && files.length === 0 && (said === '' || said === prefill.trim())) {
       setState({ s: 'error', error: t('club.send_empty') });
       return;
     }
