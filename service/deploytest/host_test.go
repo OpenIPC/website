@@ -528,15 +528,19 @@ func TestShareRelayRunsBesideTheShareNames(t *testing.T) {
 // alone, which sent a 107 KB stylesheet as 107 KB. JSON stays out of the
 // host-wide list -- the board catalogue's locations compress their own.
 func TestTheBundlesTextIsCompressed(t *testing.T) {
-	conf := read(t, "deploy/nginx/nginx.conf")
-	types := find(conf, regexp.MustCompile(`(?m)^\s*gzip_types ([^;]+);`), 1)
-	for _, want := range []string{"text/css", "application/javascript", "text/javascript", "image/svg+xml"} {
-		if !strings.Contains(" "+types+" ", " "+want+" ") {
-			t.Errorf("%s is sent uncompressed (gzip_types %q)", want, types)
+	// openipc.ru asks the origin for pages uncompressed (sub_filter) and so
+	// compresses them itself: the same list, on its server block.
+	for _, f := range []string{"deploy/nginx/nginx.conf", "deploy/nginx/mirrors/ru.openipc.snippet"} {
+		conf := read(t, f)
+		types := find(conf, regexp.MustCompile(`(?m)^\s*gzip_types ([^;]+);`), 1)
+		for _, want := range []string{"text/css", "application/javascript", "text/javascript", "image/svg+xml"} {
+			if !strings.Contains(" "+types+" ", " "+want+" ") {
+				t.Errorf("%s: %s is sent uncompressed (gzip_types %q)", f, want, types)
+			}
 		}
+		if strings.Contains(types, "application/json") {
+			t.Errorf("%s: every JSON answer is compressed, secrets beside reflected input included", f)
+		}
+		mustMatch(t, `(?m)^\s*gzip_vary on;`, conf, f+": a cache in between may hand a gzipped asset to a client that cannot read it")
 	}
-	if strings.Contains(types, "application/json") {
-		t.Error("every JSON answer on the host is compressed, secrets beside reflected input included")
-	}
-	mustMatch(t, `(?m)^\s*gzip_vary on;`, conf, "a cache in between may hand a gzipped asset to a client that cannot read it")
 }
