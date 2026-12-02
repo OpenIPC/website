@@ -517,7 +517,12 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 	for k, h := range wallAPI.Handlers() {
 		handlers[k] = h
 	}
-	for k, h := range (&boards.API{DB: pool, Log: log}).Handlers() {
+	// The catalogue's answers are kept in memory between its changes
+	// (boards.Cache), so a search answers in milliseconds.
+	boardsAPI := &boards.API{DB: pool, Log: log, Cache: &boards.Cache{Pool: pool, Log: log}}
+	boardsAPI.Cache.Warm = boardsAPI.Warm
+	go boardsAPI.Cache.Run(bg)
+	for k, h := range boardsAPI.Handlers() {
 		handlers[k] = h
 	}
 	// Each board's own page, the bundle's shell filled in (boards/page.go).

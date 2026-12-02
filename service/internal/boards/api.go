@@ -1,6 +1,7 @@
 package boards
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"crypto/sha256"
@@ -14,6 +15,7 @@ import (
 	"net/http"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -40,6 +42,8 @@ const MaxHits = 200
 type API struct {
 	DB  *pgxpool.Pool
 	Log *slog.Logger
+	// Cache, when set and running, answers from memory between changes.
+	Cache *Cache
 }
 
 func (a *API) Handlers() map[string]http.HandlerFunc {
@@ -928,7 +932,14 @@ func (a *API) search(w http.ResponseWriter, r *http.Request) {
 	}
 	soc := r.URL.Query().Get("soc")
 	a.serve(w, r, 60, func(ctx context.Context) (any, int, error) {
-		hits, truncated, err := Search(ctx, a.DB, q, kinds, soc)
+		var hits []hitJSON
+		var truncated bool
+		var err error
+		if a.Cache != nil {
+			hits, truncated, err = a.Cache.search(ctx, q, kinds, soc)
+		} else {
+			hits, truncated, err = Search(ctx, a.DB, q, kinds, soc)
+		}
 		return map[string]any{"schema": 1, "query": q, "kinds": kinds, "soc": soc,
 			"hits": hits, "truncated": truncated}, http.StatusOK, err
 	})
@@ -939,24 +950,25 @@ func (a *API) search(w http.ResponseWriter, r *http.Request) {
 // and when the last unit arrived -- plus the request, so a revisit costs a
 // 304 until a board is added.
 func (a *API) serve(w http.ResponseWriter, r *http.Request, maxAge int, load func(context.Context) (any, int, error)) {
-	var units, files int64
-	var last time.Time
-	var about string
-	// A donor's re-import replaces its texts without adding a unit, so the
-	// revision also carries each source's pinned ref and what it says.
-	if err := a.DB.QueryRow(r.Context(), `
-		SELECT (SELECT count(*) FROM board_units), (SELECT count(*) FROM board_artifacts),
-		       (SELECT coalesce(max(ingested_at), 'epoch') FROM board_units),
-		       (SELECT coalesce(string_agg(id || ':' || ref, ',' ORDER BY id), '') FROM board_sources) || '|' ||
-		       (SELECT count(*) FROM board_model_texts) || '|' || (SELECT count(*) FROM board_model_specs) || '|' ||
-		       (SELECT count(*) FROM board_model_tags) || '|' || (SELECT count(*) FROM board_links) || '|' ||
-		       (SELECT coalesce(md5(string_agg(id || ':' || coalesce(listed_year::text, '') || ':' || kind, ',' ORDER BY id)), '') FROM board_models) || '|' ||
-		       (SELECT coalesce(md5(string_agg(source || key || version || asset_url || coalesce(sha256, '') || coalesce(origin, '') || coalesce(origin_url, '') || coalesce(published_at::text, '-') || coalesce(device_type, '') || coalesce(app, '') || coalesce(category, '') || coalesce(module, '') || coalesce(variant::text, '') || coalesce(collection, ''), ',' ORDER BY source, key, version)), '') FROM vendor_firmware) || '|' || (SELECT count(*) FROM board_device_ids) || '|' ||
-		       (SELECT coalesce(md5(string_agg(model_id || ':' || board_code || ':' || status || ':' || basis || ':' || source || ':' || evidence || ':' || coalesce(evidence_label, ''), ',' ORDER BY model_id, board_code, source)), '') FROM board_contents)`).Scan(&units, &files, &last, &about); err != nil {
+	// What is kept is shared by every request waiting for it, so one
+	// visitor leaving does not fail the others.
+	ctx := r.Context()
+	if a.Cache != nil {
+		ctx = context.WithoutCancel(ctx)
+	}
+	read := func() (string, error) { return a.revision(ctx) }
+	var rev string
+	var err error
+	if a.Cache != nil {
+		rev, err = a.Cache.revision(read)
+	} else {
+		rev, err = read()
+	}
+	if err != nil {
 		a.failed(w, r, "boards: no revision", err)
 		return
 	}
-	sum := sha256.Sum256([]byte(fmt.Sprintf("%d|%d|%d|%s|%s", units, files, last.UnixNano(), about, r.URL.RequestURI())))
+	sum := sha256.Sum256([]byte(rev + "|" + r.URL.RequestURI()))
 	etag := `"` + hex.EncodeToString(sum[:12]) + `"`
 	if httpx.Revisited(r, etag) {
 		w.Header().Set("ETag", etag)
@@ -964,7 +976,23 @@ func (a *API) serve(w http.ResponseWriter, r *http.Request, maxAge int, load fun
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
-	v, status, err := load(r.Context())
+	build := func() (*answer, error) {
+		v, status, err := load(ctx)
+		if err != nil {
+			return nil, err
+		}
+		var buf bytes.Buffer
+		if err := json.NewEncoder(&buf).Encode(v); err != nil {
+			return nil, err
+		}
+		return &answer{status: status, plain: buf.Bytes()}, nil
+	}
+	var ans *answer
+	if a.Cache != nil {
+		ans, err = a.Cache.answer(etag, build)
+	} else {
+		ans, err = build()
+	}
 	if err != nil {
 		a.failed(w, r, "boards: query failed", err)
 		return
@@ -973,8 +1001,59 @@ func (a *API) serve(w http.ResponseWriter, r *http.Request, maxAge int, load fun
 	h.Set("Content-Type", "application/json")
 	h.Set("Cache-Control", fmt.Sprintf("public, max-age=%d", maxAge))
 	h.Set("ETag", etag)
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
+	body := ans.plain
+	if ans.gz != nil {
+		h.Add("Vary", "Accept-Encoding")
+		if acceptsGzip(r) {
+			h.Set("Content-Encoding", "gzip")
+			body = ans.gz
+		}
+	}
+	h.Set("Content-Length", strconv.Itoa(len(body)))
+	w.WriteHeader(ans.status)
+	_, _ = w.Write(body)
+}
+
+// revision is the catalogue's: how many units and files it holds, when the
+// last unit arrived, and what each source says.
+func (a *API) revision(ctx context.Context) (string, error) {
+	var units, files int64
+	var last time.Time
+	var about string
+	// A donor's re-import replaces its texts without adding a unit, so the
+	// revision also carries each source's pinned ref and what it says.
+	if err := a.DB.QueryRow(ctx, `
+		SELECT (SELECT count(*) FROM board_units), (SELECT count(*) FROM board_artifacts),
+		       (SELECT coalesce(max(ingested_at), 'epoch') FROM board_units),
+		       (SELECT coalesce(string_agg(id || ':' || ref, ',' ORDER BY id), '') FROM board_sources) || '|' ||
+		       (SELECT count(*) FROM board_model_texts) || '|' || (SELECT count(*) FROM board_model_specs) || '|' ||
+		       (SELECT count(*) FROM board_model_tags) || '|' || (SELECT count(*) FROM board_links) || '|' ||
+		       (SELECT coalesce(md5(string_agg(id || ':' || coalesce(listed_year::text, '') || ':' || kind, ',' ORDER BY id)), '') FROM board_models) || '|' ||
+		       (SELECT coalesce(md5(string_agg(source || key || version || asset_url || coalesce(sha256, '') || coalesce(origin, '') || coalesce(origin_url, '') || coalesce(published_at::text, '-') || coalesce(device_type, '') || coalesce(app, '') || coalesce(category, '') || coalesce(module, '') || coalesce(variant::text, '') || coalesce(collection, ''), ',' ORDER BY source, key, version)), '') FROM vendor_firmware) || '|' || (SELECT count(*) FROM board_device_ids) || '|' ||
+		       (SELECT coalesce(md5(string_agg(model_id || ':' || board_code || ':' || status || ':' || basis || ':' || source || ':' || evidence || ':' || coalesce(evidence_label, ''), ',' ORDER BY model_id, board_code, source)), '') FROM board_contents)`).Scan(&units, &files, &last, &about); err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%d|%d|%d|%s", units, files, last.UnixNano(), about), nil
+}
+
+// acceptsGzip reports whether the request's Accept-Encoding names gzip
+// without refusing it (q=0).
+func acceptsGzip(r *http.Request) bool {
+	for _, v := range r.Header.Values("Accept-Encoding") {
+		for _, part := range strings.Split(v, ",") {
+			name, params, _ := strings.Cut(strings.TrimSpace(part), ";")
+			if !strings.EqualFold(strings.TrimSpace(name), "gzip") {
+				continue
+			}
+			k, v, _ := strings.Cut(strings.TrimSpace(params), "=")
+			if strings.TrimSpace(k) != "q" {
+				return true
+			}
+			f, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
+			return err != nil || f > 0
+		}
+	}
+	return false
 }
 
 // leanFiles drops the hashes a list does not use, nearly half of it once
