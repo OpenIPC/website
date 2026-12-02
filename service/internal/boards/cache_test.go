@@ -144,3 +144,25 @@ func TestAKeptAnswerIsSentGzippedToWhoeverTakesIt(t *testing.T) {
 		t.Error("the gzipped answer is not the plain one")
 	}
 }
+
+func TestGzipIsSentOnlyWhereItIsAccepted(t *testing.T) {
+	for enc, want := range map[string]bool{
+		"":                   false,
+		"gzip":               true,
+		"br, GZIP":           true,
+		"gzip;q=0.5":         true,
+		"gzip; Q=0":          false,
+		"gzip;q=0;foo=bar":   false,
+		"gzip;foo=bar;q=0.0": false,
+		"gzip;q=nonsense":    false,
+		"deflate, br":        false,
+	} {
+		r := httptest.NewRequest(http.MethodGet, "/", nil)
+		if enc != "" {
+			r.Header.Set("Accept-Encoding", enc)
+		}
+		if got := acceptsGzip(r); got != want {
+			t.Errorf("%q: %v", enc, got)
+		}
+	}
+}

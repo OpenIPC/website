@@ -950,19 +950,13 @@ func (a *API) search(w http.ResponseWriter, r *http.Request) {
 // and when the last unit arrived -- plus the request, so a revisit costs a
 // 304 until a board is added.
 func (a *API) serve(w http.ResponseWriter, r *http.Request, maxAge int, load func(context.Context) (any, int, error)) {
-	// What is kept is shared by every request waiting for it, so one
-	// visitor leaving does not fail the others.
 	ctx := r.Context()
-	if a.Cache != nil {
-		ctx = context.WithoutCancel(ctx)
-	}
-	read := func() (string, error) { return a.revision(ctx) }
 	var rev string
 	var err error
 	if a.Cache != nil {
-		rev, err = a.Cache.revision(read)
+		rev, err = a.Cache.revision(ctx, a.revision)
 	} else {
-		rev, err = read()
+		rev, err = a.revision(ctx)
 	}
 	if err != nil {
 		a.failed(w, r, "boards: no revision", err)
@@ -976,7 +970,7 @@ func (a *API) serve(w http.ResponseWriter, r *http.Request, maxAge int, load fun
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
-	build := func() (*answer, error) {
+	build := func(ctx context.Context) (*answer, error) {
 		v, status, err := load(ctx)
 		if err != nil {
 			return nil, err
@@ -989,9 +983,9 @@ func (a *API) serve(w http.ResponseWriter, r *http.Request, maxAge int, load fun
 	}
 	var ans *answer
 	if a.Cache != nil {
-		ans, err = a.Cache.answer(etag, build)
+		ans, err = a.Cache.answer(ctx, etag, build)
 	} else {
-		ans, err = build()
+		ans, err = build(ctx)
 	}
 	if err != nil {
 		a.failed(w, r, "boards: query failed", err)
@@ -1037,20 +1031,22 @@ func (a *API) revision(ctx context.Context) (string, error) {
 }
 
 // acceptsGzip reports whether the request's Accept-Encoding names gzip
-// without refusing it (q=0).
+// without refusing it: a q of zero, or one that cannot be read, refuses.
 func acceptsGzip(r *http.Request) bool {
 	for _, v := range r.Header.Values("Accept-Encoding") {
 		for _, part := range strings.Split(v, ",") {
-			name, params, _ := strings.Cut(strings.TrimSpace(part), ";")
-			if !strings.EqualFold(strings.TrimSpace(name), "gzip") {
+			params := strings.Split(part, ";")
+			if !strings.EqualFold(strings.TrimSpace(params[0]), "gzip") {
 				continue
 			}
-			k, v, _ := strings.Cut(strings.TrimSpace(params), "=")
-			if strings.TrimSpace(k) != "q" {
-				return true
+			for _, p := range params[1:] {
+				k, v, _ := strings.Cut(p, "=")
+				if strings.EqualFold(strings.TrimSpace(k), "q") {
+					f, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
+					return err == nil && f > 0
+				}
 			}
-			f, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
-			return err != nil || f > 0
+			return true
 		}
 	}
 	return false

@@ -4,12 +4,15 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/sync/singleflight"
 )
@@ -22,6 +25,19 @@ const Channel = "boards"
 // before gzip, and anything a query string can vary is kept too, so past the
 // bound the lot is dropped and refilled from what is asked next.
 const maxCached = 96 << 20
+
+// maxFills and fillTimeout bound the loads shared between requests.
+const (
+	maxFills    = 4
+	fillTimeout = 30 * time.Second
+)
+
+// warmQuiet and warmLatest pace the warm-up after a run of changes: it waits
+// for a second without one, but never more than ten after the first.
+const (
+	warmQuiet  = time.Second
+	warmLatest = 10 * time.Second
+)
 
 // Cache keeps what the board API answers in memory between changes to the
 // catalogue: its revision (the ETag's), each answer encoded and gzipped, and
@@ -44,6 +60,9 @@ type Cache struct {
 	size    int
 	lines   []textFile
 	flight  singleflight.Group
+
+	slotsOnce sync.Once
+	running   chan struct{}
 }
 
 // answer is one response as it is sent, plain and gzipped.
@@ -76,11 +95,40 @@ func (c *Cache) forget(live bool) {
 	c.mu.Unlock()
 }
 
+// fill runs work shared by every request waiting for it, so it does not stop
+// when the request that started it leaves; it is bounded instead, in time
+// and in how many run at once, so abandoned requests cannot pile up behind
+// the pool's few connections (an answer's: there is one revision and one set
+// of lines per generation, and an answer's fill may wait for the lines). Its
+// key carries the generation: a request after a change never joins work
+// started before it.
+func (c *Cache) fill(ctx context.Context, gen uint64, key string, slot bool, work func(context.Context) (any, error)) (any, error) {
+	v, err, _ := c.flight.Do(strconv.FormatUint(gen, 10)+"\x00"+key, func() (any, error) {
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), fillTimeout)
+		defer cancel()
+		if slot {
+			select {
+			case c.slots() <- struct{}{}:
+				defer func() { <-c.slots() }()
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			}
+		}
+		return work(ctx)
+	})
+	return v, err
+}
+
+func (c *Cache) slots() chan struct{} {
+	c.slotsOnce.Do(func() { c.running = make(chan struct{}, maxFills) })
+	return c.running
+}
+
 // revision returns the catalogue's revision, read once per change.
-func (c *Cache) revision(read func() (string, error)) (string, error) {
+func (c *Cache) revision(ctx context.Context, read func(context.Context) (string, error)) (string, error) {
 	gen, live := c.snapshot()
 	if !live {
-		return read()
+		return read(ctx)
 	}
 	c.mu.Lock()
 	rev := c.rev
@@ -88,24 +136,29 @@ func (c *Cache) revision(read func() (string, error)) (string, error) {
 	if rev != "" {
 		return rev, nil
 	}
-	v, err, _ := c.flight.Do("rev", func() (any, error) { return read() })
+	v, err := c.fill(ctx, gen, "rev", false, func(ctx context.Context) (any, error) {
+		rev, err := read(ctx)
+		if err != nil {
+			return nil, err
+		}
+		c.mu.Lock()
+		if c.gen == gen {
+			c.rev = rev
+		}
+		c.mu.Unlock()
+		return rev, nil
+	})
 	if err != nil {
 		return "", err
 	}
-	rev = v.(string)
-	c.mu.Lock()
-	if c.gen == gen {
-		c.rev = rev
-	}
-	c.mu.Unlock()
-	return rev, nil
+	return v.(string), nil
 }
 
 // answer returns the kept answer for key, or makes it once however many ask.
-func (c *Cache) answer(key string, make func() (*answer, error)) (*answer, error) {
+func (c *Cache) answer(ctx context.Context, key string, build func(context.Context) (*answer, error)) (*answer, error) {
 	gen, live := c.snapshot()
 	if !live {
-		return make()
+		return build(ctx)
 	}
 	c.mu.Lock()
 	a := c.answers[key]
@@ -113,8 +166,8 @@ func (c *Cache) answer(key string, make func() (*answer, error)) (*answer, error
 	if a != nil {
 		return a, nil
 	}
-	v, err, _ := c.flight.Do("a\x00"+key, func() (any, error) {
-		a, err := make()
+	v, err := c.fill(ctx, gen, "a\x00"+key, true, func(ctx context.Context) (any, error) {
+		a, err := build(ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -154,8 +207,8 @@ func (c *Cache) search(ctx context.Context, q string, kinds []string, soc string
 	files := c.lines
 	c.mu.Unlock()
 	if files == nil {
-		v, err, _ := c.flight.Do("lines", func() (any, error) {
-			files, err := loadText(context.WithoutCancel(ctx), c.Pool)
+		v, err := c.fill(ctx, gen, "lines", false, func(ctx context.Context) (any, error) {
+			files, err := loadText(ctx, c.Pool)
 			if err != nil {
 				return nil, err
 			}
@@ -266,20 +319,25 @@ func (c *Cache) listen(ctx context.Context) error {
 		if _, err := conn.Conn().WaitForNotification(ctx); err != nil {
 			return err
 		}
-		// A run of changes (an import, a vendor's push) is one reload: what
-		// else arrives within the second is taken with it.
-		for {
-			wait, cancel := context.WithTimeout(ctx, time.Second)
+		// What was kept is dropped at once, by every notification; only the
+		// warm-up waits for a run of changes (an import, a vendor's push)
+		// to pause, and not for longer than warmLatest.
+		c.forget(true)
+		for latest := time.Now().Add(warmLatest); time.Now().Before(latest); {
+			wait, cancel := context.WithTimeout(ctx, min(warmQuiet, time.Until(latest)))
 			_, err := conn.Conn().WaitForNotification(wait)
 			cancel()
 			if err != nil {
 				if ctx.Err() != nil {
 					return ctx.Err()
 				}
+				if !errors.Is(err, context.DeadlineExceeded) && !pgconn.Timeout(err) {
+					return err
+				}
 				break
 			}
+			c.forget(true)
 		}
-		c.forget(true)
 		c.warm(ctx)
 	}
 }
