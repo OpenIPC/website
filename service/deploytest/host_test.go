@@ -523,3 +523,20 @@ func TestShareRelayRunsBesideTheShareNames(t *testing.T) {
 	mustMatch(t, `EnvironmentFile=/etc/openipc-share\.env`, unit, "the unit reads no settings")
 	mustMatch(t, `/etc/openipc-share\.env`, install, "install.sh writes no settings")
 }
+
+// The bundle's text assets go out compressed: stock gzip_types is text/html
+// alone, which sent a 107 KB stylesheet as 107 KB. JSON stays out of the
+// host-wide list -- the board catalogue's locations compress their own.
+func TestTheBundlesTextIsCompressed(t *testing.T) {
+	conf := read(t, "deploy/nginx/nginx.conf")
+	types := find(conf, regexp.MustCompile(`(?m)^\s*gzip_types ([^;]+);`), 1)
+	for _, want := range []string{"text/css", "application/javascript", "text/javascript", "image/svg+xml"} {
+		if !strings.Contains(" "+types+" ", " "+want+" ") {
+			t.Errorf("%s is sent uncompressed (gzip_types %q)", want, types)
+		}
+	}
+	if strings.Contains(types, "application/json") {
+		t.Error("every JSON answer on the host is compressed, secrets beside reflected input included")
+	}
+	mustMatch(t, `(?m)^\s*gzip_vary on;`, conf, "a cache in between may hand a gzipped asset to a client that cannot read it")
+}
