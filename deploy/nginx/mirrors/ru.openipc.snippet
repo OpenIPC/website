@@ -99,6 +99,14 @@ location = / {
 # proxy_set_header inherits none from its server). The mirror still gzips HTML
 # to the reader itself.
 
+# The origin is asked for pages uncompressed, so this mirror compresses them
+# itself -- and stock gzip_types is text/html alone, which sent every
+# stylesheet and script uncompressed. Applied by hand on 2026-12-02, at
+# server level in the openipc.ru server block.
+gzip_vary on;
+gzip_comp_level 6;
+gzip_types text/css application/javascript text/javascript image/svg+xml text/plain text/xml application/xml application/manifest+json;
+
 sub_filter_once  off;
 sub_filter_types text/xml application/xml;
 sub_filter 'rel="canonical" href="https://openipc.org/ru'      'rel="canonical" href="https://openipc.ru/ru';
