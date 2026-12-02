@@ -33,7 +33,9 @@ export default function SendForm({ model, answers, kind, locale, t, note }: {
   const [chosen, setChosen] = useState<SendKind>(kind);
   const [text, setText] = useState('');
   const [files, setFiles] = useState<File[]>([]);
-  const [extra, setExtra] = useState(note ?? (answers ? t('club.new_follow_up', { id: answers }) : ''));
+  // The note a form opens with ("About r-…:") is not something sent.
+  const prefill = note ?? (answers ? t('club.new_follow_up', { id: answers }) : '');
+  const [extra, setExtra] = useState(prefill);
   const [publicDump, setPublicDump] = useState(false);
   const [own, setOwn] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -50,7 +52,8 @@ export default function SendForm({ model, answers, kind, locale, t, note }: {
   const submit = (e: Event) => {
     e.preventDefault();
     // Text pasted for a log is not sent once another kind is chosen.
-    if (!(textual && text.trim()) && files.length === 0 && !extra.trim()) {
+    const said = extra.trim();
+    if (!(textual && text.trim()) && files.length === 0 && (said === '' || said === prefill.trim())) {
       setState({ s: 'error', error: t('club.send_empty') });
       return;
     }
@@ -113,7 +116,7 @@ export default function SendForm({ model, answers, kind, locale, t, note }: {
     <form class="grid gap-2.5 rounded-lg border-[1.5px] border-dashed border-[#e8c58f] bg-white p-3.5 text-sm" onSubmit={submit}>
       <div class="flex flex-wrap gap-1.5" role="group" aria-label={t('club.send_kinds_label')}>
         {(answers ? ANSWER_KINDS : KINDS).map((k) => (
-          <button key={k} type="button" aria-pressed={chosen === k} onClick={() => { setChosen(k); setFiles([]); }}
+          <button key={k} type="button" aria-pressed={chosen === k} onClick={() => { if (k !== chosen) { setChosen(k); setFiles([]); } }}
             class={`cursor-pointer rounded-md border px-2.5 py-1 text-[13px] ${chosen === k ? 'border-brand-blue bg-[#eef0fc] font-semibold text-[#3d4dad]' : 'border-hairline bg-white text-body'}`}>
             {t(`club.send_kind_${k}`)} <span class="font-semibold text-[#9a5b00]">{reward(k)}</span>
           </button>
@@ -127,7 +130,8 @@ export default function SendForm({ model, answers, kind, locale, t, note }: {
       )}
       <label class="grid gap-1 text-[12.5px] text-body-secondary">
         {chosen === 'photo' ? t('club.send_photos') : chosen === 'backup' ? t('club.send_dump') : chosen === 'firmware' ? t('club.send_firmware') : t('club.send_file')}
-        <input type="file" multiple={chosen === 'photo' || chosen === 'firmware'}
+        {/* Keyed by kind: the files a kind drops are dropped from the input too. */}
+        <input key={chosen} type="file" multiple={chosen === 'photo' || chosen === 'firmware'}
           accept={chosen === 'photo' ? 'image/jpeg,image/png,image/webp' : chosen === 'backup' || chosen === 'firmware' ? '' : '.txt,.log,text/plain'}
           onChange={(e) => setFiles([...((e.target as HTMLInputElement).files ?? [])])} class="text-sm text-body" />
       </label>
