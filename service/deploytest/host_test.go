@@ -206,6 +206,25 @@ func TestRuMirrorOwnsTheRussianPages(t *testing.T) {
 	mustMatch(t, `proxy_set_header\s+Accept-Encoding\s+"";`, catchall, "location / lets a gzipped body through sub_filter")
 }
 
+// The mirror's JSON APIs reach the reader compressed: the origin gzips them
+// (the board catalogue's tree from memory), and only a location that keeps
+// the reader's Accept-Encoding lets that through -- the catch-all strips it
+// for sub_filter, which sent the tree at 6 MB instead of 0.5 MB. A plain
+// prefix, so the report and club regexes and the wall socket's ^~ still win.
+func TestRuMirrorPassesTheAPIsCompressed(t *testing.T) {
+	snippet := read(t, "deploy/nginx/mirrors/ru.openipc.snippet")
+	api := find(snippet, regexp.MustCompile(`(?sm)^(location /api/v1/ \{.*?^\})`), 1)
+	if api == "" {
+		t.Fatal("no plain `location /api/v1/`: the APIs fall to the catch-all, which strips Accept-Encoding")
+	}
+	mustNotContain(t, api, "Accept-Encoding", "the API location strips the reader's Accept-Encoding")
+	mustMatch(t, `proxy_pass https://openipc\.org;`, api, "the APIs are not proxied to the origin")
+	mustMatch(t, `proxy_ssl_verify\s+on;`, api, "the origin's certificate is not verified")
+	mustMatch(t, `proxy_ssl_name\s+openipc\.org;`, api, "the origin is not named in the handshake")
+	mustMatch(t, `X-Forwarded-For\s+\$proxy_add_x_forwarded_for;`, api, "the reader's address is not forwarded")
+	mustMatch(t, `proxy_hide_header\s+Strict-Transport-Security;`, api, "the origin's HSTS header is passed through as a second copy")
+}
+
 // The host installers are run by copying deploy/ to the host and executing a
 // script out of the copy. `scp -P 35242 -r deploy host:/tmp/openipc-deploy` is
 // correct exactly once: on a re-run the destination already exists, so scp
