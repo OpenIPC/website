@@ -1422,5 +1422,59 @@
     "uboot": "u-boot-xm550-nor.bin",
     "nor_lite": "openipc.xm530-nor-lite.tgz",
     "nand_lite": "openipc.xm530-nand-lite.tgz"
+  },
+  {
+    "urlname": "xm530v200",
+    "vendor": "Xiongmai",
+    "model": "XM530V200",
+    "board": "xm530v200",
+    "uboot": "u-boot-xm530v200-nor.bin",
+    "nor_lite": "openipc.xm530v200-nor-lite.tgz",
+    "nand_lite": "openipc.xm530v200-nand-lite.tgz"
+  },
+  {
+    "urlname": "xm533",
+    "vendor": "Xiongmai",
+    "model": "XM533",
+    "board": "xm533",
+    "uboot": "u-boot-xm533-nor.bin",
+    "nor_lite": "openipc.xm533-nor-lite.tgz",
+    "nand_lite": "openipc.xm533-nand-lite.tgz"
+  },
+  {
+    "urlname": "xm535d1",
+    "vendor": "Xiongmai",
+    "model": "XM535D1",
+    "board": "xm535d1",
+    "uboot": "u-boot-xm535d1-nor.bin",
+    "nor_lite": "openipc.xm535d1-nor-lite.tgz",
+    "nand_lite": "openipc.xm535d1-nand-lite.tgz"
+  },
+  {
+    "urlname": "xm535d2",
+    "vendor": "Xiongmai",
+    "model": "XM535D2",
+    "board": "xm535d2",
+    "uboot": "u-boot-xm535d2-nor.bin",
+    "nor_lite": "openipc.xm535d2-nor-lite.tgz",
+    "nand_lite": "openipc.xm535d2-nand-lite.tgz"
+  },
+  {
+    "urlname": "xm535w1",
+    "vendor": "Xiongmai",
+    "model": "XM535W1",
+    "board": "xm535w1",
+    "uboot": "u-boot-xm535w1-nor.bin",
+    "nor_lite": "openipc.xm535w1-nor-lite.tgz",
+    "nand_lite": "openipc.xm535w1-nand-lite.tgz"
+  },
+  {
+    "urlname": "xm232",
+    "vendor": "Xiongmai",
+    "model": "XM232",
+    "board": "xm232",
+    "uboot": "u-boot-xm232-nor.bin",
+    "nor_lite": "openipc.xm232-nor-lite.tgz",
+    "nand_lite": "openipc.xm232-nand-lite.tgz"
   }
 ]

@@ -5954,6 +5954,66 @@
           "featured": false,
           "segment": null,
           "install_guide": "https://github.com/OpenIPC/wiki/blob/master/en/install-xm530.md"
+        },
+        {
+          "model": "XM530V200",
+          "family": "XM530V200",
+          "version": "",
+          "urlname": "xm530v200",
+          "status": "done",
+          "load_address": "0x81000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "XM533",
+          "family": "XM533",
+          "version": "",
+          "urlname": "xm533",
+          "status": "done",
+          "load_address": "0x81000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "XM535D1",
+          "family": "XM535",
+          "version": "",
+          "urlname": "xm535d1",
+          "status": "done",
+          "load_address": "0x81000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "XM535D2",
+          "family": "XM535",
+          "version": "",
+          "urlname": "xm535d2",
+          "status": "done",
+          "load_address": "0x81000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "XM535W1",
+          "family": "XM535",
+          "version": "",
+          "urlname": "xm535w1",
+          "status": "done",
+          "load_address": "0x81000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "XM232",
+          "family": "XM232",
+          "version": "",
+          "urlname": "xm232",
+          "status": "done",
+          "load_address": "0x81000000",
+          "featured": false,
+          "segment": null
         }
       ]
     }
