@@ -645,6 +645,45 @@ func TestAnAgentNamesTheBoardOfAFlashImage(t *testing.T) {
 	}
 }
 
+// A programmer saves a SPI NAND with its spare area unless told not to, and
+// that read is the exact copy (OpenIPC/firmware#3005: a W25N01GV read on a
+// T48 is 138,412,032 bytes). It is a whole chip as much as the data alone.
+func TestANANDReadWithItsSpareAreaIsAWholeChip(t *testing.T) {
+	for n, want := range map[int64]bool{
+		1 << 20:                 true,  // 1 MB NOR
+		128 << 20:               true,  // 1 Gbit NAND, data only
+		138412032:               true,  // 1 Gbit, 2048+64 per page (W25N01GV)
+		(128 << 20) / 16 * 17:   true,  // 1 Gbit, 2048+128 per page (GD5F1GM7)
+		(64 << 20) / 32 * 33:    true,  // 512 Mbit, 2048+64
+		(256 << 20) / 32 * 33:   false, // 2 Gbit with its spare area: over MaxBackup
+		256 << 20:               true,
+		(1 << 20) / 32 * 33:     true,
+		(1 << 20) / 32 * 33 / 2: false, // 512 KB of data under its spare area
+		138412032 + 2112:        false, // a page too many
+		(128 << 20) / 8 * 9:     false, // not a spare-area ratio
+		3 << 20:                 false,
+		(96 << 20) / 32 * 33:    false, // 33/32 of no chip
+	} {
+		if got := flashImage(n); got != want {
+			t.Errorf("flashImage(%d) = %v, want %v", n, got, want)
+		}
+	}
+
+	e := newEnv(t)
+	agent := map[string]string{"channel": "agent", "tool": "claude-code 2.x", "model": "xiongmai-50h20l"}
+	read := bytes.Repeat([]byte{7}, (1<<20)/32*33)
+	rec, out := e.post(t, upload{fields: agent, files: map[string][]byte{"backup": read}}, "203.0.113.44")
+	if rec.Code != 201 {
+		t.Fatalf("a NAND read with its spare area: %d %v", rec.Code, out)
+	}
+	if f := out["files"].([]any)[0].(map[string]any); f["name"] != "flash.bin" || f["private"] != true {
+		t.Errorf("the read: %v", out["files"])
+	}
+	if rec, _ := e.post(t, upload{fields: agent, files: map[string][]byte{"backup": read[:len(read)-1]}}, "203.0.113.45"); rec.Code != 400 {
+		t.Errorf("a read a byte short: %d %s", rec.Code, rec.Body)
+	}
+}
+
 // A flash dump shared publicly is served for nothing to keep (no-store),
 // versioned address or not: a reviewer may still make it private when it
 // identifies the camera (r-kebw28ys), and then every address answers 404.

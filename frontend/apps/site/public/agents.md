@@ -120,7 +120,7 @@ board (`model`, or `maker` and `board` with a photo), or answers another
 | part | what | limit |
 |---|---|---|
 | `yaml` | ipctool's output | 256 KB |
-| `backup` (file) | `ipctool backup` output: the YAML, a NUL, then each partition as a little-endian uint32 length and its bytes. If sent, `yaml` may be left out. With `model` or a proposed camera, it may instead be a whole flash image as read: the chip's bytes, nothing added, a power of two from 1 MB. | 256 MB |
+| `backup` (file) | `ipctool backup` output: the YAML, a NUL, then each partition as a little-endian uint32 length and its bytes. If sent, `yaml` may be left out. With `model` or a proposed camera, it may instead be a whole flash image as read: the chip's bytes, nothing added, a power of two from 1 MB, or a SPI NAND read with its spare area as programmers save it (2112 bytes per 2048-byte page, or 2176). | 256 MB |
 | `model` | the catalogue's id for the board, when the report has no ipctool output | |
 | `answers` | the id of a report waiting for review that this one answers (step 5): photos, a log or a note need no board then | |
 | `maker`, `board`, `soc` | a camera the catalogue does not have: its maker, its board's marking or model name, and its SoC if known. Needs at least one `photo`. | 80, 80, 40 chars |
