@@ -126,6 +126,15 @@
     "nand_lite": "openipc.fh8626v100-nand-lite.tgz"
   },
   {
+    "urlname": "fh8626v200",
+    "vendor": "Fullhan",
+    "model": "FH8626V200",
+    "board": "fh8626v200",
+    "uboot": "",
+    "nor_lite": "openipc.fh8626v200-nor-lite.tgz",
+    "nand_lite": "openipc.fh8626v200-nand-lite.tgz"
+  },
+  {
     "urlname": "fh8632v100",
     "vendor": "Fullhan",
     "model": "FH8632V100",
