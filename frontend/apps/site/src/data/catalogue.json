@@ -172,6 +172,16 @@
           "segment": null
         },
         {
+          "model": "FH8626V200",
+          "family": null,
+          "version": "",
+          "urlname": "fh8626v200",
+          "status": "rnd",
+          "load_address": "",
+          "featured": false,
+          "segment": null
+        },
+        {
           "model": "FH8632V100",
           "family": null,
           "version": "",
