@@ -517,9 +517,25 @@ func (a *API) prepare(p part, consent string, facts Facts, key string, places *[
 	return f, nil
 }
 
-// flashImage: the size of a whole NOR or NAND chip, 1 to 256 MB.
+// flashImage: the size of a whole NOR or NAND chip as a programmer reads it,
+// 1 to 256 MB. That is a power of two, or a SPI NAND read with its spare
+// area, which programmers save by default and which holds what an exact copy
+// needs: the bad-block markers, and the SoC flash controller's ECC when the
+// driver turned the chip's own off. The spare area adds 1/32 of the data (64
+// bytes per 2 KB page, 128 per 4 KB: a W25N01GV is 138,412,032 bytes,
+// OpenIPC/firmware#3005) or 1/16 (128 bytes per 2 KB page: GD5F1GM7).
 func flashImage(n int64) bool {
-	return n >= 1<<20 && n <= MaxBackup && n&(n-1) == 0
+	if n < 1<<20 || n > MaxBackup {
+		return false
+	}
+	for _, k := range []int64{32, 16} {
+		if n%(k+1) == 0 {
+			if p := n / (k + 1) * k; p >= 1<<20 && p&(p-1) == 0 {
+				return true
+			}
+		}
+	}
+	return n&(n-1) == 0
 }
 
 func clubURL(r *http.Request) string {

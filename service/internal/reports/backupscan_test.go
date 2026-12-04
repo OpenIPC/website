@@ -137,6 +137,41 @@ func TestTheBackupCheckReadsInsideJFFS2(t *testing.T) {
 	}
 }
 
+// A SPI NAND read with its spare area has spare bytes between its pages, so
+// a compressed node that crosses a page boundary is cut in the file. The
+// check reads such a read as its data area, for both page sizes its size
+// allows, and says where the node is in the file. A redaction, whose spans
+// would be in the data area, does not try it.
+func TestTheBackupCheckReadsANANDReadWithItsSpareArea(t *testing.T) {
+	e := binary.LittleEndian
+	node := append(direntNode(e, 7, "wpa_supplicant.conf"), inodeNode(e, 7, []byte(wpaConf), jffs2Zlib)...)
+	at := len(direntNode(e, 7, "wpa_supplicant.conf"))
+	for _, l := range [][2]int{{2048, 64}, {4096, 128}, {2048, 128}} {
+		start := 10*l[0] - at - 40 // the compressed node runs over the end of page 9
+		data := noise(1<<20, 3)
+		copy(data[start:], node)
+		var read []byte
+		for p := 0; p < len(data); p += l[0] {
+			read = append(append(read, data[p:p+l[0]]...), noise(l[1], int64(p))...)
+		}
+		if !flashImage(int64(len(read))) {
+			t.Fatalf("%v: %d bytes is not a whole chip", l, len(read))
+		}
+		if fs, err := scanFlat(bytes.NewReader(read), int64(len(read)), false); err != nil || slices.ContainsFunc(fs.found, func(f Finding) bool { return f.Kind == "wifi_psk" }) {
+			t.Fatalf("%v: read flat, the cut node is still found: %+v %v", l, fs.found, err)
+		}
+		d := dataArea{page: int64(l[0]), spare: int64(l[1])}
+		want := Finding{Kind: "wifi_psk", Offset: d.inFile(int64(start + at)), In: "jffs2 zlib"}
+		if fs := scan(t, read); !slices.Contains(fs, want) {
+			t.Errorf("%v: %+v, want %+v", l, fs, want)
+		}
+		s, err := scanBackup(bytes.NewReader(read), int64(len(read)), true)
+		if err != nil || redactable(s) {
+			t.Errorf("%v: a redaction would try the read: %v", l, err)
+		}
+	}
+}
+
 // A passphrase in any script is one: its UTF-8 characters do not cut the
 // text it is read in, compressed or raw, nor where a chunk's end cuts one.
 func TestTheBackupCheckReadsAPassphraseInAnyScript(t *testing.T) {

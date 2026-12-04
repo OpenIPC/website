@@ -521,7 +521,80 @@ func ScanBackupWhole(r io.ReaderAt, size int64) (found []Finding, unread []strin
 // endian), at an eight-byte boundary as every node starts.
 var ubifsMagic = []byte{0x31, 0x18, 0x10, 0x06}
 
+// scanBackup reads a dump. A SPI NAND read with its spare area (flashImage)
+// has spare bytes between its pages, so a value or a JFFS2 node that crosses
+// a page boundary is not contiguous in the file. It is read as its data
+// area instead, once per page geometry its size allows, and each finding
+// keeps its offset in the file. Such a scan's spans are in the data area,
+// not the file, so a redaction does not try it (unredactable).
 func scanBackup(r io.ReaderAt, size int64, whole bool) (*backupScan, error) {
+	layouts := spareLayouts(size)
+	if layouts == nil {
+		return scanFlat(r, size, whole)
+	}
+	out := &backupScan{r: r, size: size, unread: map[string]bool{}, whole: whole, unredactable: true}
+	for _, l := range layouts {
+		d := dataArea{r: r, page: l[0], spare: l[1]}
+		s, err := scanFlat(d, size/(l[0]+l[1])*l[0], whole)
+		if err != nil {
+			return nil, err
+		}
+		for _, f := range s.found {
+			f.Offset = d.inFile(f.Offset)
+			if !slices.Contains(out.found, f) {
+				out.found = append(out.found, f)
+			}
+		}
+		for k := range s.unread {
+			out.unread[k] = true
+		}
+	}
+	return out, nil
+}
+
+// spareLayouts: the data and spare bytes per page that a SPI NAND read with
+// its spare area of size bytes may have, and none for a flat image. The
+// size tells the ratio, not the page: 33/32 is 2048+64 or 4096+128, 17/16
+// is 2048+128 or 4096+256.
+func spareLayouts(size int64) [][2]int64 {
+	if !flashImage(size) || size&(size-1) == 0 {
+		return nil
+	}
+	k := int64(16)
+	if size%33 == 0 && (size/33*32)&(size/33*32-1) == 0 {
+		k = 32
+	}
+	return [][2]int64{{2048, 2048 / k}, {4096, 4096 / k}}
+}
+
+// dataArea is a NAND read with its spare area seen without it: each page's
+// data, one after the other.
+type dataArea struct {
+	r           io.ReaderAt
+	page, spare int64
+}
+
+func (d dataArea) ReadAt(b []byte, off int64) (int, error) {
+	n := 0
+	for n < len(b) {
+		in := off % d.page
+		m := min(int64(len(b)-n), d.page-in)
+		k, err := d.r.ReadAt(b[n:n+int(m)], d.inFile(off))
+		n += k
+		off += int64(k)
+		if err != nil {
+			return n, err
+		}
+	}
+	return n, nil
+}
+
+// inFile: where data-area offset off is in the read.
+func (d dataArea) inFile(off int64) int64 {
+	return off/d.page*(d.page+d.spare) + off%d.page
+}
+
+func scanFlat(r io.ReaderAt, size int64, whole bool) (*backupScan, error) {
 	s := &backupScan{r: r, size: size, seen: map[findingKey]bool{}, perKind: map[string]int{}, unread: map[string]bool{}, whole: whole,
 		nodeBuf: make([]byte, maxNodeData), out: make([]byte, maxNodeData), sshBuf: make([]byte, sshKeyRead)}
 	s.inflated.emit = func(run []byte, at int64) {
