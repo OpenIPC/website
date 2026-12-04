@@ -216,7 +216,7 @@
           "family": "FH8852V200",
           "version": "",
           "urlname": "fh8852v200",
-          "status": "wip",
+          "status": "mvp",
           "load_address": "0xA1000000",
           "featured": false,
           "segment": null
