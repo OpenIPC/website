@@ -67,7 +67,7 @@ socs:
 - family: XM533
   model: XM533
   version: ''
-  status: done
+  status: twin
   load_address: '0x81000000'
   sdk: ''
   kernel: ''
@@ -80,7 +80,7 @@ socs:
 - family: XM535
   model: XM535D1
   version: ''
-  status: done
+  status: twin
   load_address: '0x81000000'
   sdk: ''
   kernel: ''
@@ -93,7 +93,7 @@ socs:
 - family: XM535
   model: XM535D2
   version: ''
-  status: done
+  status: twin
   load_address: '0x81000000'
   sdk: ''
   kernel: ''
@@ -106,7 +106,7 @@ socs:
 - family: XM535
   model: XM535W1
   version: ''
-  status: done
+  status: twin
   load_address: '0x81000000'
   sdk: ''
   kernel: ''
@@ -119,7 +119,7 @@ socs:
 - family: XM232
   model: XM232
   version: ''
-  status: done
+  status: twin
   load_address: '0x81000000'
   sdk: ''
   kernel: ''

@@ -5970,7 +5970,7 @@
           "family": "XM533",
           "version": "",
           "urlname": "xm533",
-          "status": "done",
+          "status": "twin",
           "load_address": "0x81000000",
           "featured": false,
           "segment": null
@@ -5980,7 +5980,7 @@
           "family": "XM535",
           "version": "",
           "urlname": "xm535d1",
-          "status": "done",
+          "status": "twin",
           "load_address": "0x81000000",
           "featured": false,
           "segment": null
@@ -5990,7 +5990,7 @@
           "family": "XM535",
           "version": "",
           "urlname": "xm535d2",
-          "status": "done",
+          "status": "twin",
           "load_address": "0x81000000",
           "featured": false,
           "segment": null
@@ -6000,7 +6000,7 @@
           "family": "XM535",
           "version": "",
           "urlname": "xm535w1",
-          "status": "done",
+          "status": "twin",
           "load_address": "0x81000000",
           "featured": false,
           "segment": null
@@ -6010,7 +6010,7 @@
           "family": "XM232",
           "version": "",
           "urlname": "xm232",
-          "status": "done",
+          "status": "twin",
           "load_address": "0x81000000",
           "featured": false,
           "segment": null
