@@ -78,7 +78,7 @@ socs:
 - family: FH8852V200
   model: FH8852V200
   version: ''
-  status: wip
+  status: mvp
   load_address: '0xA1000000'
   sdk: ''
   kernel: ''
