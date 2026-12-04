@@ -1742,6 +1742,78 @@
       "digest": "sha256:28185259e38053d82a0eee279db90fb1fa2ec51a1f04dd876b8dd1077b912b40",
       "updated_at": "2026-11-27T09:19:34Z",
       "release": "nightly-20261127-f526ba8"
+    },
+    "openipc.xm232-nor-lite.tgz": {
+      "size": 3951579,
+      "digest": "sha256:ae65dc061c094e4ce74de7685e5c8518e970735e91aca4f4e65a3b0601f57a20",
+      "updated_at": "2026-12-02T00:09:01Z",
+      "release": "latest"
+    },
+    "openipc.xm530v200-nor-lite.tgz": {
+      "size": 3922203,
+      "digest": "sha256:2782364f1c1e15d3373db674201f08d456d15204206eb83d403d43ff210147a2",
+      "updated_at": "2026-12-02T00:09:12Z",
+      "release": "latest"
+    },
+    "openipc.xm533-nor-lite.tgz": {
+      "size": 3683867,
+      "digest": "sha256:c2a9ab56a24643614c9f0fa5789b388759f52a8b384a2cc502addcc212b83fa4",
+      "updated_at": "2026-12-02T00:09:15Z",
+      "release": "latest"
+    },
+    "openipc.xm535d1-nor-lite.tgz": {
+      "size": 3820798,
+      "digest": "sha256:08d904608fd2e7075bf2b76577e9a07df5aa39bcec08d15b128bb8e5f7c105f0",
+      "updated_at": "2026-12-02T00:09:19Z",
+      "release": "latest"
+    },
+    "openipc.xm535d2-nor-lite.tgz": {
+      "size": 3968143,
+      "digest": "sha256:cd57d830536654158d76a8627ff62fd02b5ea1d99a10bd88765b9d27e23e4647",
+      "updated_at": "2026-12-02T00:09:22Z",
+      "release": "latest"
+    },
+    "openipc.xm535w1-nor-lite.tgz": {
+      "size": 3812995,
+      "digest": "sha256:c697a2d406f1f1df7e559e8dee6caa40f326d67db83316c3697a188a8e772315",
+      "updated_at": "2026-12-02T00:09:25Z",
+      "release": "latest"
+    },
+    "u-boot-xm232-nor.bin": {
+      "size": 201780,
+      "digest": "sha256:be69da63d2994488d2fe9023684fa1201454a19e31cbcfbd4a2bf053c5f9fd47",
+      "updated_at": "2026-12-01T03:14:33Z",
+      "release": "latest"
+    },
+    "u-boot-xm530v200-nor.bin": {
+      "size": 201960,
+      "digest": "sha256:9cf67445592bb9d093c45934cc66ccfd1eac5990db08a9f7e36a10e02c5a3cf5",
+      "updated_at": "2026-12-01T03:14:40Z",
+      "release": "latest"
+    },
+    "u-boot-xm533-nor.bin": {
+      "size": 201680,
+      "digest": "sha256:b1c51207fa72c6d8595c79db03ac60d57b8567c436b27b048dadd6784dcc837e",
+      "updated_at": "2026-12-01T03:14:43Z",
+      "release": "latest"
+    },
+    "u-boot-xm535d1-nor.bin": {
+      "size": 201336,
+      "digest": "sha256:19ecd13d030577dd4883854eb52fc4419ecac7c46bc246ac2adf5edc79228194",
+      "updated_at": "2026-12-01T03:14:45Z",
+      "release": "latest"
+    },
+    "u-boot-xm535d2-nor.bin": {
+      "size": 201492,
+      "digest": "sha256:905285ca95ca6d85000c6069ded60c743cfe5c66c82421c0872adc3baded1038",
+      "updated_at": "2026-12-01T03:14:47Z",
+      "release": "latest"
+    },
+    "u-boot-xm535w1-nor.bin": {
+      "size": 201288,
+      "digest": "sha256:5109dfbc58d17d8644891cda53529c6b6aed2536504aa67fe11c5d4b219e4178",
+      "updated_at": "2026-12-01T03:14:50Z",
+      "release": "latest"
     }
   },
   "fits": {

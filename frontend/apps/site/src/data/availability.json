@@ -154,8 +154,14 @@
     "t41zn": "firmware_only",
     "t41zx": "wizard",
     "v831": "firmware_only",
+    "xm232": "wizard",
     "xm510": "wizard",
     "xm530": "wizard",
+    "xm530v200": "wizard",
+    "xm533": "wizard",
+    "xm535d1": "wizard",
+    "xm535d2": "wizard",
+    "xm535w1": "wizard",
     "xm550": "wizard"
   }
 }

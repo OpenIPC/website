@@ -1,4 +1,4 @@
-# Xiongmai — 3 SoC(s).
+# Xiongmai — 9 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -49,5 +49,83 @@ socs:
   notes: ''
   urlname: xm550
   install_guide: https://github.com/OpenIPC/wiki/blob/master/en/install-xm530.md
+  featured: false
+  segment: null
+- family: XM530V200
+  model: XM530V200
+  version: ''
+  status: done
+  load_address: '0x81000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-xm530v200-nor.bin
+  linux_filename: openipc.xm530v200-nor-lite.tgz
+  notes: 'Its U-Boot says XM550V200WX2; Xiongmai sells it as XM650V200'
+  urlname: xm530v200
+  featured: false
+  segment: null
+- family: XM533
+  model: XM533
+  version: ''
+  status: twin
+  load_address: '0x81000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-xm533-nor.bin
+  linux_filename: openipc.xm533-nor-lite.tgz
+  notes: 'XM530V300 in its kernel modules'
+  urlname: xm533
+  featured: false
+  segment: null
+- family: XM535
+  model: XM535D1
+  version: ''
+  status: twin
+  load_address: '0x81000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-xm535d1-nor.bin
+  linux_filename: openipc.xm535d1-nor-lite.tgz
+  notes: ''
+  urlname: xm535d1
+  featured: false
+  segment: null
+- family: XM535
+  model: XM535D2
+  version: ''
+  status: twin
+  load_address: '0x81000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-xm535d2-nor.bin
+  linux_filename: openipc.xm535d2-nor-lite.tgz
+  notes: ''
+  urlname: xm535d2
+  featured: false
+  segment: null
+- family: XM535
+  model: XM535W1
+  version: ''
+  status: twin
+  load_address: '0x81000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-xm535w1-nor.bin
+  linux_filename: openipc.xm535w1-nor-lite.tgz
+  notes: ''
+  urlname: xm535w1
+  featured: false
+  segment: null
+- family: XM232
+  model: XM232
+  version: ''
+  status: twin
+  load_address: '0x81000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-xm232-nor.bin
+  linux_filename: openipc.xm232-nor-lite.tgz
+  notes: ''
+  urlname: xm232
   featured: false
   segment: null
