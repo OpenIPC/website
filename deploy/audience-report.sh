@@ -37,6 +37,11 @@ db=${OPENIPC_GEOIP_DB:-/var/lib/GeoIP/dbip-country-lite.mmdb}
 # it never does.
 ENGAGED_MIN=${ENGAGED_MIN:-5}
 
+# Page views before a visitor whose every page claims another site as its
+# referrer is taken for a crawler rather than a reader; see every_page in
+# visitors(). Overridable for a run by hand, like the threshold above.
+EVERY_PAGE_MIN=${EVERY_PAGE_MIN:-3}
+
 # How many visitors, as opposed to how many requests. GoatCounter answers this
 # for pages -- every number it stores is already deduplicated, one visitor per
 # page per eight-hour session -- but it cannot answer it for the site, because
@@ -56,7 +61,7 @@ ENGAGED_MIN=${ENGAGED_MIN:-5}
 # Printed by the nightly run as well. No goaccess, no country database and no
 # root for this mode, so it can be run against any log by hand.
 visitors() {
-  awk -F'"' -v engaged_min="$ENGAGED_MIN" '
+  awk -F'"' -v engaged_min="$ENGAGED_MIN" -v every_page_min="$EVERY_PAGE_MIN" '
     function decode(s,   out, hi, lo) {
       out = ""
       while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
@@ -173,6 +178,21 @@ visitors() {
         }
         views[path SUBSEP visitor] = 1
         views_by[visitor]++
+
+        # Where the page says it came from (r=, document.referrer), against
+        # the page itself (the Referer the beacon carries). A reader who
+        # arrives from a search engine and reads on brings their own pages as
+        # the referrer of every page after the first; a client that opens each
+        # page cold while claiming a search result does not. See every_page
+        # in END. Same host or none is not offsite, and neither is a page
+        # whose own address is missing, which cannot be compared.
+        if (match($2, /[?&]r=[^& ]*/)) {
+          from = tolower(decode(substr($2, RSTART + 3, RLENGTH - 3)))
+          here = tolower($4)
+          sub(/^[a-z]+:\/\//, "", from); sub(/[\/?#].*/, "", from); sub(/:.*/, "", from)
+          sub(/^[a-z]+:\/\//, "", here); sub(/[\/?#].*/, "", here); sub(/:.*/, "", here)
+          if (from != "" && here != "" && here != "-" && from != here) offsite[visitor]++
+        }
       }
     }
 
@@ -180,6 +200,20 @@ visitors() {
       for (v in seen) {
         total++
         if (v in impossible) { crawlers++; continue }
+        # Every page a landing page. From 2026-11-09 a fleet running headless
+        # Chrome on Linux, a few thousand addresses in five /16s, came on
+        # alternate days for three hours, read /ru/cameras, /zh/cameras and
+        # the boards five pages deep, and claimed google.com as the referrer
+        # of every one of them. It sent Accept-Language and a 1920 px screen,
+        # so nothing above caught it, and the November memo read 744 engaged
+        # readers a day against 210 in October.
+        #
+        # Measured on the days it came and the days it did not (23, 24, 26
+        # and 30 November, 2 December): at three pages or more this takes 99%
+        # of that fleet and 1-2% of everyone else, the reader who searched
+        # three times. At two it takes 6% of everyone else. The browser
+        # version is not the test, because it moves and this does not.
+        if (views_by[v] + 0 >= every_page_min && offsite[v] + 0 == views_by[v]) { every_page++; continue }
         if (v in elsewhere) {
           # Reader-shaped, but every real browser sends Accept-Language. Its
           # own line rather than a share of the audience: on 2026-09-21, with
@@ -225,6 +259,8 @@ visitors() {
       printf "calls %d\n", calls
       printf "visitors %d\n", total
       printf "crawler %d\n", crawlers
+      printf "every-page-offsite %d\n", every_page
+      printf "every-page-min %d\n", every_page_min
       printf "wall-only %d\n", wall_only
       printf "wall-once %d\n", wall_once
       printf "readers %d\n", readers
@@ -255,10 +291,12 @@ visitors() {
 visitor_report() {
   local counts=$1
 
-  local calls total crawler wall_only wall_once readers engaged engaged_min events_only quiet days
+  local calls total crawler every_page every_page_min wall_only wall_once readers engaged engaged_min events_only quiet days
   calls=$(awk '$1 == "calls" { print $2 }' <<< "$counts")
   total=$(awk '$1 == "visitors" { print $2 }' <<< "$counts")
   crawler=$(awk '$1 == "crawler" { print $2 }' <<< "$counts")
+  every_page=$(awk '$1 == "every-page-offsite" { print $2 }' <<< "$counts")
+  every_page_min=$(awk '$1 == "every-page-min" { print $2 }' <<< "$counts")
   wall_only=$(awk '$1 == "wall-only" { print $2 }' <<< "$counts")
   wall_once=$(awk '$1 == "wall-once" { print $2 }' <<< "$counts")
   readers=$(awk '$1 == "readers" { print $2 }' <<< "$counts")
@@ -271,6 +309,8 @@ visitor_report() {
   printf '  beacon requests     %8d\n' "$calls"
   printf '  ran the JavaScript  %8d visitors\n' "$total"
   printf '    impossible device %8d  macOS at 1366px, the snapshot crawler\n' "$crawler"
+  printf '    all pages offsite %8d  %d+ pages, each claiming another site sent it\n' \
+    "$every_page" "$every_page_min"
   printf '    open wall only    %8d  %d of them one view and gone\n' "$wall_only" "$wall_once"
   printf '    readers           %8d  reached a page outside the wall\n' "$readers"
   printf '      engaged         %8d  read %d+ pages outside the wall, in one day\n' \
