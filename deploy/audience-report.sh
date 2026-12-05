@@ -42,6 +42,12 @@ ENGAGED_MIN=${ENGAGED_MIN:-5}
 # visitors(). Overridable for a run by hand, like the threshold above.
 EVERY_PAGE_MIN=${EVERY_PAGE_MIN:-3}
 
+# Self-declared crawlers that GoAccess's own list misses, plus the tools nobody
+# means to count. GoAccess handles the rest under --ignore-crawlers. The beacon
+# count applies it too (visitors): a crawler that renders pages runs the
+# JavaScript and says what it is.
+BOT_UA='bot|crawler|spider|slurp|bingpreview|headless|phantomjs|curl/|wget/|python-requests|go-http-client|libwww|scrapy|facebookexternalhit|semrush|ahrefs|mj12|dotbot|petalbot|yandexbot|censys|zgrab|masscan'
+
 # How many visitors, as opposed to how many requests. GoatCounter answers this
 # for pages -- every number it stores is already deduplicated, one visitor per
 # page per eight-hour session -- but it cannot answer it for the site, because
@@ -61,7 +67,7 @@ EVERY_PAGE_MIN=${EVERY_PAGE_MIN:-3}
 # Printed by the nightly run as well. No goaccess, no country database and no
 # root for this mode, so it can be run against any log by hand.
 visitors() {
-  awk -F'"' -v engaged_min="$ENGAGED_MIN" -v every_page_min="$EVERY_PAGE_MIN" '
+  awk -F'"' -v engaged_min="$ENGAGED_MIN" -v every_page_min="$EVERY_PAGE_MIN" -v bots="$BOT_UA" '
     function decode(s,   out, hi, lo) {
       out = ""
       while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
@@ -135,6 +141,12 @@ visitors() {
       # not.
       if ($6 ~ /Macintosh/ && width == 1366) impossible[visitor] = 1
 
+      # A crawler that says so. Baiduspider-render and YandexRenderResourcesBot
+      # render pages and run the beacon, five pages deep and more: in November
+      # 2026 the first was most of the engaged readers asking for zh, at 900
+      # to 1,700 beacon calls a day from 116.179/16.
+      if (tolower($6) ~ bots) declared[visitor] = 1
+
       # Every real browser sends Accept-Language. This used to be a second
       # bot signal, cross-checked against the fingerprint above; that only
       # worked while one fleet dominated both, and once the snapshot crawler
@@ -200,6 +212,7 @@ visitors() {
       for (v in seen) {
         total++
         if (v in impossible) { crawlers++; continue }
+        if (v in declared) { self_declared++; continue }
         # Every page a landing page. From 2026-11-09 a fleet running headless
         # Chrome on Linux, a few thousand addresses in five /16s, came on
         # alternate days for three hours, read /ru/cameras, /zh/cameras and
@@ -259,6 +272,7 @@ visitors() {
       printf "calls %d\n", calls
       printf "visitors %d\n", total
       printf "crawler %d\n", crawlers
+      printf "self-declared %d\n", self_declared
       printf "every-page-offsite %d\n", every_page
       printf "every-page-min %d\n", every_page_min
       printf "wall-only %d\n", wall_only
@@ -291,10 +305,11 @@ visitors() {
 visitor_report() {
   local counts=$1
 
-  local calls total crawler every_page every_page_min wall_only wall_once readers engaged engaged_min events_only quiet days
+  local calls total crawler declared every_page every_page_min wall_only wall_once readers engaged engaged_min events_only quiet days
   calls=$(awk '$1 == "calls" { print $2 }' <<< "$counts")
   total=$(awk '$1 == "visitors" { print $2 }' <<< "$counts")
   crawler=$(awk '$1 == "crawler" { print $2 }' <<< "$counts")
+  declared=$(awk '$1 == "self-declared" { print $2 }' <<< "$counts")
   every_page=$(awk '$1 == "every-page-offsite" { print $2 }' <<< "$counts")
   every_page_min=$(awk '$1 == "every-page-min" { print $2 }' <<< "$counts")
   wall_only=$(awk '$1 == "wall-only" { print $2 }' <<< "$counts")
@@ -309,6 +324,7 @@ visitor_report() {
   printf '  beacon requests     %8d\n' "$calls"
   printf '  ran the JavaScript  %8d visitors\n' "$total"
   printf '    impossible device %8d  macOS at 1366px, the snapshot crawler\n' "$crawler"
+  printf '    self-declared bot %8d  names itself a crawler in its User-Agent\n' "$declared"
   printf '    all pages offsite %8d  %d+ pages, each claiming another site sent it\n' \
     "$every_page" "$every_page_min"
   printf '    open wall only    %8d  %d of them one view and gone\n' "$wall_only" "$wall_once"
@@ -873,9 +889,6 @@ outdir=${2:-/srv/www/shared/reports}
 # person each. Harmless to keep: they cannot match a real client address.
 MIRRORS='^(194\.58\.109\.202|87\.199\.131\.93|2\.29\.12\.216)$'
 
-# Self-declared crawlers that GoAccess's own list misses, plus the tools nobody
-# means to count. GoAccess handles the rest under --ignore-crawlers.
-BOT_UA='bot|crawler|spider|slurp|bingpreview|headless|phantomjs|curl/|wget/|python-requests|go-http-client|libwww|scrapy|facebookexternalhit|semrush|ahrefs|mj12|dotbot|petalbot|yandexbot|censys|zgrab|masscan'
 
 # One address making more than this many page views in a day is not a person
 # reading the site. Measured: the busiest genuine session in the 2026-09-20

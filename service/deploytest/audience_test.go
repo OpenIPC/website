@@ -291,6 +291,22 @@ func TestAudienceReport(t *testing.T) {
 		mustNotMatch(t, `(?m)^\s+\d+\s+/zh/cameras$`, out, "its pages must not appear in what readers read")
 		mustMatch(t, `all pages offsite\s+\d+\s+3\+ pages`, out, "the threshold it used is printed")
 	})
+	// Baiduspider-render runs the beacon five pages deep, and in November 2026
+	// it was most of the engaged readers asking for zh.
+	t.Run("a crawler that names itself is not a reader, however deep it reads", func(t *testing.T) {
+		baidu := "Mozilla/5.0 (compatible; Baiduspider-render/2.0; +http://www.baidu.com/search/spider.html)"
+		var extra strings.Builder
+		for _, p := range []string{"/zh", "/zh/cameras", "/zh/tools", "/zh/ecosystem", "/zh/get-started"} {
+			extra.WriteString(`116.179.32.10 - - [21/Sep/2026:01:10:00 +0000] "POST /api/a/count?p=` + strings.ReplaceAll(p, "/", "%2F") +
+				`&t=T&s=1600&b=0&rnd=kkkk1 HTTP/2.0" 200 43 "https://openipc.org` + p + `" "` + baidu +
+				`" xff="-" cache=- rt=0.002 urt="0.002" al="zh-CN" peer=116.179.32.10` + "\n")
+		}
+		out := runVisitors(t, fixturePlus(t, extra.String()), "", 0)
+		wantCount(t, out, "self-declared bot", 1, "Baiduspider-render says what it is")
+		wantCount(t, out, "readers", 3, "only the fixture's three")
+		wantCount(t, out, "engaged", 0, "five pages deep, and still not engaged")
+		mustNotMatch(t, `(?m)^\s+\d+\s+/zh/tools$`, out, "its pages must not appear in what readers read")
+	})
 	// Rows written before al= existed carry no field at all. Absent is not empty.
 	t.Run("a row from before the al field existed is not a silent visitor", func(t *testing.T) {
 		old := `198.51.100.50 - - [21/Sep/2026:01:08:00 +0000] "POST /api/a/count?p=%2Fecosystem&t=Ecosystem&s=1920&b=0&rnd=iiii1 HTTP/2.0" 200 43 "https://openipc.org/ecosystem" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36" xff="-" cache=- rt=0.002 urt="0.002"` + "\n"
