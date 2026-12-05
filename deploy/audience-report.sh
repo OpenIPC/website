@@ -42,6 +42,14 @@ ENGAGED_MIN=${ENGAGED_MIN:-5}
 # visitors(). Overridable for a run by hand, like the threshold above.
 EVERY_PAGE_MIN=${EVERY_PAGE_MIN:-3}
 
+# Page views before a visitor none of whose pages was reached from the site
+# itself is taken for a crawler; see none_inside in visitors().
+NONE_INSIDE_MIN=${NONE_INSIDE_MIN:-5}
+
+# The site's own hosts: openipc.org and the mirrors that serve it, and Google's
+# translation proxy. A reader moving from one to another is still on the site.
+OWN_HOSTS='^(www[.])?openipc[.](org|ru|cloud|link|kz)$|^xn--e1agocfd3c[.]xn--p1ai$|^openipc-org[.]translate[.]goog$'
+
 # Self-declared crawlers that GoAccess's own list misses, plus the tools nobody
 # means to count. GoAccess handles the rest under --ignore-crawlers. The beacon
 # count applies it too (visitors): a crawler that renders pages runs the
@@ -67,7 +75,7 @@ BOT_UA='bot|crawler|spider|slurp|bingpreview|headless|phantomjs|curl/|wget/|pyth
 # Printed by the nightly run as well. No goaccess, no country database and no
 # root for this mode, so it can be run against any log by hand.
 visitors() {
-  awk -F'"' -v engaged_min="$ENGAGED_MIN" -v every_page_min="$EVERY_PAGE_MIN" -v bots="$BOT_UA" '
+  awk -F'"' -v engaged_min="$ENGAGED_MIN" -v every_page_min="$EVERY_PAGE_MIN" -v none_inside_min="$NONE_INSIDE_MIN" -v own="$OWN_HOSTS" -v bots="$BOT_UA" '
     function decode(s,   out, hi, lo) {
       out = ""
       while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
@@ -184,6 +192,7 @@ visitors() {
         else {
           if (!(visitor in elsewhere)) rep[visitor] = $0
           elsewhere[visitor] = 1
+          outside[visitor]++
           depth = ++site_views[stamp SUBSEP visitor]
           if (depth > deepest[visitor] + 0) deepest[visitor] = depth
           spans[stamp] = 1
@@ -196,14 +205,16 @@ visitors() {
         # arrives from a search engine and reads on brings their own pages as
         # the referrer of every page after the first; a client that opens each
         # page cold while claiming a search result does not. See every_page
-        # in END. Same host or none is not offsite, and neither is a page
-        # whose own address is missing, which cannot be compared.
+        # and none_inside in END. The same host, or another host of the site, is
+        # inside; none says nothing either way, and neither does a page whose
+        # own address is missing, which cannot be compared.
         if (match($2, /[?&]r=[^& ]*/)) {
           from = tolower(decode(substr($2, RSTART + 3, RLENGTH - 3)))
           here = tolower($4)
           sub(/^[a-z]+:\/\//, "", from); sub(/[\/?#].*/, "", from); sub(/:.*/, "", from)
           sub(/^[a-z]+:\/\//, "", here); sub(/[\/?#].*/, "", here); sub(/:.*/, "", here)
-          if (from != "" && here != "" && here != "-" && from != here) offsite[visitor]++
+          if (from != "" && (from == here || from ~ own)) inside[visitor]++
+          else if (from != "" && here != "" && here != "-") offsite[visitor]++
         }
       }
     }
@@ -227,6 +238,19 @@ visitors() {
         # three times. At two it takes 6% of everyone else. The browser
         # version is not the test, because it moves and this does not.
         if (views_by[v] + 0 >= every_page_min && offsite[v] + 0 == views_by[v]) { every_page++; continue }
+        # Deep outside the wall, and not one page reached from the site.
+        # Counted on the pages that make a reader engaged. On 3 December the same
+        # fleet came back sending no referrer at all, from 4,071 addresses,
+        # and read five pages or more as 697 visitors; the rule above saw
+        # nothing to judge. A reader reaches the second page by a link on the
+        # first, and that page names ours as its referrer.
+        #
+        # At five pages this takes 685 of the 697 on 3 December, and none to
+        # four visitors a day of about 220 engaged on the days it did not come
+        # (24 November, 2 and 4 December): some automated (five pages hours
+        # apart, an agent), some readers whose browser withholds the referrer.
+        # At three pages it would take a tenth of everyone else.
+        if (outside[v] + 0 >= none_inside_min && !(v in inside)) { none_inside++; continue }
         if (v in elsewhere) {
           # Reader-shaped, but every real browser sends Accept-Language. Its
           # own line rather than a share of the audience: on 2026-09-21, with
@@ -275,6 +299,8 @@ visitors() {
       printf "self-declared %d\n", self_declared
       printf "every-page-offsite %d\n", every_page
       printf "every-page-min %d\n", every_page_min
+      printf "none-inside %d\n", none_inside
+      printf "none-inside-min %d\n", none_inside_min
       printf "wall-only %d\n", wall_only
       printf "wall-once %d\n", wall_once
       printf "readers %d\n", readers
@@ -305,13 +331,15 @@ visitors() {
 visitor_report() {
   local counts=$1
 
-  local calls total crawler declared every_page every_page_min wall_only wall_once readers engaged engaged_min events_only quiet days
+  local calls total crawler declared every_page every_page_min none_inside none_inside_min wall_only wall_once readers engaged engaged_min events_only quiet days
   calls=$(awk '$1 == "calls" { print $2 }' <<< "$counts")
   total=$(awk '$1 == "visitors" { print $2 }' <<< "$counts")
   crawler=$(awk '$1 == "crawler" { print $2 }' <<< "$counts")
   declared=$(awk '$1 == "self-declared" { print $2 }' <<< "$counts")
   every_page=$(awk '$1 == "every-page-offsite" { print $2 }' <<< "$counts")
   every_page_min=$(awk '$1 == "every-page-min" { print $2 }' <<< "$counts")
+  none_inside=$(awk '$1 == "none-inside" { print $2 }' <<< "$counts")
+  none_inside_min=$(awk '$1 == "none-inside-min" { print $2 }' <<< "$counts")
   wall_only=$(awk '$1 == "wall-only" { print $2 }' <<< "$counts")
   wall_once=$(awk '$1 == "wall-once" { print $2 }' <<< "$counts")
   readers=$(awk '$1 == "readers" { print $2 }' <<< "$counts")
@@ -327,6 +355,8 @@ visitor_report() {
   printf '    self-declared bot %8d  names itself a crawler in its User-Agent\n' "$declared"
   printf '    all pages offsite %8d  %d+ pages, each claiming another site sent it\n' \
     "$every_page" "$every_page_min"
+  printf '    none from inside  %8d  %d+ pages, not one reached by a link on the site\n' \
+    "$none_inside" "$none_inside_min"
   printf '    open wall only    %8d  %d of them one view and gone\n' "$wall_only" "$wall_once"
   printf '    readers           %8d  reached a page outside the wall\n' "$readers"
   printf '      engaged         %8d  read %d+ pages outside the wall, in one day\n' \
