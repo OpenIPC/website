@@ -1,4 +1,4 @@
-# Fullhan — 12 SoC(s).
+# Fullhan — 13 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -21,6 +21,19 @@ socs:
   linux_filename: ''
   notes: ''
   urlname: fh8626v100
+  featured: false
+  segment: null
+- family: null
+  model: FH8626V200
+  version: ''
+  status: rnd
+  load_address: ''
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: ''
+  urlname: fh8626v200
   featured: false
   segment: null
 - family: null
