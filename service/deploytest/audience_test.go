@@ -551,6 +551,22 @@ func TestAudienceReport(t *testing.T) {
 		wantCount(t, out, "engaged", 0, "The busiest visitor reads three pages on each of two days. Pooled that is six; per day it is three.")
 		mustContain(t, out, "NOTE: this log spans 2 days", "the span is not noted")
 	})
+	t.Run("two shallow cold days do not add up to one deep cold day", func(t *testing.T) {
+		person := "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+		var extra strings.Builder
+		for i, p := range []string{"/cameras", "/tools", "/ecosystem", "/get-started", "/community"} {
+			day := "21/Sep/2026"
+			if i >= 3 {
+				day = "22/Sep/2026"
+			}
+			extra.WriteString(`198.51.100.80 - - [` + day + `:01:12:00 +0000] "POST /api/a/count?p=` + strings.ReplaceAll(p, "/", "%2F") +
+				`&t=T&s=1920&b=0&rnd=mmmm1 HTTP/2.0" 200 43 "https://openipc.org` + p + `" "` + person +
+				`" xff="-" cache=- rt=0.002 urt="0.002" al="en-US,en;q=0.9" peer=198.51.100.80` + "\n")
+		}
+		out := runVisitors(t, fixturePlus(t, extra.String()), "", 0)
+		wantCount(t, out, "none from inside", 0, "three pages one day and two the next are five pooled, never five in a day")
+		wantCount(t, out, "readers", 4, "the fixture's three and this one")
+	})
 	t.Run("mawk and gawk agree", func(t *testing.T) {
 		if !executable("/usr/bin/mawk") || !executable("/usr/bin/gawk") {
 			t.Skip("only one awk on this machine")

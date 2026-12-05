@@ -192,7 +192,6 @@ visitors() {
         else {
           if (!(visitor in elsewhere)) rep[visitor] = $0
           elsewhere[visitor] = 1
-          outside[visitor]++
           depth = ++site_views[stamp SUBSEP visitor]
           if (depth > deepest[visitor] + 0) deepest[visitor] = depth
           spans[stamp] = 1
@@ -239,7 +238,8 @@ visitors() {
         # version is not the test, because it moves and this does not.
         if (views_by[v] + 0 >= every_page_min && offsite[v] + 0 == views_by[v]) { every_page++; continue }
         # Deep outside the wall, and not one page reached from the site.
-        # Counted on the pages that make a reader engaged. On 3 December the same
+        # Counted as engagement is, per day on the pages outside the wall,
+        # so two shallow days do not add up to one deep one. On 3 December the same
         # fleet came back sending no referrer at all, from 4,071 addresses,
         # and read five pages or more as 697 visitors; the rule above saw
         # nothing to judge. A reader reaches the second page by a link on the
@@ -250,7 +250,7 @@ visitors() {
         # (24 November, 2 and 4 December): some automated (five pages hours
         # apart, an agent), some readers whose browser withholds the referrer.
         # At three pages it would take a tenth of everyone else.
-        if (outside[v] + 0 >= none_inside_min && !(v in inside)) { none_inside++; continue }
+        if (deepest[v] + 0 >= none_inside_min && !(v in inside)) { none_inside++; continue }
         if (v in elsewhere) {
           # Reader-shaped, but every real browser sends Accept-Language. Its
           # own line rather than a share of the audience: on 2026-09-21, with
