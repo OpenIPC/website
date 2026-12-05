@@ -130,6 +130,10 @@ server {
         return 301 https://openipc.ru$request_uri;
     }
 
+    # Host-local server rules that are not published here. Matches nothing on
+    # a host that has none.
+    include /etc/nginx/private.d/*.conf;
+
     location /dl/ {
         alias /srv/www/shared/dl/;
         allow all;
