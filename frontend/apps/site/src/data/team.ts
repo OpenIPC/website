@@ -176,7 +176,7 @@ export const TEAM: TeamSection[] = [
         socials: [{ url: 'https://github.com/iHardRock/', icon: 'github', handle: '@iHardRock' }, { url: 'https://t.me/getdataflow', icon: 'telegram', handle: '@getdataflow' }],
       },
       // Hidden: MarioFPV is no longer on the development team; the Mario FPV
-      // project is among the integrators on the partners' wall (lib/partners.ts).
+      // project is in the fpv group on the partners' friends row (lib/partners.ts).
       // {
       //   name: 'MarioFPV',
       //   avatar: 'https://avatars.githubusercontent.com/u/57532232',
