@@ -175,12 +175,14 @@ export const TEAM: TeamSection[] = [
         role: 'Venc, Vdec, FPV systems',
         socials: [{ url: 'https://github.com/iHardRock/', icon: 'github', handle: '@iHardRock' }, { url: 'https://t.me/getdataflow', icon: 'telegram', handle: '@getdataflow' }],
       },
-      {
-        name: 'MarioFPV',
-        avatar: 'https://avatars.githubusercontent.com/u/57532232',
-        role: 'Media Partner, Contributor for configurator and vdec',
-        socials: [{ url: 'https://github.com/MarioFPVdev/', icon: 'github', handle: '@MarioFPVdev' }, { url: 'https://t.me/Mario_FPV', icon: 'telegram', handle: '@Mario_FPV' }],
-      },
+      // Hidden: MarioFPV is no longer on the development team; the Mario FPV
+      // project is in the fpv group on the partners' friends row (lib/partners.ts).
+      // {
+      //   name: 'MarioFPV',
+      //   avatar: 'https://avatars.githubusercontent.com/u/57532232',
+      //   role: 'Media Partner, Contributor for configurator and vdec',
+      //   socials: [{ url: 'https://github.com/MarioFPVdev/', icon: 'github', handle: '@MarioFPVdev' }, { url: 'https://t.me/Mario_FPV', icon: 'telegram', handle: '@Mario_FPV' }],
+      // },
       {
         name: 'KennyPlus',
         avatar: 'https://avatars.githubusercontent.com/u/148837522',
