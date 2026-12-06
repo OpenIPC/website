@@ -35,3 +35,10 @@ announcement is a pull request.
 - Run `npm run export -w @openipc/site` in `frontend/` and commit the
   regenerated `src/data/news.json` with the post. A malformed post makes
   the export, `npm test` and CI fail before it can reach the site.
+- Then draw the post's social card, the picture a link to it shows in
+  Telegram and on social sites: `node scripts/news-cards.mjs <slug>` in
+  `frontend/apps/site` (it needs Chromium; the script's header says how), and
+  commit `public/og/news/<slug>.*.png`. The card is the post's date, title and
+  `##` sections, one per language the post is in; draw it again when those
+  change. A post without a card shows the site's default one, and `npm test`
+  says so without failing.

@@ -64,6 +64,7 @@ const Content = page.component;
   title={title}
   description={ownDescription ?? (page.descriptionKey ? t(page.descriptionKey, page.vars) : undefined)}
   image={inPageLocale(page.image, locale)}
+  article={page.article && { published: page.article.published, author: page.article.author?.[locale] ?? page.article.author?.en }}
   noindex={page.noindex}
   addressless={page.addressless}
   servedAt={page.servedAt}
