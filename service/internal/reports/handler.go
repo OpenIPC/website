@@ -1,6 +1,7 @@
 package reports
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -254,6 +255,18 @@ func (a *API) Submit(w http.ResponseWriter, r *http.Request, member string) {
 				"a whole flash image read another way is a report when it names its board: "+
 				"model=<board id> from https://openipc.org/cameras/boards, "+
 				"or maker, board and a photo for a camera the catalogue does not have")
+			return
+		}
+		if err != nil && archiveDump(in.backup) {
+			// A flash read partition by partition -- an eMMC camera's, which
+			// ipctool's backup cannot take -- or a maker's archive, neither
+			// ipctool's format nor a whole chip: say where it goes instead of
+			// how the parse failed.
+			a.refuse(w, http.StatusBadRequest, "backup: an archive, not ipctool's backup format: "+
+				"a flash read partition by partition -- an eMMC camera's dump, which ipctool's backup cannot take -- "+
+				"goes as firmware files, the archive as downloaded or one image per partition; "+
+				"a whole chip read at once is a report when it names its board "+
+				"(model=<board id>, or maker, board and a photo)")
 			return
 		}
 		if err != nil {
@@ -536,6 +549,38 @@ func flashImage(n int64) bool {
 		}
 	}
 	return n&(n-1) == 0
+}
+
+// archiveDump: whether the received part starts like a compressed archive or
+// a plain tar, as a camera's flash dump is kept when it was read partition by
+// partition -- an eMMC camera's, which ipctool's backup cannot take
+// (src/backup.c reads MTD) -- or as a maker's firmware archive ships. Such a
+// file is neither ipctool's backup format nor a whole chip; the sender is
+// told where it goes rather than how the parse failed.
+func archiveDump(in *Incoming) bool {
+	rd, err := in.Open()
+	if err != nil {
+		return false
+	}
+	head := make([]byte, 262)
+	n, _ := io.ReadFull(rd, head)
+	return archiveBytes(head[:n])
+}
+
+func archiveBytes(b []byte) bool {
+	switch {
+	case len(b) >= 2 && b[0] == 0x1f && b[1] == 0x8b: // gzip
+		return true
+	case len(b) >= 4 && b[0] == 0x28 && b[1] == 0xb5 && b[2] == 0x2f && b[3] == 0xfd: // zstd
+		return true
+	case len(b) >= 6 && bytes.Equal(b[:6], []byte{0xfd, '7', 'z', 'X', 'Z', 0x00}): // xz
+		return true
+	case len(b) >= 4 && b[0] == 'P' && b[1] == 'K': // zip
+		return true
+	case len(b) >= 262 && bytes.Equal(b[257:262], []byte("ustar")): // tar
+		return true
+	}
+	return false
 }
 
 func clubURL(r *http.Request) string {

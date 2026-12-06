@@ -410,6 +410,14 @@ func (a *API) Edit(w http.ResponseWriter, r *http.Request, member, by, id string
 		case err == nil:
 		case flashImage(in.backup.Bytes):
 			name = RawDumpName
+		case archiveDump(in.backup):
+			// A flash read partition by partition -- an eMMC camera's, which
+			// ipctool's backup cannot take -- or a maker's archive: say where
+			// it goes instead of how the parse failed.
+			a.refuse(w, http.StatusBadRequest, "backup: an archive, not ipctool's backup format: "+
+				"the partition images an eMMC camera's dump is kept as go as firmware files of this report, "+
+				"the archive as downloaded or one image per partition")
+			return false
 		default:
 			a.refuse(w, http.StatusBadRequest, "backup: "+err.Error())
 			return false
