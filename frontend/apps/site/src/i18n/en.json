@@ -345,7 +345,7 @@
       "proj_majestic_af": "Autofocus and PTZ as a plugin majestic loads at run time: the focus search and the lens motor protocols, outside majestic's core.",
       "proj_motors": "Pan, tilt, zoom, focus and iris for cameras whose motor protocols we recovered from stock firmware.",
       "proj_msposd": "Draws the Betaflight, INAV or ArduPilot OSD over the OpenIPC video stream.",
-      "proj_nrv": "A video surveillance server: recording, object and sound detection on neural networks, face and plate recognition, access control.",
+      "proj_nvr": "A video surveillance server: recording, object and sound detection on neural networks, face and plate recognition, access control.",
       "proj_onvif_tt": "ONVIF conformance tests against a real camera: what it actually implements, as JUnit for CI and JSON for agents.",
       "proj_openhisilicon": "Keeps the HiSilicon vendor SDK alive on mainline kernels — CVE fixes and modern features after the vendor walks away.",
       "proj_openingenic": "The open SDK for Ingenic SoCs that the firmware builds on: MIT libraries, GPL kernel modules.",

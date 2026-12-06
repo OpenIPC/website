@@ -360,7 +360,7 @@ zh:
       proj_majestic_af: 以运行时插件形式由 majestic 加载的自动对焦与 PTZ：对焦搜索和镜头电机协议独立于 majestic 核心。
       proj_motors: 为我们从原厂固件中还原出电机协议的摄像头提供水平、俯仰、变焦、对焦和光圈控制。
       proj_msposd: 在 OpenIPC 视频流上叠加 Betaflight、INAV 或 ArduPilot 的 OSD。
-      proj_nrv: 视频监控服务器：录像、基于神经网络的物体与声音检测、人脸与车牌识别、门禁。
+      proj_nvr: 视频监控服务器：录像、基于神经网络的物体与声音检测、人脸与车牌识别、门禁。
       proj_onvif_tt: 在真实摄像头上进行 ONVIF 一致性测试：它实际实现了什么，输出供 CI 使用的 JUnit 和供智能体使用的 JSON。
       proj_openhisilicon: 让海思原厂 SDK 在主线内核上继续存活——在厂商撒手之后，仍能获得 CVE 修复与现代特性。
       proj_openingenic: 固件所依赖的君正（Ingenic）SoC 开源 SDK：库采用 MIT，内核模块采用 GPL。
