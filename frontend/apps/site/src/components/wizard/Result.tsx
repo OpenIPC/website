@@ -15,7 +15,7 @@ import { fromBuilder } from '../../lib/editions';
 import { toPermalink } from '../../lib/wizard-input';
 import {
   downloadStepQuery, flashArguments, flashFamily, fullImageName, fullImageOffered, licenceBusinessHref, postFlashSteps,
-  stockBootloaderOnly,
+  stockBootloaderFor,
   type FlashMessage,
 } from '../../lib/wizard-result';
 import SupportCount from '../SupportCount.tsx';
@@ -153,7 +153,7 @@ export default function Result({
    * they did would be the page's own copy contradicting what the reader just
    * ran.
    */
-  const stockOnly = stockBootloaderOnly(doc);
+  const stockOnly = stockBootloaderFor(doc, settings.flashType);
   const sdcardRequired = settings.sdCardSlot === 'sd' && settings.networkInterface === 'wifi';
 
   // `post_flash_commands.any?`: the MAC line when there is one to set, plus
@@ -285,7 +285,7 @@ export default function Result({
             />
           </section>
 
-          {fullImageOffered(doc, settings.flashType) && (
+          {!stockOnly && fullImageOffered(doc, settings.flashType) && (
             <section class="border-t border-hairline py-6">
               <h2 class="site-h4 mb-4">
                 <span class="me-2 text-brand-blue">2</span>{install('flashing_full.title')}
