@@ -125,6 +125,25 @@ func TestBlockedNetsGoToTheMirror(t *testing.T) {
 		mustMatch(t, `proxy_ssl_verify\s+on;`, up, "the origin's certificate is not verified")
 	})
 
+	// A camera on a cut-off network enrols and sends its training samples
+	// through the mirror too: whatever the origin's samples location takes, the
+	// mirror's has to, not the API catch-all's 1m (OpenIPC/majestic#448).
+	t.Run("openipc.ru takes a sample as large as the origin does", func(t *testing.T) {
+		mirror := directives(read(t, "deploy/nginx/mirrors/ru.openipc.snippet"))
+		up := find(mirror, regexp.MustCompile(`(?s)(location \^~ /api/v1/samples \{.*?\n\})`), 1)
+		if up == "" {
+			t.Fatal("the mirror has no location for /api/v1/samples; the API catch-all's 1m refuses a large sample")
+		}
+		origin := block(v, "location ^~ /api/v1/samples {")
+		re := regexp.MustCompile(`(?m)^\s*client_max_body_size\s+(\S+);`)
+		if want, got := find(origin, re, 1), find(up, re, 1); want == "" || got != want {
+			t.Errorf("client_max_body_size is %q on the origin's samples and %q on the mirror's", want, got)
+		}
+		mustMatch(t, `proxy_pass\s+https://openipc\.org;`, up, "the samples are not proxied to the origin")
+		mustMatch(t, `X-Forwarded-For\s+\$proxy_add_x_forwarded_for;`, up, "the camera's address is not forwarded, so every camera behind the mirror shares one limit")
+		mustMatch(t, `proxy_ssl_verify\s+on;`, up, "the origin's certificate is not verified")
+	})
+
 	// The origin's port 80 sends a cut-off network's ipctool download to the
 	// mirror's port 80, and the report page on openipc.ru names it to uget and
 	// ipctool: there, it has to be served, not redirected to HTTPS.
