@@ -25,7 +25,7 @@ import { canonicalSensor } from '../../lib/sensor-names';
 import { EMPTY, KINDS, MISSING, SCOPES, readQueryString, writeQueryString, type BoardsState, type Scope } from '../../lib/boards/url';
 import {
   COVERAGE, HEADING_CLASS, cardPhotos, codeIndex, countByScope, deviceIdOf, entries, firstMissing, insideOf, kindOf, tally, filterBoards, filterHits, heading, matchBoards, flashOf, has, highlight, layout, lead,
-  lineLabel, lineOptions, sensorOptions, snippet, socName, socOptions, stats, subtitle, type Entry, type Group, type Heading,
+  lineLabel, lineOptions, makerOptions, sensorOptions, snippet, socName, socOptions, stats, subtitle, type Entry, type Group, type Heading,
 } from '../../lib/boards/model';
 import { useBoardsTranslations, type BoardsT } from '../../lib/boards-i18n';
 import { pathFor, type Locale } from '../../lib/i18n';
@@ -304,7 +304,7 @@ export default function Boards({ locale, socs, board = false }: { locale: Locale
         </button>
         <div id="boards-filters" class={`${showFilters ? 'flex' : 'hidden'} flex-wrap items-end gap-x-4 gap-y-2 sm:flex`}>
           <Select label={t('filter_maker')} id="boards-maker" value={view.maker} any={t('filter_any')}
-            options={data.state === 'ok' ? data.value.manufacturers.map((m) => [m.id, makerName(m.id, m.name, t)]) : []}
+            options={data.state === 'ok' ? makerOptions(data.value.manufacturers, (m) => makerName(m.id, m.name, t)) : []}
             onChange={(v) => set({ maker: v })} />
           <Select label={t('filter_line')} id="boards-line" value={view.line} any={t('filter_any')}
             options={lineOptions(all, (l) => lineLabel(l, t))} onChange={(v) => set({ line: v })} />

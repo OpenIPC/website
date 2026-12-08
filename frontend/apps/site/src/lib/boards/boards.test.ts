@@ -11,7 +11,7 @@ import zh from '../../i18n/boards.zh.json';
 import {
   KNOWN_LINES, MODEL_FIRMWARE_MAKERS, lineLabel,
   addsIPeye, ownersFirst, buildGroups, bySeller, cardFiles, formatDay, foundIn, insideOf, cardPhotos, codeIndex, couplerDevices, deviceIdOf, entries, kindOf, tally, filterBoards, filterHits, heading, matchBoards, newestFirst, printedCode, firstMissing, flashOf, formatBytes, frontPhoto,
-  highlight, layout, lead, lineOptions, linkCodes, lines, normaliseCode, ownPhoto, paragraphs, sensorKey, sensorOptions, sentBy, slug, snippet,
+  highlight, layout, lead, lineOptions, linkCodes, makerOptions, lines, normaliseCode, ownPhoto, paragraphs, sensorKey, sensorOptions, sentBy, slug, snippet,
   countByScope, socKey, socOptions, stats, subtitle, unitFiles, unitPhotos,
 } from './model';
 import { EMPTY, readQueryString, writeQueryString } from './url';
@@ -114,6 +114,13 @@ describe('filters', () => {
     expect(ids({ ready: true, line: 'NVR Board' })).toEqual([]);
     expect(lineOptions(ALL)).toEqual([['ip-camera-module', 'IP Camera Module'], ['nvr-board', 'NVR Board']]);
     expect(ids({ line: 'nvr-board' })).toEqual(['b']);
+  });
+
+  test('makers are offered by name, whatever order they joined in, the unidentified one last', () => {
+    const mk = (id: string, name: string) => ({ id, name, aliases: [], website: null, models: [] });
+    const makers = [mk('xiongmai', 'Xiongmai'), mk('unknown', 'Unidentified maker'), mk('hsell', 'HSELL'), mk('ebaina', 'Ebaina'), mk('anjoy', 'Anjoy Vision')];
+    expect(makerOptions(makers).map(([id]) => id)).toEqual(['anjoy', 'ebaina', 'hsell', 'xiongmai', 'unknown']);
+    expect(makerOptions(makers, (m) => (m.id === 'unknown' ? 'Aaa' : m.name)).at(-1)).toEqual(['unknown', 'Aaa']);
   });
 
   test('"no photo of its own" lists boards with no photo, or only photos shown for other boards too', () => {
