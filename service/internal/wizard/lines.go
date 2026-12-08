@@ -85,7 +85,16 @@ func (c *camera) lines(block string) []string {
 	panic("unknown block " + block)
 }
 
-func (c *camera) sdWifi() bool { return c.sd == "sd" && c.iface == "wifi" }
+// fromSD is a camera whose files come off an SD card rather than TFTP: the
+// form's one "load files from" menu (#660), whatever network the camera has.
+// It used to need Wi-Fi as well, and both menus were hidden, so no reader
+// could reach these steps.
+func (c *camera) fromSD() bool { return c.sd == "sd" }
+
+// tftp is a camera that fetches the files from the TFTP server, so its
+// steps begin by giving it an address and the server's. Off a card neither
+// is needed (#664).
+func (c *camera) tftp() bool { return c.iface != "wifi" && !c.fromSD() }
 
 func (c *camera) env() string {
 	return "setenv ipaddr " + c.ip + "; setenv serverip " + c.server
@@ -148,10 +157,10 @@ func (c *camera) firmwareBackup() []string {
 	}
 	la := c.soc.LoadAddress
 	text := []string{doNotPaste, "printenv ethaddr"}
-	if c.iface != "wifi" {
+	if c.tftp() {
 		text = append(text, c.env())
 	}
-	if c.mstarSDK() && !c.sdWifi() {
+	if c.mstarSDK() && !c.fromSD() {
 		// sfbin reads the chip itself; the read below is only for tftpput.
 		return append(text,
 			"sfbin "+la+" 0x0 "+c.backupFilename(),
@@ -162,7 +171,7 @@ func (c *camera) firmwareBackup() []string {
 	}
 	text = append(text, "mw.b "+la+" 0xff "+c.flashSizeHex())
 	text = append(text, "sf probe 0; sf read "+la+" 0x0 "+c.flashSizeHex())
-	if c.sdWifi() {
+	if c.fromSD() {
 		text = append(text,
 			"mmc dev 0; mmc erase 0x10 "+c.flashSizeBlocks()+"; mmc write "+la+" 0x10 "+c.flashSizeBlocks(),
 			"",
@@ -223,7 +232,7 @@ const stagedErase = "# only once that has loaded the whole file, erase and write
 // load is the start of the line that brings a file into RAM at the load
 // address: from the SD card, or over TFTP.
 func (c *camera) load() string {
-	if c.sdWifi() {
+	if c.fromSD() {
 		return "fatload mmc 0:1 " + c.soc.LoadAddress + " "
 	}
 	return "tftpboot " + c.soc.LoadAddress + " "
@@ -274,7 +283,7 @@ const (
 // SD card.
 func (c *camera) nandChunkSave(i, size int) string {
 	la := c.soc.LoadAddress
-	if c.sdWifi() {
+	if c.fromSD() {
 		return fmt.Sprintf("mmc write %s %s 0x%x", la, nandChunkBlock(i), size/512)
 	}
 	return fmt.Sprintf("tftpput %s 0x%x %s", la, size, c.nandChunkFilename(i))
@@ -301,11 +310,11 @@ func (c *camera) nandChunkFilename(i int) string {
 func (c *camera) nandBackup() []string {
 	la := c.soc.LoadAddress
 	text := []string{doNotPaste, "printenv ethaddr"}
-	if c.iface != "wifi" {
+	if c.tftp() {
 		text = append(text, c.env())
 	}
 	text = append(text, "mw.b "+la+" 0xff "+nandChunkHex)
-	if c.sdWifi() {
+	if c.fromSD() {
 		text = append(text, "mmc dev 0; mmc erase 0x10 "+c.flashSizeBlocks())
 	}
 	for i := 0; i < nandChunks-1; i++ {
@@ -325,7 +334,7 @@ func (c *camera) nandBackup() []string {
 		tail += fmt.Sprintf("%s nand read %s %s 0x%x; then %s; ", kw, la, nandChunkOffset(last), size, c.nandChunkSave(last, size))
 	}
 	text = append(text, tail+"fi")
-	if c.sdWifi() {
+	if c.fromSD() {
 		text = append(text,
 			"",
 			"# Then copy the pieces to files on a PC. Run this there, without the leading #",
@@ -346,13 +355,17 @@ func (c *camera) nandBackup() []string {
 func (c *camera) flashingEverything() []string {
 	la := c.soc.LoadAddress
 	fw := c.fullImageFilename()
-	text := []string{doNotPaste, c.env(), "mw.b " + la + " 0xff " + c.stagingSizeHex()}
+	text := []string{doNotPaste}
+	if !c.fromSD() {
+		text = append(text, c.env())
+	}
+	text = append(text, "mw.b "+la+" 0xff "+c.stagingSizeHex())
 	text = c.unlock(text)
 	// The full image holds the UBI image, so on the UBI-only layout it goes
 	// on with write.trimffs like rootfs.ubi does on its own.
 	w := c.writeCmd()
 	if c.ubi() {
-		if c.sdWifi() {
+		if c.fromSD() {
 			text = append(text, c.ubiFlash("fatload mmc 0:1 "+la+" "+fw, true))
 		} else {
 			text = append(text,
@@ -365,7 +378,7 @@ func (c *camera) flashingEverything() []string {
 	switch {
 	case c.mstarSDK():
 		text = append(text, c.stagedFlash(c.load()+fw, "0x0", c.flashSizeHex(), "${filesize}")...)
-	case c.sdWifi():
+	case c.fromSD():
 		text = append(text, c.guardedWrite("fatload mmc 0:1 "+la+" "+fw, "0x0", c.flashSizeHex(), w, "${filesize}"))
 	default:
 		text = append(text,
@@ -382,7 +395,7 @@ func (c *camera) flashingUboot() []string {
 	size := c.bootSize()
 	ws := c.writeSizeFor(size)
 	text := []string{doNotPaste}
-	if c.iface != "wifi" {
+	if c.tftp() {
 		text = append(text, c.env())
 	}
 	text = append(text, "mw.b "+la+" 0xff "+size)
@@ -390,7 +403,7 @@ func (c *camera) flashingUboot() []string {
 	switch {
 	case c.mstarSDK():
 		text = append(text, c.stagedFlash(c.load()+ub, "0x0", size, ws)...)
-	case c.sdWifi():
+	case c.fromSD():
 		text = append(text, c.guardedFlash("fatload mmc 0:1 "+la+" "+ub, "0x0", size, ws))
 	default:
 		text = append(text,
@@ -416,7 +429,9 @@ func (c *camera) writeFirmware() []string {
 	s := c.bootloaderMacroSuffix()
 	text := []string{doNotPaste}
 	if c.iface != "wifi" {
-		text = append(text, c.env())
+		if c.tftp() {
+			text = append(text, c.env())
+		}
 		if c.macAddressCommand() && !c.ethaddrOnce() {
 			text = append(text, "setenv ethaddr "+c.mac)
 		}
@@ -428,7 +443,7 @@ func (c *camera) writeFirmware() []string {
 		// staging blank: the write is ${filesize} long, and blanking the
 		// region would be 127 MiB of RAM the camera may not have.
 		ubi := "rootfs.ubi." + c.board
-		if c.sdWifi() {
+		if c.fromSD() {
 			text = append(text, c.ubiFlash("fatload mmc 0:1 "+la+" "+ubi, false), "")
 		} else {
 			text = append(text,
@@ -446,7 +461,7 @@ func (c *camera) writeFirmware() []string {
 		fw := "firmware.bin." + c.board
 		off, erase := hexUpper(c.splitOffset()), c.splitEraseSize()
 		text = c.probe(text)
-		if c.sdWifi() {
+		if c.fromSD() {
 			text = append(text, c.guardedFlash("fatload mmc 0:1 "+la+" "+fw, off, erase, "${filesize}"))
 		} else {
 			text = append(text,
@@ -457,7 +472,7 @@ func (c *camera) writeFirmware() []string {
 		return append(text, "reset")
 	}
 	switch {
-	case c.sdWifi():
+	case c.fromSD():
 		text = c.writeLinux(text, "fatload mmc 0:1 "+la+" ")
 	case c.scansLayout():
 		text = c.writeLinux(text, "tftpboot "+la+" ")
@@ -511,7 +526,7 @@ func (c *camera) restoreFromBackup() []string {
 	la := c.soc.LoadAddress
 	ws := c.writeSizeFor(c.flashSizeHex())
 	text := []string{doNotPaste}
-	if c.iface != "wifi" {
+	if c.tftp() {
 		text = append(text, c.env())
 	}
 	text = append(text, "mw.b "+la+" 0xff "+c.stagingSizeHex())
@@ -519,7 +534,7 @@ func (c *camera) restoreFromBackup() []string {
 	switch {
 	case c.mstarSDK():
 		text = append(text, c.stagedFlash(c.load()+c.backupFilename(), "0x0", c.flashSizeHex(), ws)...)
-	case c.sdWifi():
+	case c.fromSD():
 		text = append(text, c.guardedFlash("fatload mmc 0:1 "+la+" "+c.backupFilename(), "0x0", c.flashSizeHex(), ws))
 	default:
 		text = append(text, c.guardedFlash("tftpboot "+la+" "+c.backupFilename(), "0x0", c.flashSizeHex(), ws))
@@ -537,12 +552,12 @@ func (c *camera) restoreFromBackup() []string {
 func (c *camera) nandRestore() []string {
 	la := c.soc.LoadAddress
 	text := []string{doNotPaste}
-	if c.iface != "wifi" {
+	if c.tftp() {
 		text = append(text, c.env())
 	}
 	text = append(text, "mw.b "+la+" 0xff "+nandChunkHex)
 	load := func(i int) string {
-		if c.sdWifi() {
+		if c.fromSD() {
 			return "fatload mmc 0:1 " + la + " " + c.nandChunkFilename(i)
 		}
 		return "tftpboot " + la + " " + c.nandChunkFilename(i)

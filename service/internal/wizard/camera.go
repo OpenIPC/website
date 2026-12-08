@@ -145,7 +145,7 @@ func (c *camera) flashSizeBlocks() string {
 	case "nor16m":
 		return "0x8000"
 	case "nor32m":
-		return "0x16000"
+		return "0x10000"
 	case "nand":
 		return "0x40000"
 	}

@@ -8,7 +8,7 @@
         "flash_type": "Type and size of flash memory chip",
         "network_interface": "Network interface",
         "partition_layout": "Partition layout",
-        "sd_card_slot": "SD card slot",
+        "sd_card_slot": "Load the files from",
         "server_ip_address": "TFTP server IP address",
         "soc_id": "System-on-Chip"
       }
@@ -18,7 +18,8 @@
     "help": {
       "camera": {
         "flash_type": "If not sure, select NOR 8M.",
-        "partition_layout": "Follows the chip unless you change it. The 8MB layout on a larger chip leaves the rest of the flash to the overlay, but only fits the Lite edition."
+        "partition_layout": "Follows the chip unless you change it. The 8MB layout on a larger chip leaves the rest of the flash to the overlay, but only fits the Lite edition.",
+        "sd_card_slot": "For a camera without Ethernet, or without a TFTP server to hand. The bootloader reads the files from a FAT32 card."
       }
     }
   },
@@ -93,6 +94,7 @@
       "attention": "Attention!",
       "backup": {
         "info": "OpenIPC U-Boot overwrites the original crypto partition making it impossible to revert to the factory firmware unless you have a full flash backup for this particular camera! To create a full firmware backup start a TFTP server and run these commands in bootloader shell.",
+        "info_sd": "OpenIPC U-Boot overwrites the original crypto partition making it impossible to revert to the factory firmware unless you have a full flash backup for this particular camera! To create a full firmware backup, put an SD card you can wipe in the camera and run these commands in bootloader shell: they write the whole flash onto the card itself, and the last line, run on a computer, copies it off into a file.",
         "more_info_html": "Please refer to <a href=\"{href}\">Installation instructions</a> in the project's wiki for more information.",
         "nand_pieces": "NAND is backed up in 16 pieces of 8 MiB, one file each: the whole chip does not fit in the camera's RAM. Keep all 16 files together. They go back the same way, piece by piece, and only onto this camera: reading and writing NAND skip its bad blocks, so the pieces are not one image of the chip and not something to write with a programmer. These commands are for a 128 MiB chip, the size U-Boot prints when it starts (“Chipsize:128 MiB” or “NAND: 128 MiB”); on a bigger chip they leave out everything past the first 128 MiB.",
         "shared_name": "The name above is the same for every camera of this model and chip, so backing up a second one writes over the first — and this file is the only way back to a camera's stock firmware. Give each camera's backup a name of its own, and use that same name when restoring it. Or fill in the MAC address above: when the form has one, it becomes part of the name.",
@@ -115,6 +117,7 @@
       "flashing_footfs2": {
         "builder": "This edition is built in the OpenIPC/builder repository, and sysupgrade keeps it updated from there.",
         "info": "Download firmware bundle and unpack it into the root directory of your TFTP server.",
+        "info_sd": "Download firmware bundle and unpack it into the root directory of a FAT32 SD card.",
         "link": "Download OpenIPC Firmware ({name}) bundle",
         "title": "Flash OpenIPC Linux kernel and root filesystem"
       },
@@ -132,6 +135,7 @@
       "flashing_uboot": {
         "continue": "The camera will boot into the newly flashed bootloader. Stay focused and prepare to interrupt the booting sequence in order to get back into the bootloader shell.",
         "info": "Download bootloader binary file and save it to the root directory of your TFTP server.",
+        "info_sd": "Download bootloader binary file and save it to the root directory of a FAT32 SD card.",
         "link": "Download OpenIPC U-Boot binary file",
         "title": "Flash OpenIPC U-Boot"
       },
@@ -159,7 +163,9 @@
       "permanent_link": "Permanent link to this configuration",
       "shell_label": "bootloader shell",
       "stock_backup_info": "You are about to write over the firmware the camera shipped with, and without a copy of it there is no way back. Start a TFTP server and run these commands in your camera’s bootloader shell — they use nothing the bootloader already on the board does not have.",
+      "stock_backup_info_sd": "You are about to write over the firmware the camera shipped with, and without a copy of it there is no way back. Put an SD card you can wipe in the camera and run these commands in its bootloader shell: they write the whole flash onto the card itself. The last line, run on a computer with the card in it, copies the backup off into a file.",
       "stock_bundle_info_html": "Unpack it into the root directory of your TFTP server. Inside are <code>{kernel}</code>, the kernel, and <code>{rootfs}</code>, the root filesystem.",
+      "stock_bundle_info_sd_html": "Unpack it into the root directory of a FAT32 SD card. Inside are <code>{kernel}</code>, the kernel, and <code>{rootfs}</code>, the root filesystem.",
       "stock_bundle_title": "Download the firmware bundle",
       "stock_info_html": "This site cannot print these two commands. Where the kernel and the root filesystem go depends on the partition layout your camera's bootloader was built with, and that differs between cameras carrying the same chip — OpenIPC's own offsets arrive with OpenIPC's bootloader, which this SoC does not have. Read your layout with <code>printenv bootargs</code> and <code>printenv mtdparts</code>, then the <a href=\"https://github.com/OpenIPC/wiki/blob/master/en/installation.md\">installation guide</a> walks through writing the two files. If it does not cover your camera, <a href=\"/community\">ask in the chat</a> — this is the step people help each other with.",
       "stock_lede": "OpenIPC publishes firmware for this SoC but not a bootloader for it, so the guided installation and the ready-made flash image — both of which begin by writing an OpenIPC bootloader — are not offered here. What you can do is install this firmware from the bootloader your camera already has, and the first step of that is the same on every camera.",
@@ -174,6 +180,7 @@
     },
     "restore": {
       "info": "If you need to restore the original firmware, use the backup file you have created using the commands above. Place the backup file into the root directory of your TFTP server and run these commands in bootloader shell.",
+      "info_sd": "If you need to restore the original firmware, use the backup file you have created using the commands above. Copy the backup file into the root directory of a FAT32 SD card, put the card in the camera and run these commands in bootloader shell.",
       "nand_info": "To restore the original firmware, use the 16 files the backup above saved from this camera. Put them in the root directory of your TFTP server, or in the root of the SD card's FAT partition if the backup went to the card, and run these commands in the bootloader shell one line at a time, in order.",
       "title": "Restore camera stock firmware"
     },
@@ -211,5 +218,9 @@
       "channel_fpv": "Everything about OpenIPC-based FPV and video links.",
       "channel_ru": "The Russian-speaking OpenIPC group."
     }
+  },
+  "sd_card": {
+    "nosd": "The network, from a TFTP server",
+    "sd": "An SD card in the camera"
   }
 }

@@ -89,6 +89,12 @@ function Html({ as: Tag = 'p', class: className, html }:
  * writing two files from their own bootloader. The advice -- write the address
  * down -- is the same either way.
  */
+/** What to do with the backup before restoring it: NAND's pieces, or the one file on a server or a card (#664). */
+function restoreInfo(settings: WizardSettings): string {
+  if (settings.flashType === 'nand') return 'firmware.restore.nand_info';
+  return settings.sdCardSlot === 'sd' ? 'firmware.restore.info_sd' : 'firmware.restore.info';
+}
+
 function noteFor(name: string, stockOnly: boolean): string {
   if (!stockOnly || name !== 'mac_record_caveat_html') return name;
   return 'mac_record_stock_caveat_html';
@@ -154,7 +160,8 @@ export default function Result({
    * ran.
    */
   const stockOnly = stockBootloaderFor(doc, settings.flashType);
-  const sdcardRequired = settings.sdCardSlot === 'sd' && settings.networkInterface === 'wifi';
+  // The export's own test (camera.fromSD): the card, whatever the network.
+  const sdcardRequired = settings.sdCardSlot === 'sd';
 
   // `post_flash_commands.any?`: the MAC line when there is one to set, plus
   // the layout macros when the bootloader does not already default to this
@@ -251,7 +258,7 @@ export default function Result({
                   is in this reader's path.
                 */}
                 <p class="text-body-secondary">
-                  {install(stockOnly ? 'stock_backup_info' : 'backup.info')}
+                  {install(`${stockOnly ? 'stock_backup_info' : 'backup.info'}${sdcardRequired ? '_sd' : ''}`)}
                 </p>
               </div>
               <div class="site-col-lg-8">
@@ -598,7 +605,7 @@ function Experts({ t, doc, combination, settings, facts, sdcardRequired, edition
                       <a href={bootloader.url} title={bootloader.filename}>{install('flashing_uboot.link')}</a>
                     </h6>
                     <p>for {facts.fullName}</p>
-                    <p class="mb-0">{install('flashing_uboot.info')}</p>
+                    <p class="mb-0">{install(sdcardRequired ? 'flashing_uboot.info_sd' : 'flashing_uboot.info')}</p>
                   </div>
                 )}
               </div>
@@ -646,7 +653,7 @@ function Experts({ t, doc, combination, settings, facts, sdcardRequired, edition
                       </a>
                     </h6>
                     <p>for {facts.fullName}</p>
-                    <p class="mb-0">{install('flashing_footfs2.info')}</p>
+                    <p class="mb-0">{install(sdcardRequired ? 'flashing_footfs2.info_sd' : 'flashing_footfs2.info')}</p>
                     {fromBuilder(settings.firmwareVersion) && (
                       <p class="mt-2 mb-0">{install('flashing_footfs2.builder')}</p>
                     )}
@@ -666,7 +673,7 @@ function Experts({ t, doc, combination, settings, facts, sdcardRequired, edition
         <h3 class="mb-6 font-bold">{t('firmware.restore.title')}</h3>
         <div class="site-row">
           <div class="site-col site-col-lg-4">
-            <p>{t(settings.flashType === 'nand' ? 'firmware.restore.nand_info' : 'firmware.restore.info')}</p>
+            <p>{t(restoreInfo(settings))}</p>
           </div>
           <div class="site-col site-col-lg-8">
             <Commands
@@ -742,7 +749,7 @@ function StockBootloader({ t, doc, facts, settings, combination }: {
           </div>
           <div class="site-col-lg-8">
             <Html
-              html={install('stock_bundle_info_html', {
+              html={install(settings.sdCardSlot === 'sd' ? 'stock_bundle_info_sd_html' : 'stock_bundle_info_html', {
                 kernel: doc.kernel_file, rootfs: doc.rootfs_file,
               })}
             />
@@ -771,7 +778,7 @@ function StockBootloader({ t, doc, facts, settings, combination }: {
         <div class="site-row site-row-g4">
           <div class="site-col-lg-4">
             <p class="text-body-secondary">
-                {t(settings.flashType === 'nand' ? 'firmware.restore.nand_info' : 'firmware.restore.info')}
+                {t(restoreInfo(settings))}
               </p>
           </div>
           <div class="site-col-lg-8">

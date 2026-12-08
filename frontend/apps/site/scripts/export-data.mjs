@@ -65,6 +65,7 @@ const WIZARD = [
   ['firmware'],
   ['flash_chip'],
   ['flash_layout'],
+  ['sd_card'],
   ['activemodel', 'attributes', 'camera'],
   ['activerecord', 'help', 'camera'],
   ['nav', 'home'],

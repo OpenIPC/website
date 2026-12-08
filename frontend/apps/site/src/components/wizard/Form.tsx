@@ -83,6 +83,7 @@ export default function Form({
   // Firmware but no bootloader, and a load address to work with. See
   // `stockBootloaderOnly` for what that state is and which five it leaves out.
   const stockOnly = doc !== null && stockBootloaderOnly(doc);
+  const fromCard = settings.sdCardSlot === 'sd';
 
   return (
     // `<main><div class="container mb-4">`, which is what the layout wraps a
@@ -186,7 +187,8 @@ export default function Form({
                           />
                         </div>
 
-                        <div class="mb-4">
+                        {/* Not asked for when the files come off the card (#664). */}
+                        <div class="mb-4" hidden={fromCard}>
                           <label class="site-form-label required" for="camera_server_ip_address">
                             {t('activemodel.attributes.camera.server_ip_address')}
                           </label>
@@ -195,7 +197,7 @@ export default function Form({
                             id="camera_server_ip_address"
                             name="camera[server_ip_address]"
                             type="text"
-                            required
+                            required={!fromCard}
                             pattern={doc?.patterns.ip}
                             title={show('server_ip_address_title')}
                             value={settings.serverIpAddress}
@@ -298,6 +300,34 @@ export default function Form({
                               </option>
                             ))}
                           </select>
+                        </div>
+
+                        {/*
+                          Where the bootloader reads the files (#660): TFTP, or a
+                          card for the camera with no Ethernet. A blank setting
+                          is the network, as it always was, so every link made
+                          before this menu opens the same page. Shown on the
+                          stock-bootloader page too: its backup and restore
+                          follow it, so it is never chosen out of sight.
+                        */}
+                        <div class="mb-4">
+                          <label class="site-form-label" for="camera_sd_card_slot">
+                            {t('activemodel.attributes.camera.sd_card_slot')}
+                          </label>
+                          <select
+                            class="site-form-select"
+                            id="camera_sd_card_slot"
+                            name="camera[sd_card_slot]"
+                            value={settings.sdCardSlot === 'sd' ? 'sd' : 'nosd'}
+                            onChange={(event) =>
+                              onChange('sdCardSlot', (event.target as HTMLSelectElement).value)}
+                          >
+                            <option value="nosd">{t('sd_card.nosd')}</option>
+                            <option value="sd">{t('sd_card.sd')}</option>
+                          </select>
+                          <small class="site-form-text">
+                            {t('activerecord.help.camera.sd_card_slot')}
+                          </small>
                         </div>
                       </div>
                     </div>
