@@ -81,6 +81,8 @@ export interface WizardDocument {
   default_flash_chip: string;
   /** The smallest NOR chip, in MB, any build fits, when more than 8 (#285). */
   needs_flash_mb?: number;
+  /** NAND is installed from the camera's own bootloader: the only OpenIPC one is a NOR build. */
+  nand_stock_only?: boolean;
   special_pages: Record<string, string | undefined>;
   blocks: Record<string, Block>;
   mac_variants: Record<string, string[]>;

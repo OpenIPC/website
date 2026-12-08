@@ -12,7 +12,7 @@
           "version": null,
           "urlname": "v831",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0x41000000",
           "featured": false,
           "segment": null
         }
@@ -68,7 +68,7 @@
           "version": "",
           "urlname": "ak3916ev301",
           "status": "rnd",
-          "load_address": "",
+          "load_address": "0x82000000",
           "featured": false,
           "segment": null
         },
@@ -187,7 +187,7 @@
           "version": "",
           "urlname": "fh8632v100",
           "status": "twin",
-          "load_address": "",
+          "load_address": "0xA1000000",
           "featured": false,
           "segment": null
         },
@@ -207,7 +207,7 @@
           "version": "",
           "urlname": "fh8833v100",
           "status": "twin",
-          "load_address": "",
+          "load_address": "0xA1000000",
           "featured": false,
           "segment": null
         },
@@ -217,7 +217,7 @@
           "version": "",
           "urlname": "fh8852v100",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0xA1000000",
           "featured": false,
           "segment": null
         },
@@ -237,7 +237,7 @@
           "version": "",
           "urlname": "fh8852v210",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0xA1000000",
           "featured": false,
           "segment": null
         },
@@ -247,7 +247,7 @@
           "version": "",
           "urlname": "fh8856v100",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0xA1000000",
           "featured": false,
           "segment": null
         },
@@ -257,7 +257,7 @@
           "version": "",
           "urlname": "fh8856v200",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0xA1000000",
           "featured": false,
           "segment": null
         },
@@ -267,7 +267,7 @@
           "version": "",
           "urlname": "fh8856v210",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0xA1000000",
           "featured": false,
           "segment": null
         },
@@ -277,7 +277,7 @@
           "version": "",
           "urlname": "fh8858v200",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0xA1000000",
           "featured": false,
           "segment": null
         },
@@ -287,7 +287,7 @@
           "version": "",
           "urlname": "fh8858v210",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0xA1000000",
           "featured": false,
           "segment": null
         }
@@ -376,7 +376,7 @@
           "version": null,
           "urlname": "gk7201v300",
           "status": "neq",
-          "load_address": "",
+          "load_address": "0x42000000",
           "featured": false,
           "segment": "cctv"
         },
@@ -1208,7 +1208,7 @@
           "version": "",
           "urlname": "nt98562",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0x01000000",
           "featured": false,
           "segment": null
         },
@@ -1218,7 +1218,7 @@
           "version": "",
           "urlname": "nt98566",
           "status": "mvp",
-          "load_address": "0x03100000",
+          "load_address": "0x01000000",
           "featured": false,
           "segment": null
         },

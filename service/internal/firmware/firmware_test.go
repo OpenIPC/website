@@ -484,3 +484,14 @@ func TestUBINandImage(t *testing.T) {
 		t.Errorf("an oversized bootloader failed with %v, want ErrTooLarge", err)
 	}
 }
+
+// A NOR build is no NAND bootloader: NT98566's NAND package is published
+// beside its -nor.bin (#662), and an image of the two would not boot, so
+// the download refuses NAND for it before anything is resolved.
+func TestNANDImageRefusedWithANORBootloader(t *testing.T) {
+	soc := loadCatalogue(t).SoC("nt98566")
+	var invalid ErrInvalid
+	if _, err := NewSpec(soc, "nand", "ultimate", 0, 0); !errors.As(err, &invalid) {
+		t.Errorf("NewSpec: %v, want ErrInvalid", err)
+	}
+}

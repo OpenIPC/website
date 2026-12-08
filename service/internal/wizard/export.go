@@ -81,6 +81,13 @@ func Document(soc *catalogue.SoC, idx *firmware.Index) []byte {
 		}
 	}
 	d.set("published", published)
+	// Only where it is so, so every other document stays byte for byte what
+	// it was. The page then answers a NAND choice as it does a SoC with no
+	// OpenIPC bootloader: the package, the backup and the restore, and no
+	// bootloader or full image to write.
+	if e.nandStockOnly() {
+		d.set("nand_stock_only", true)
+	}
 	d.set("patterns", obj{{"mac", macPattern}, {"ip", ipPattern}})
 	d.set("editions", obj{{"nor", e.releases("nor")}, {"nand", e.releases("nand")}})
 	d.set("offerable", e.offerable())
@@ -137,10 +144,9 @@ func (e *exporter) releases(ft string) []string {
 	if e.soc.UBINand() && !firmware.BootloaderPublished(e.soc, e.idx, ft) {
 		return []string{}
 	}
-	// Nor a SoC whose one bootloader is a NOR build: it cannot install NAND.
-	if ft == "nand" && !firmware.NANDInstallable(e.soc) {
-		return []string{}
-	}
+	// A SoC whose one bootloader is a NOR build cannot install it on NAND,
+	// but its NAND packages stay listed: a NAND camera keeps the bootloader
+	// it has, as on a SoC with none (nandStockOnly).
 	var rels []string
 	if ft == "nor" {
 		rels = slices.Clone(firmware.NORReleases(e.soc, e.idx))
@@ -341,7 +347,10 @@ func (e *exporter) editionsFor(ft string, layout *string) []string {
 	if e.soc.UBINand() && !firmware.BootloaderPublished(e.soc, e.idx, familyOf(ft)) {
 		return nil
 	}
-	if familyOf(ft) == "nand" && !firmware.NANDInstallable(e.soc) {
+	// Nothing published for NAND, on a SoC whose one bootloader is a NOR
+	// build: NAND is not offered at all. With a package, it is the stock
+	// path (nandStockOnly).
+	if familyOf(ft) == "nand" && !firmware.NANDInstallable(e.soc) && !e.nandStockOnly() {
 		return nil
 	}
 	published := e.releases(familyOf(ft))
@@ -523,4 +532,12 @@ func (e *exporter) warnings(ft string, layout *string, edition string) []string 
 		}
 	}
 	return keys
+}
+
+// nandStockOnly is a SoC with NAND firmware published whose one OpenIPC
+// bootloader is a NOR build (firmware.NANDInstallable): NT98566, since its
+// -nor.bin was named. Leaving its NAND package out, as the export once did,
+// took the stock backup and restore from its NAND owners with it.
+func (e *exporter) nandStockOnly() bool {
+	return !e.soc.UBINand() && !firmware.NANDInstallable(e.soc) && len(e.releases("nand")) > 0
 }

@@ -1022,3 +1022,54 @@ func TestDV500IsFirmwareOnly(t *testing.T) {
 		}
 	}
 }
+
+// NT98566's one OpenIPC bootloader is a NOR build (#662), and its NAND
+// package is published beside it. NOR is guided; NAND stays listed, with
+// its combinations for the backup and the restore, and the document says
+// the camera keeps its own bootloader there. A SoC with a NAND bootloader
+// of its own says nothing of the kind.
+func TestNORBootloaderLeavesNANDToTheStockOne(t *testing.T) {
+	cat, idx := inputs(t)
+	// The fixture predates NT98566's NAND package; add it, as it is on the
+	// release now.
+	raw, err := os.ReadFile("../firmware/testdata/release-index.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture map[string]any
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	nor := fixture["assets"].(map[string]any)["openipc.nt98566-nor-lite.tgz"]
+	fixture["assets"].(map[string]any)["openipc.nt98566-nand-ultimate.tgz"] = nor
+	if raw, err = json.Marshal(fixture); err != nil {
+		t.Fatal(err)
+	}
+	withNAND, err := firmware.ParseIndex(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := decode(t, Document(cat.SoC("nt98566"), idx))["nand_stock_only"]; ok {
+		t.Error("nand_stock_only with no NAND package published")
+	}
+	d := decode(t, Document(cat.SoC("nt98566"), withNAND))
+	if d["nand_stock_only"] != true {
+		t.Errorf("nand_stock_only %v, want true", d["nand_stock_only"])
+	}
+	editions := d["editions"].(map[string]any)
+	if len(editions["nand"].([]any)) == 0 || len(editions["nor"].([]any)) == 0 {
+		t.Errorf("editions %v: want both NOR and NAND", editions)
+	}
+	nand := 0
+	for _, raw := range d["combinations"].([]any) {
+		if raw.(map[string]any)["flash_type"] == "nand" {
+			nand++
+		}
+	}
+	if nand == 0 {
+		t.Error("no NAND combination: its owners lose the backup and the restore")
+	}
+	if _, ok := decode(t, Document(cat.SoC("hi3516ev300"), idx))["nand_stock_only"]; ok {
+		t.Error("hi3516ev300, which has a NAND bootloader, is marked nand_stock_only")
+	}
+}

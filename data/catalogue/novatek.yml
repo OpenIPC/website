@@ -53,10 +53,11 @@ socs:
   model: NT98562
   version: ''
   status: wip
-  load_address: ''
+  load_address: '0x01000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-nt98562-nor.bin
+  nor_split: true
   linux_filename: openipc.nt98562-nor-lite.tgz
   notes: ''
   urlname: nt98562
@@ -66,10 +67,11 @@ socs:
   model: NT98566
   version: ''
   status: mvp
-  load_address: '0x03100000'
+  load_address: '0x01000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-nt98566-nor.bin
+  nor_split: true
   linux_filename: openipc.nt98566-nor-lite.tgz
   notes: ''
   urlname: nt98566

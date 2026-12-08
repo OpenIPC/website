@@ -13,10 +13,10 @@ socs:
   model: V831
   version: null
   status: wip
-  load_address: ''
+  load_address: '0x41000000'
   sdk: null
   kernel: null
-  uboot_filename: ''
+  uboot_filename: u-boot-v831-nor.bin
   linux_filename: openipc.v83x-nor-lite.tgz
   notes: ''
   urlname: v831

@@ -72,6 +72,21 @@ export function stockBootloaderOnly(doc: {
 }
 
 /**
+ * `stockBootloaderOnly` for the flash chip chosen: also NAND on a SoC whose
+ * only OpenIPC bootloader is a NOR build (`nand_stock_only`, NT98566). Its
+ * NOR install is guided; a NAND camera keeps its own bootloader, and gets
+ * the package, the backup and the restore, as the whole page did before the
+ * NOR bootloader was named.
+ */
+export function stockBootloaderFor(doc: {
+  bootloader_published: boolean; availability: string; load_address: string;
+  nand_stock_only?: boolean;
+}, flashType: string): boolean {
+  if (flashType === 'nand' && doc.nand_stock_only === true && doc.load_address !== '') return true;
+  return stockBootloaderOnly(doc);
+}
+
+/**
  * Whether the result offers the ready-made full image. It starts with the
  * OpenIPC bootloader the chosen chip installs, so that file has to be in the
  * release index, not only named in the catalogue: `instructable` says the
