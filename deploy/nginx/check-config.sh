@@ -748,13 +748,15 @@ from_blocked() {
   curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -k --max-time 5 --interface 127.0.0.3 \
     --resolve "openipc.org:443:127.0.0.1" "$@" 2>/dev/null
 }
-for probe in "GET /ru/get-started?a=1" "POST /snapshots" "GET /api/v1/wizard/gk7205v300.json"; do
+# GET and HEAD get a 301; anything else a 308, so a POST and its body follow.
+for probe in "301 GET /ru/get-started?a=1" "301 HEAD /ru/get-started" "308 POST /snapshots" \
+             "308 POST /api/v1/samples/enrol" "308 POST /api/v1/samples" "301 GET /api/v1/wizard/gk7205v300.json"; do
   set -- $probe
-  got=$(from_blocked -X "$1" "https://openipc.org$2")
-  if [ "$got" = "301 https://openipc.ru$2" ]; then
-    printf '  %-32s %-5s (%s from a blocked network)\n' "$2" "${got%% *}" "$1"
+  if [ "$2" = HEAD ]; then got=$(from_blocked -I "https://openipc.org$3"); else got=$(from_blocked -X "$2" "https://openipc.org$3"); fi
+  if [ "$got" = "$1 https://openipc.ru$3" ]; then
+    printf '  %-32s %-5s (%s from a blocked network)\n' "$3" "$1" "$2"
   else
-    printf '  %-32s %-5s (%s from a blocked network) MISMATCH: want 301 to https://openipc.ru%s\n' "$2" "$got" "$1" "$2"
+    printf '  %-32s %-5s (%s from a blocked network) MISMATCH: want %s to https://openipc.ru%s\n' "$3" "$got" "$2" "$1" "$3"
     fail=1
   fi
 done

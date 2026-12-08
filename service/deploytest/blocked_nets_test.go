@@ -84,6 +84,13 @@ func TestBlockedNetsGoToTheMirror(t *testing.T) {
 		mustContain(t, tls, "listen 443", "the second server block is not the HTTPS one")
 		mustMatch(t, `if \(\$openipc_blocked_net\) \{\s*return 301 https://openipc\.ru\$request_uri;`, tls,
 			"the cut-off networks are not sent to the mirror, or lose their path and query on the way")
+		// A 308 for anything but GET and HEAD, ahead of the 301: against a 301
+		// a POST may come back as a GET, and its body is lost
+		// (OpenIPC/majestic#448).
+		mustMatch(t, `if \(\$openipc_blocked_body\) \{\s*return 308 https://openipc\.ru\$request_uri;\s*\}\s*if \(\$openipc_blocked_net\)`, tls,
+			"a cut-off network's POST is not given a 308 ahead of the 301, so its body does not follow")
+		mustMatch(t, `map "\$openipc_blocked_net:\$request_method" \$openipc_blocked_body \{`, conf,
+			"the method map behind the 308 is gone")
 		tools := block(plain, "location ~ ^/(ipctool|ipctool-mips32|ipctool-arm64)$ {")
 		mustMatch(t, `if \(\$openipc_blocked_net\) \{\s*return 302 http://openipc\.ru\$request_uri;`, tools,
 			"a cut-off network fetching ipctool is not sent to the mirror's plain HTTP, where it gets through")

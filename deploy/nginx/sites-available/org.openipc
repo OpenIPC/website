@@ -126,6 +126,11 @@ server {
 
     # Networks the TSPU cuts off from this host go to the mirror, uploads
     # included. See conf.d/openipc-blocked-nets.conf.
+    # A POST (an upload, an enrolment) gets a 308, so it is sent again as a
+    # POST with its body; GET and HEAD keep the 301.
+    if ($openipc_blocked_body) {
+        return 308 https://openipc.ru$request_uri;
+    }
     if ($openipc_blocked_net) {
         return 301 https://openipc.ru$request_uri;
     }
