@@ -84,9 +84,20 @@ describe('the files can come off an SD card (#660)', () => {
     expect(options).toEqual(['nosd', 'sd']);
   });
 
-  test('a permanent link to the card opens on the card', async () => {
+  test('a permanent link to the card opens on the card, and asks for no TFTP server', async () => {
     const { container } = open('ssc335', '?rom=nor8m&ver=lite&sd=sd');
     await waitFor(() => expect(value(container, 'sd_card_slot')).toBe('sd'));
+    const server = container.querySelector('input[name="camera[server_ip_address]"]') as HTMLInputElement;
+    expect(server.required).toBe(false);
+    expect(server.closest('div')?.hidden).toBe(true);
+  });
+
+  test('on the network the TFTP server is asked for', async () => {
+    const { container } = open('ssc335', '');
+    await waitFor(() => expect(value(container, 'sd_card_slot')).toBe('nosd'));
+    const server = container.querySelector('input[name="camera[server_ip_address]"]') as HTMLInputElement;
+    expect(server.required).toBe(true);
+    expect(server.closest('div')?.hidden).toBe(false);
   });
 
   test('the submission names the card, and only the card', () => {

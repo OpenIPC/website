@@ -91,6 +91,11 @@ func (c *camera) lines(block string) []string {
 // could reach these steps.
 func (c *camera) fromSD() bool { return c.sd == "sd" }
 
+// tftp is a camera that fetches the files from the TFTP server, so its
+// steps begin by giving it an address and the server's. Off a card neither
+// is needed (#664).
+func (c *camera) tftp() bool { return c.iface != "wifi" && !c.fromSD() }
+
 func (c *camera) env() string {
 	return "setenv ipaddr " + c.ip + "; setenv serverip " + c.server
 }
@@ -152,7 +157,7 @@ func (c *camera) firmwareBackup() []string {
 	}
 	la := c.soc.LoadAddress
 	text := []string{doNotPaste, "printenv ethaddr"}
-	if c.iface != "wifi" {
+	if c.tftp() {
 		text = append(text, c.env())
 	}
 	if c.mstarSDK() && !c.fromSD() {
@@ -305,7 +310,7 @@ func (c *camera) nandChunkFilename(i int) string {
 func (c *camera) nandBackup() []string {
 	la := c.soc.LoadAddress
 	text := []string{doNotPaste, "printenv ethaddr"}
-	if c.iface != "wifi" {
+	if c.tftp() {
 		text = append(text, c.env())
 	}
 	text = append(text, "mw.b "+la+" 0xff "+nandChunkHex)
@@ -350,7 +355,11 @@ func (c *camera) nandBackup() []string {
 func (c *camera) flashingEverything() []string {
 	la := c.soc.LoadAddress
 	fw := c.fullImageFilename()
-	text := []string{doNotPaste, c.env(), "mw.b " + la + " 0xff " + c.stagingSizeHex()}
+	text := []string{doNotPaste}
+	if !c.fromSD() {
+		text = append(text, c.env())
+	}
+	text = append(text, "mw.b "+la+" 0xff "+c.stagingSizeHex())
 	text = c.unlock(text)
 	// The full image holds the UBI image, so on the UBI-only layout it goes
 	// on with write.trimffs like rootfs.ubi does on its own.
@@ -386,7 +395,7 @@ func (c *camera) flashingUboot() []string {
 	size := c.bootSize()
 	ws := c.writeSizeFor(size)
 	text := []string{doNotPaste}
-	if c.iface != "wifi" {
+	if c.tftp() {
 		text = append(text, c.env())
 	}
 	text = append(text, "mw.b "+la+" 0xff "+size)
@@ -420,7 +429,9 @@ func (c *camera) writeFirmware() []string {
 	s := c.bootloaderMacroSuffix()
 	text := []string{doNotPaste}
 	if c.iface != "wifi" {
-		text = append(text, c.env())
+		if c.tftp() {
+			text = append(text, c.env())
+		}
 		if c.macAddressCommand() && !c.ethaddrOnce() {
 			text = append(text, "setenv ethaddr "+c.mac)
 		}
@@ -515,7 +526,7 @@ func (c *camera) restoreFromBackup() []string {
 	la := c.soc.LoadAddress
 	ws := c.writeSizeFor(c.flashSizeHex())
 	text := []string{doNotPaste}
-	if c.iface != "wifi" {
+	if c.tftp() {
 		text = append(text, c.env())
 	}
 	text = append(text, "mw.b "+la+" 0xff "+c.stagingSizeHex())
@@ -541,7 +552,7 @@ func (c *camera) restoreFromBackup() []string {
 func (c *camera) nandRestore() []string {
 	la := c.soc.LoadAddress
 	text := []string{doNotPaste}
-	if c.iface != "wifi" {
+	if c.tftp() {
 		text = append(text, c.env())
 	}
 	text = append(text, "mw.b "+la+" 0xff "+nandChunkHex)

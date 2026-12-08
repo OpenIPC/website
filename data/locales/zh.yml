@@ -121,7 +121,9 @@ zh:
     installation:
       mac_record_stock_caveat_html: "请把这个地址和备份一起记下来。出厂 MAC 保存在闪存里，任何擦除芯片的操作都会把它一起抹掉：首次启动时摄像机会保留自己已有的地址，然后到闪存里找出厂地址，两者都找不到时才会自己生成一个新的。如果引导程序提示 <code>ethaddr</code> 未定义，地址就印在摄像机的标签上。无论哪种情况，之后都可以在摄像机上用 <code>set_mac aa:bb:cc:dd:ee:ff</code> 把它设回去。"
       stock_backup_info: "您即将覆盖摄像机出厂时自带的固件，没有备份就回不去了。请启动 TFTP 服务器，并在摄像机的引导程序命令行中执行下面这些命令——它们只用到板子上现有引导程序本来就有的功能。"
+      stock_backup_info_sd: "您即将覆盖摄像机出厂时自带的固件，没有备份就回不去了。请在摄像机中插入一张可以清空的 SD 卡，并在引导程序命令行中执行下面这些命令：它们会把整个闪存直接写到卡上。最后一行在插着这张卡的电脑上执行，把备份取出为文件。"
       stock_bundle_info_html: "把它解压到 TFTP 服务器的根目录。里面是 <code>{kernel}</code>（内核）和 <code>{rootfs}</code>（根文件系统）。"
+      stock_bundle_info_sd_html: "把它解压到 FAT32 格式 SD 卡的根目录。里面是 <code>{kernel}</code>（内核）和 <code>{rootfs}</code>（根文件系统）。"
       stock_bundle_title: "下载固件包"
       stock_info_html: "本站无法给出这两条命令。内核与根文件系统写到哪里，取决于您摄像机引导程序编译时使用的分区布局，而同一颗芯片的不同摄像机也可能不同——OpenIPC 自己的偏移量是随 OpenIPC 引导程序一起提供的，而这颗 SoC 没有。请用 <code>printenv bootargs</code> 和 <code>printenv mtdparts</code> 查看您的分区布局，然后按<a href=\"https://github.com/OpenIPC/wiki/blob/master/en/installation.md\">安装指南</a>写入这两个文件。如果指南没有涵盖您的摄像机，请<a href=\"/community\">到聊天群里询问</a>——这一步大家都是互相帮忙完成的。"
       stock_lede: "OpenIPC 为这颗 SoC 提供固件，但没有提供引导程序，因此向导式安装和现成的整片镜像都不在这里提供——它们都要先写入 OpenIPC 引导程序。您可以做的是用摄像机自带的引导程序来安装这份固件，而它的第一步在每台摄像机上都是一样的。"
@@ -131,6 +133,7 @@ zh:
       attention: 注意！
       backup:
         info: OpenIPC U-Boot 会覆盖原始的加密分区，因此无法恢复为出厂固件，除非您拥有此特定摄像机的完整闪存备份！要创建完整的固件备份，请启动 TFTP 服务器并在引导加载程序 shell 中执行这些命令。
+        info_sd: "OpenIPC U-Boot 会覆盖原始的加密分区，因此无法恢复为出厂固件，除非您拥有此特定摄像机的完整闪存备份！要创建完整的固件备份，请在摄像机中插入一张可以清空的 SD 卡，并在引导加载程序 shell 中执行这些命令：它们会把整个闪存直接写到卡上，最后一行在电脑上执行，把备份取出为文件。"
         more_info_html: 有关详细信息，请参阅项目 wiki 中的<a href="{href}">安装说明</a>。
         nand_pieces: "NAND 分成 16 份、每份 8 MiB 备份，每份一个文件：整个芯片放不进摄像机的内存。请把 16 个文件保存在一起。恢复时同样逐份写回，并且只能写回这台摄像机：NAND 的读写会跳过坏块，所以这些分片拼不成一个完整的芯片镜像，也不能用编程器烧写。 这些命令针对 128 MiB 的芯片，U-Boot 启动时会显示“Chipsize:128 MiB”或“NAND: 128 MiB”；如果芯片更大，前 128 MiB 之后的内容不会被备份。"
         shared_name: "上面的文件名对本型号、同种闪存的每台摄像机都是一样的，因此备份第二台时会覆盖第一台的备份——而这个文件是回到原厂固件的唯一途径。请给每台摄像机的备份取一个自己的名字，恢复时也使用同一个名字。或者在上面填写 MAC 地址：填写之后它会成为文件名的一部分。"
@@ -149,6 +152,7 @@ zh:
       flashing_footfs2:
         builder: 此版本由 OpenIPC/builder 仓库构建，sysupgrade 也会从那里更新它。
         info: 下载固件包并将其解压缩到 TFTP 服务器的根目录中。
+        info_sd: "下载固件包并将其解压缩到 FAT32 格式 SD 卡的根目录中。"
         link: 下载 OpenIPC 固件 ({name}) 包
         title: 烧录 OpenIPC Linux 内核和根文件系统
       flashing_full:
@@ -164,6 +168,7 @@ zh:
       flashing_uboot:
         continue: 摄像机将引导到新烧写的引导加载程序中。 注意准备中断并进入引导程序的命令行。
         info: 下载引导加载程序二进制文件并将其保存到 TFTP 服务器的根目录。
+        info_sd: "下载引导加载程序二进制文件并将其保存到 FAT32 格式 SD 卡的根目录。"
         link: 下载 OpenIPC U-Boot 二进制文件
         title: 烧录 OpenIPC U-Boot
       help_cta: "到聊天室提问"
@@ -194,6 +199,7 @@ zh:
       title: 刷写 OpenIPC 固件
     restore:
       info: 如果您需要恢复原始固件，请使用您使用上述命令创建的备份文件。将备份文件放入 TFTP 服务器的根目录，并在引导加载程序 shell 中执行这些命令。
+      info_sd: "如果您需要恢复原始固件，请使用您使用上述命令创建的备份文件。将其复制到 FAT32 格式 SD 卡的根目录，把卡插入摄像机，并在引导加载程序 shell 中执行这些命令。"
       nand_info: "要恢复原厂固件，请使用上面的备份命令从这台摄像机保存的 16 个文件。把它们放到 TFTP 服务器的根目录；如果备份写到了 SD 卡，则放到卡上 FAT 分区的根目录。然后在引导程序命令行中按顺序逐行执行这些命令。"
       title: 恢复摄像机原始固件
     version:

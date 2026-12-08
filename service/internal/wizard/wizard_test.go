@@ -1073,3 +1073,43 @@ func TestNORBootloaderLeavesNANDToTheStockOne(t *testing.T) {
 		t.Error("hi3516ev300, which has a NAND bootloader, is marked nand_stock_only")
 	}
 }
+
+// The card is a choice of its own (#660): an Ethernet camera that loads
+// from it is given no TFTP server to reach and no tftpboot, and its 32 MiB
+// backup writes the 0x10000 sectors the flash read filled, not 0x16000.
+func TestEthernetCameraInstallsFromTheCard(t *testing.T) {
+	cat, idx := inputs(t)
+	d := decode(t, Document(cat.SoC("hi3516ev300"), idx))
+	pool := d["blocks"].(map[string]any)
+	seen := 0
+	for _, raw := range d["combinations"].([]any) {
+		c := raw.(map[string]any)
+		if c["network_interface"] != "eth" || c["sd_card_slot"] != "sd" || c["flash_family"] != "nor" {
+			continue
+		}
+		seen++
+		var all []string
+		for name, id := range c["blocks"].(map[string]any) {
+			for _, l := range pool[id.(string)].(map[string]any)["lines"].([]any) {
+				line := l.(string)
+				all = append(all, line)
+				if strings.Contains(line, "tftp") || strings.Contains(line, "serverip") {
+					t.Errorf("%s %s: %q on a camera loading from the card", c["flash_type"], name, line)
+				}
+			}
+		}
+		joined := strings.Join(all, "\n")
+		if !strings.Contains(joined, "fatload mmc 0:1") {
+			t.Errorf("%s: nothing loaded from the card", c["flash_type"])
+		}
+		if c["flash_type"] == "nor32m" && (!strings.Contains(joined, "mmc write") || !strings.Contains(joined, " 0x10 0x10000")) {
+			t.Errorf("nor32m: the card backup does not write 0x10000 sectors")
+		}
+		if strings.Contains(joined, "0x16000") {
+			t.Errorf("%s: 0x16000 sectors, past the 32 MiB read", c["flash_type"])
+		}
+	}
+	if seen == 0 {
+		t.Fatal("no Ethernet combination from the card")
+	}
+}
