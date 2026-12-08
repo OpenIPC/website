@@ -357,6 +357,12 @@ export type Option = [value: string, label: string];
 
 const byLabel = (a: Option, b: Option) => a[1].localeCompare(b[1], 'en', { numeric: true });
 
+/** One option per maker, by name: the API lists them in the order they joined the catalogue. The unidentified maker last. */
+export function makerOptions(makers: Manufacturer[], label: (m: Manufacturer) => string = (m) => m.name): Option[] {
+  const last = (o: Option) => (o[0] === 'unknown' ? 1 : 0);
+  return makers.map((m): Option => [m.id, label(m)]).sort((a, b) => last(a) - last(b) || byLabel(a, b));
+}
+
 export function socOptions(all: Entry[], names: Record<string, string>): Option[] {
   const keys = new Set(all.map(socKey).filter((k): k is string => !!k));
   return [...keys].map((k): Option => [k, socName(k, names)]).sort(byLabel);
