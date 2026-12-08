@@ -92,11 +92,10 @@ export interface WizardDocument {
 /**
  * The combination this configuration names, or nothing if the export has none.
  *
- * A blank interface or SD slot is eth and nosd. Both menus are commented out
- * in the form, so a submission carries neither and `update` ends up with nil
- * for both -- which `Camera` reads exactly as the eth, no-SD case everywhere
- * it looks. The blank is kept in the settings so the permanent link matches
- * character for character, and turned into a page here.
+ * A blank interface or SD slot is eth and nosd. The form has no network menu,
+ * and sends its SD one only when it says `sd`, so a submission usually
+ * carries neither. The blank is kept in the settings so the permanent link
+ * matches character for character, and turned into a page here.
  */
 export function combinationFor(
   document: WizardDocument,

@@ -299,6 +299,32 @@ export default function Form({
                             ))}
                           </select>
                         </div>
+
+                        {/*
+                          Where the bootloader reads the files (#660): TFTP, or a
+                          card for the camera with no Ethernet. A blank setting
+                          is the network, as it always was, so every link made
+                          before this menu opens the same page.
+                        */}
+                        <div class="mb-4" hidden={stockOnly}>
+                          <label class="site-form-label" for="camera_sd_card_slot">
+                            {t('activemodel.attributes.camera.sd_card_slot')}
+                          </label>
+                          <select
+                            class="site-form-select"
+                            id="camera_sd_card_slot"
+                            name="camera[sd_card_slot]"
+                            value={settings.sdCardSlot === 'sd' ? 'sd' : 'nosd'}
+                            onChange={(event) =>
+                              onChange('sdCardSlot', (event.target as HTMLSelectElement).value)}
+                          >
+                            <option value="nosd">{t('sd_card.nosd')}</option>
+                            <option value="sd">{t('sd_card.sd')}</option>
+                          </select>
+                          <small class="site-form-text">
+                            {t('activerecord.help.camera.sd_card_slot')}
+                          </small>
+                        </div>
                       </div>
                     </div>
 

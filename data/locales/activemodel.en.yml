@@ -9,7 +9,7 @@ en:
         flash_type: Type and size of flash memory chip
         network_interface: Network interface
         partition_layout: Partition layout
-        sd_card_slot: SD card slot
+        sd_card_slot: Load the files from
         server_ip_address: TFTP server IP address
         soc_id: System-on-Chip
     models:

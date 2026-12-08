@@ -8,7 +8,7 @@
         "flash_type": "闪存芯片类型和容量大小",
         "network_interface": "网络接口",
         "partition_layout": "分区布局",
-        "sd_card_slot": "SD卡槽",
+        "sd_card_slot": "文件加载来源",
         "server_ip_address": "TFTP服务器IP地址",
         "soc_id": "芯片型号"
       }
@@ -18,7 +18,8 @@
     "help": {
       "camera": {
         "flash_type": "如果不确定，请选择 NOR 8M。",
-        "partition_layout": "默认与芯片容量一致。在更大的芯片上使用 8MB 分区布局会把余下的空间留给 overlay，但只能容纳 Lite 版本。"
+        "partition_layout": "默认与芯片容量一致。在更大的芯片上使用 8MB 分区布局会把余下的空间留给 overlay，但只能容纳 Lite 版本。",
+        "sd_card_slot": "适用于没有以太网口或手边没有 TFTP 服务器的摄像机。引导程序从 FAT32 格式的卡中读取文件。"
       }
     }
   },
@@ -211,5 +212,9 @@
       "channel_fpv": "关于基于 OpenIPC 的 FPV 与视频链路的一切。",
       "channel_ru": "OpenIPC 俄语群组。"
     }
+  },
+  "sd_card": {
+    "nosd": "通过网络，从 TFTP 服务器",
+    "sd": "从摄像机中的 SD 卡"
   }
 }

@@ -154,7 +154,8 @@ export default function Result({
    * ran.
    */
   const stockOnly = stockBootloaderFor(doc, settings.flashType);
-  const sdcardRequired = settings.sdCardSlot === 'sd' && settings.networkInterface === 'wifi';
+  // The export's own test (camera.fromSD): the card, whatever the network.
+  const sdcardRequired = settings.sdCardSlot === 'sd';
 
   // `post_flash_commands.any?`: the MAC line when there is one to set, plus
   // the layout macros when the bootloader does not already default to this

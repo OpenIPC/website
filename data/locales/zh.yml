@@ -286,8 +286,8 @@ zh:
     wifi: 摄像机只有无线网络
   out: 退出
   sd_card:
-    nosd: 摄像机没有 SD 卡槽
-    sd: 摄像机有一个 SD 卡槽
+    nosd: 通过网络，从 TFTP 服务器
+    sd: 从摄像机中的 SD 卡
   site:
     gallery:
       close: 关闭

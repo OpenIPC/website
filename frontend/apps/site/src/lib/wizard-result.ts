@@ -241,12 +241,12 @@ export function fromForm(query: URLSearchParams, patterns: Patterns): WizardSett
     flashType: field('flash_type') ?? '',
     partitionLayout: field('partition_layout'),
     firmwareVersion: field('firmware_version') ?? '',
-    // Empty, not defaulted. Both menus are commented out in the form, so the
-    // fields never arrive, and `update` assigns what it was given -- nil --
-    // over the constructor's `eth` and `nosd`. `Camera` treats that exactly as
-    // eth and nosd everywhere it looks; see `combinationFor`, which is where
-    // the blank is turned back into a page. Defaulting here instead would make
-    // every permanent link this page prints differ from the one the reference printed.
+    // Empty, not defaulted. The network menu is not in the form, and the SD
+    // one is sent only when it says `sd` (toFormQuery), so a blank arrives
+    // and stands for eth and nosd; see `combinationFor`, which is where the
+    // blank is turned back into a page. Defaulting here instead would make
+    // every permanent link this page prints differ from the ones it printed
+    // before the SD menu.
     networkInterface: field('network_interface') ?? '',
     sdCardSlot: field('sd_card_slot') ?? '',
   };
@@ -267,6 +267,8 @@ export function toFormQuery(settings: WizardSettings): string {
   query.set('camera[flash_type]', settings.flashType);
   if (settings.partitionLayout) query.set('camera[partition_layout]', settings.partitionLayout);
   query.set('camera[firmware_version]', settings.firmwareVersion);
+  // Only the card: the network is the blank every earlier address carries.
+  if (settings.sdCardSlot === 'sd') query.set('camera[sd_card_slot]', 'sd');
   return `?${query.toString()}`;
 }
 

@@ -8,7 +8,7 @@
         "flash_type": "Type and size of flash memory chip",
         "network_interface": "Network interface",
         "partition_layout": "Partition layout",
-        "sd_card_slot": "SD card slot",
+        "sd_card_slot": "Load the files from",
         "server_ip_address": "TFTP server IP address",
         "soc_id": "System-on-Chip"
       }
@@ -18,7 +18,8 @@
     "help": {
       "camera": {
         "flash_type": "If not sure, select NOR 8M.",
-        "partition_layout": "Follows the chip unless you change it. The 8MB layout on a larger chip leaves the rest of the flash to the overlay, but only fits the Lite edition."
+        "partition_layout": "Follows the chip unless you change it. The 8MB layout on a larger chip leaves the rest of the flash to the overlay, but only fits the Lite edition.",
+        "sd_card_slot": "For a camera without Ethernet, or without a TFTP server to hand. The bootloader reads the files from a FAT32 card."
       }
     }
   },
@@ -211,5 +212,9 @@
       "channel_fpv": "Everything about OpenIPC-based FPV and video links.",
       "channel_ru": "The Russian-speaking OpenIPC group."
     }
+  },
+  "sd_card": {
+    "nosd": "The network, from a TFTP server",
+    "sd": "An SD card in the camera"
   }
 }

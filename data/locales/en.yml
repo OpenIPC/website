@@ -286,8 +286,8 @@ en:
     wifi: Camera only has Wireless network
   out: Out
   sd_card:
-    nosd: Camera does not have an SD card slot
-    sd: Camera has an SD card slot
+    nosd: The network, from a TFTP server
+    sd: An SD card in the camera
   site:
     gallery:
       close: Close
