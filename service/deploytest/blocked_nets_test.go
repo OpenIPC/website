@@ -84,6 +84,13 @@ func TestBlockedNetsGoToTheMirror(t *testing.T) {
 		mustContain(t, tls, "listen 443", "the second server block is not the HTTPS one")
 		mustMatch(t, `if \(\$openipc_blocked_net\) \{\s*return 301 https://openipc\.ru\$request_uri;`, tls,
 			"the cut-off networks are not sent to the mirror, or lose their path and query on the way")
+		// A 308 for anything but GET and HEAD, ahead of the 301: against a 301
+		// a POST may come back as a GET, and its body is lost
+		// (OpenIPC/majestic#448).
+		mustMatch(t, `if \(\$openipc_blocked_body\) \{\s*return 308 https://openipc\.ru\$request_uri;\s*\}\s*if \(\$openipc_blocked_net\)`, tls,
+			"a cut-off network's POST is not given a 308 ahead of the 301, so its body does not follow")
+		mustMatch(t, `map "\$openipc_blocked_net:\$request_method" \$openipc_blocked_body \{`, conf,
+			"the method map behind the 308 is gone")
 		tools := block(plain, "location ~ ^/(ipctool|ipctool-mips32|ipctool-arm64)$ {")
 		mustMatch(t, `if \(\$openipc_blocked_net\) \{\s*return 302 http://openipc\.ru\$request_uri;`, tools,
 			"a cut-off network fetching ipctool is not sent to the mirror's plain HTTP, where it gets through")
@@ -115,6 +122,25 @@ func TestBlockedNetsGoToTheMirror(t *testing.T) {
 			}
 		}
 		mustMatch(t, `X-Forwarded-For\s+\$proxy_add_x_forwarded_for;`, up, "the reader's address is not forwarded")
+		mustMatch(t, `proxy_ssl_verify\s+on;`, up, "the origin's certificate is not verified")
+	})
+
+	// A camera on a cut-off network enrols and sends its training samples
+	// through the mirror too: whatever the origin's samples location takes, the
+	// mirror's has to, not the API catch-all's 1m (OpenIPC/majestic#448).
+	t.Run("openipc.ru takes a sample as large as the origin does", func(t *testing.T) {
+		mirror := directives(read(t, "deploy/nginx/mirrors/ru.openipc.snippet"))
+		up := find(mirror, regexp.MustCompile(`(?s)(location \^~ /api/v1/samples \{.*?\n\})`), 1)
+		if up == "" {
+			t.Fatal("the mirror has no location for /api/v1/samples; the API catch-all's 1m refuses a large sample")
+		}
+		origin := block(v, "location ^~ /api/v1/samples {")
+		re := regexp.MustCompile(`(?m)^\s*client_max_body_size\s+(\S+);`)
+		if want, got := find(origin, re, 1), find(up, re, 1); want == "" || got != want {
+			t.Errorf("client_max_body_size is %q on the origin's samples and %q on the mirror's", want, got)
+		}
+		mustMatch(t, `proxy_pass\s+https://openipc\.org;`, up, "the samples are not proxied to the origin")
+		mustMatch(t, `X-Forwarded-For\s+\$proxy_add_x_forwarded_for;`, up, "the camera's address is not forwarded, so every camera behind the mirror shares one limit")
 		mustMatch(t, `proxy_ssl_verify\s+on;`, up, "the origin's certificate is not verified")
 	})
 
