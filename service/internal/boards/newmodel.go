@@ -277,6 +277,64 @@ func CreateModel(ctx context.Context, tx pgx.Tx, m NewModel, resolve func(string
 	return m.ModelID, nil
 }
 
+// SetSoC has board model name soc, inside the caller's transaction: the
+// chip the sender of the report that added it corrected (#660). An empty
+// soc, or the one the board names already, changes nothing (and writes
+// nothing, so the catalogue's cache stays). A chip that would make the
+// board the twin of another maker's board on one of its markings is
+// refused, as CreateModel refuses to add one: the report belongs on that
+// board. resolve is CreateModel's.
+func SetSoC(ctx context.Context, tx pgx.Tx, model, soc string, resolve func(string) string) error {
+	soc = strings.TrimSpace(soc)
+	if soc == "" {
+		return nil
+	}
+	if utf8.RuneCountInString(soc) > 40 {
+		return errors.New("the SoC is at most 40 characters")
+	}
+	slug := socSlug(soc, resolve)
+	key := slug
+	if key == "" {
+		key = socKey(soc)
+	}
+	var maker string
+	var had, hadLabel *string
+	if err := tx.QueryRow(ctx, `SELECT manufacturer_id, soc, soc_label FROM board_models WHERE id = $1`, model).
+		Scan(&maker, &had, &hadLabel); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return fmt.Errorf("the catalogue has no board %s", model)
+		}
+		return err
+	}
+	if hadLabel != nil && *hadLabel == soc && (slug == "" || had != nil && *had == slug) {
+		return nil
+	}
+	// Its markings, held in CreateModel's order, then none another
+	// maker's board on the same SoC.
+	var codes []string
+	if err := tx.QueryRow(ctx, `SELECT coalesce(array_agg(code_norm ORDER BY code_norm), '{}') FROM board_model_aliases WHERE model_id = $1`,
+		model).Scan(&codes); err != nil {
+		return err
+	}
+	for _, c := range codes {
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('board-code:' || $1, 0))`, c); err != nil {
+			return err
+		}
+	}
+	for _, c := range codes {
+		var same string
+		err := tx.QueryRow(ctx, sameBoardSQL, c, maker, soc, key).Scan(&same)
+		if err == nil {
+			return fmt.Errorf("%s on %s would be %s, marked %s on the same SoC; link the report to it", model, soc, same, c)
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+	}
+	_, err := tx.Exec(ctx, `UPDATE board_models SET soc = $2, soc_label = $3 WHERE id = $1`, model, null(slug), soc)
+	return err
+}
+
 // AddMarkings has a board answer to further markings as printed (source
 // "club"), inside the caller's transaction: what a reviewer read on a
 // report's photos -- the PCB inside a camera, the code on a board a report

@@ -330,3 +330,64 @@ func TestTheSameBoardIsFoundByAliasShorthandAndRace(t *testing.T) {
 		t.Errorf("the second review: %v", err)
 	}
 }
+
+// A board's chip corrected (#660) is named by the catalogue's slug as well;
+// naming the one it has writes nothing; one that would make it another
+// maker's board on the same marking is refused, as making it would be.
+func TestACorrectedChipIsTheCataloguesAndMakesNoTwin(t *testing.T) {
+	pool, _ := imported(t)
+	ctx := context.Background()
+	set := func(model, soc string) error {
+		return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error { return SetSoC(ctx, tx, model, soc, supported) })
+	}
+	chip := func(model string) (soc, label string) {
+		t.Helper()
+		if err := pool.QueryRow(ctx, `SELECT coalesce(soc, ''), coalesce(soc_label, '') FROM board_models WHERE id = $1`, model).Scan(&soc, &label); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO board_manufacturers (id, name) VALUES ('uniview', 'Uniview'), ('rt', 'Rostelecom')`); err != nil {
+		t.Fatal(err)
+	}
+	uv, err := create(t, pool, NewModel{MakerID: "uniview", MakerName: "Uniview", ModelID: "uniview-ipc8232swc-we", Model: "IPC8232SWC-WE", SoC: "Hi3516CV300"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt, err := create(t, pool, NewModel{MakerID: "rt", MakerName: "Rostelecom", ModelID: "rt-ipc8232swc-we", Model: "IPC8232SWC-WE", SoC: "Hi3516EV100"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := set(rt, "Hi3518EV200"); err != nil {
+		t.Fatal(err)
+	}
+	if soc, label := chip(rt); soc != "hi3518ev200" || label != "Hi3518EV200" {
+		t.Errorf("corrected: %q %q", soc, label)
+	}
+	if err := set(rt, "Hi3516CV300"); err == nil || !strings.Contains(err.Error(), uv) {
+		t.Errorf("made the twin of %s: %v", uv, err)
+	}
+	if _, label := chip(rt); label != "Hi3518EV200" {
+		t.Errorf("a refused chip was written: %q", label)
+	}
+
+	// The row's version stays: nothing was written, so nothing notified.
+	xmin := func() (v string) {
+		_ = pool.QueryRow(ctx, `SELECT xmin::text FROM board_models WHERE id = $1`, rt).Scan(&v)
+		return
+	}
+	before := xmin()
+	if err := set(rt, " Hi3518EV200 "); err != nil {
+		t.Errorf("the chip it has: %v", err)
+	}
+	if after := xmin(); after != before {
+		t.Errorf("naming the chip it has wrote the row (%s, then %s)", before, after)
+	}
+	if err := set(rt, ""); err != nil {
+		t.Errorf("no chip: %v", err)
+	}
+	if _, label := chip(rt); label != "Hi3518EV200" {
+		t.Errorf("no chip changed it: %q", label)
+	}
+}

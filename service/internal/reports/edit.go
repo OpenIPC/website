@@ -116,6 +116,12 @@ func (s *Store) Edit(ctx context.Context, id, member, by string, c Change, noteP
 				return err
 			}
 			what = append(what, "camera")
+			// The chip named apart: a review that accepts it gives the board
+			// this report added the chip too (Decide), and no other change
+			// to the camera does.
+			if strings.TrimSpace(c.Proposal.SoC) != strings.TrimSpace(had.SoC) {
+				what = append(what, "chip")
+			}
 		}
 
 		// What the report holds now, and what it will.
