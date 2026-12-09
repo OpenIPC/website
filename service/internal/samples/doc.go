@@ -109,6 +109,10 @@ const (
 // by name: every file the document names must be among them, and every one
 // sent must be named.
 func Parse(b []byte, files map[string]bool) (*Doc, error) {
+	b, err := stripAimed(b)
+	if err != nil {
+		return nil, fmt.Errorf("sample: %v", err)
+	}
 	d := &Doc{}
 	if err := json.Unmarshal(b, d); err != nil {
 		return nil, fmt.Errorf("sample: %v", err)
@@ -195,6 +199,74 @@ func Parse(b []byte, files map[string]bool) (*Doc, error) {
 		}
 	}
 	return d, nil
+}
+
+// BrokenAim is the logic name of a stage cameras sent in error in plate
+// samples: one box filed under the object detector, with no label, at score
+// 1, and as the frame's only box -- the vehicle the plate reader looked at,
+// not something the detector found. Trained on, every other vehicle in the
+// frame would be background (OpenIPC/majestic#448). Cameras not yet updated
+// still send it, and nothing else ever has, so it is cut from every sample
+// as it arrives, whatever its version, and migration 063 cut it from those
+// already kept. It is safe to cut: no sample was ever triggered by it, and
+// the stages after it are good without it.
+const BrokenAim = "lpr-aim"
+
+// stripAimed cuts BrokenAim stages from sample.json, and the parent links
+// to them. Everything else is left as it came.
+func stripAimed(b []byte) ([]byte, error) {
+	if !strings.Contains(string(b), `"`+BrokenAim+`"`) {
+		return b, nil
+	}
+	var doc map[string]json.RawMessage
+	if err := json.Unmarshal(b, &doc); err != nil {
+		return nil, err
+	}
+	var stages []map[string]json.RawMessage
+	if err := json.Unmarshal(doc["stages"], &stages); err != nil {
+		return b, nil // Parse says what is wrong with it
+	}
+	cut := map[string]bool{}
+	kept := stages[:0]
+	for _, s := range stages {
+		var head struct {
+			ID    string `json:"id"`
+			Logic *Logic `json:"logic"`
+		}
+		_ = json.Unmarshal(mustJSON(s), &head)
+		if head.Logic != nil && head.Logic.Name == BrokenAim {
+			cut[head.ID] = true
+			continue
+		}
+		kept = append(kept, s)
+	}
+	if len(cut) == 0 {
+		return b, nil
+	}
+	for _, s := range kept {
+		var p Parent
+		if raw, ok := s["parent"]; ok && json.Unmarshal(raw, &p) == nil && cut[p.Stage] {
+			delete(s, "parent")
+		}
+	}
+	var trig map[string]json.RawMessage
+	if json.Unmarshal(doc["trigger"], &trig) == nil {
+		var stage string
+		if json.Unmarshal(trig["stage"], &stage) == nil && cut[stage] {
+			delete(trig, "stage")
+			doc["trigger"] = mustJSON(trig)
+		}
+	}
+	doc["stages"] = mustJSON(kept)
+	return json.Marshal(doc)
+}
+
+func mustJSON(v any) json.RawMessage {
+	b, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return b
 }
 
 func (m *Model) check() error {
