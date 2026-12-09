@@ -39,6 +39,9 @@ type Doc struct {
 	Trigger Trigger         `json:"trigger"`
 
 	Raw json.RawMessage `json:"-"`
+	// Dropped are the pictures only a cut stage named (BrokenAim): sent,
+	// and not to be kept.
+	Dropped map[string]bool `json:"-"`
 }
 
 type Scene struct {
@@ -109,10 +112,66 @@ const (
 // by name: every file the document names must be among them, and every one
 // sent must be named.
 func Parse(b []byte, files map[string]bool) (*Doc, error) {
-	b, err := stripAimed(b)
+	// The sample as it was sent must be sound before anything is cut from
+	// it; then what is left is checked again.
+	d, err := check(b, files)
+	if err != nil {
+		return nil, err
+	}
+	cut := d.brokenAims()
+	if len(cut) == 0 {
+		return d, nil
+	}
+	nb, err := cutStages(b, cut)
 	if err != nil {
 		return nil, fmt.Errorf("sample: %v", err)
 	}
+	// A picture only a cut stage named goes with it.
+	named := map[string]bool{d.Frame.File: d.Frame.File != ""}
+	for _, st := range d.Stages {
+		if !cut[st.ID] && st.Input.File != "" {
+			named[st.Input.File] = true
+		}
+	}
+	dropped := map[string]bool{}
+	left := map[string]bool{}
+	for f := range files {
+		left[f] = true
+	}
+	for _, st := range d.Stages {
+		if f := st.Input.File; cut[st.ID] && f != "" && !named[f] {
+			dropped[f] = true
+			delete(left, f)
+		}
+	}
+	d2, err := check(nb, left)
+	if err != nil {
+		return nil, fmt.Errorf("sample, without its %s stage: %v", BrokenAim, err)
+	}
+	d2.Dropped = dropped
+	return d2, nil
+}
+
+// Clean is a kept sample.json without its BrokenAim stages, for whatever
+// reads it back: what the training machines get, whichever process kept
+// it and whenever. Anything it cannot read it returns as it is.
+func Clean(b []byte) json.RawMessage {
+	d := &Doc{}
+	if json.Unmarshal(b, d) != nil {
+		return b
+	}
+	cut := d.brokenAims()
+	if len(cut) == 0 {
+		return b
+	}
+	nb, err := cutStages(b, cut)
+	if err != nil {
+		return b
+	}
+	return nb
+}
+
+func check(b []byte, files map[string]bool) (*Doc, error) {
 	d := &Doc{}
 	if err := json.Unmarshal(b, d); err != nil {
 		return nil, fmt.Errorf("sample: %v", err)
@@ -212,61 +271,101 @@ func Parse(b []byte, files map[string]bool) (*Doc, error) {
 // the stages after it are good without it.
 const BrokenAim = "lpr-aim"
 
-// stripAimed cuts BrokenAim stages from sample.json, and the parent links
-// to them. Everything else is left as it came.
-func stripAimed(b []byte) ([]byte, error) {
-	if !strings.Contains(string(b), `"`+BrokenAim+`"`) {
-		return b, nil
+// brokenAims are the IDs of the BrokenAim stages, as the document decodes:
+// the names as Parse reads them, escapes and the case of keys included.
+func (d *Doc) brokenAims() map[string]bool {
+	cut := map[string]bool{}
+	for _, st := range d.Stages {
+		if st.Logic != nil && st.Logic.Name == BrokenAim {
+			cut[st.ID] = true
+		}
 	}
+	return cut
+}
+
+// field is the key of `name` in an object as encoding/json would match it
+// to a struct field -- exactly, or else ignoring case -- and refuses an
+// object that has it twice, which a decoder and this cut could read as two
+// different fields.
+func field(m map[string]json.RawMessage, name string) (string, error) {
+	found := ""
+	for k := range m {
+		if strings.EqualFold(k, name) {
+			if found != "" {
+				return "", fmt.Errorf("%q twice", name)
+			}
+			found = k
+		}
+	}
+	return found, nil
+}
+
+// cutStages takes the stages with these IDs out of sample.json, with the
+// parent links and the trigger that named them. The rest of the document is
+// kept as it came, but for the order of its keys.
+func cutStages(b []byte, cut map[string]bool) ([]byte, error) {
 	var doc map[string]json.RawMessage
 	if err := json.Unmarshal(b, &doc); err != nil {
 		return nil, err
 	}
-	var stages []map[string]json.RawMessage
-	if err := json.Unmarshal(doc["stages"], &stages); err != nil {
-		return b, nil // Parse says what is wrong with it
+	sk, err := field(doc, "stages")
+	if err != nil || sk == "" {
+		return nil, fmt.Errorf("stages: %v", err)
 	}
-	cut := map[string]bool{}
+	var stages []map[string]json.RawMessage
+	if err := json.Unmarshal(doc[sk], &stages); err != nil {
+		return nil, err
+	}
 	kept := stages[:0]
-	for _, s := range stages {
+	for _, st := range stages {
 		var head struct {
-			ID    string `json:"id"`
-			Logic *Logic `json:"logic"`
+			ID     string  `json:"id"`
+			Parent *Parent `json:"parent"`
 		}
-		_ = json.Unmarshal(mustJSON(s), &head)
-		if head.Logic != nil && head.Logic.Name == BrokenAim {
-			cut[head.ID] = true
+		if err := json.Unmarshal(compact(st), &head); err != nil {
+			return nil, err
+		}
+		if cut[head.ID] {
 			continue
 		}
-		kept = append(kept, s)
+		if head.Parent != nil && cut[head.Parent.Stage] {
+			pk, err := field(st, "parent")
+			if err != nil {
+				return nil, err
+			}
+			delete(st, pk)
+		}
+		kept = append(kept, st)
 	}
-	if len(cut) == 0 {
-		return b, nil
-	}
-	for _, s := range kept {
-		var p Parent
-		if raw, ok := s["parent"]; ok && json.Unmarshal(raw, &p) == nil && cut[p.Stage] {
-			delete(s, "parent")
+	doc[sk] = compact(kept)
+	if tk, err := field(doc, "trigger"); err != nil {
+		return nil, err
+	} else if tk != "" {
+		var trig map[string]json.RawMessage
+		if json.Unmarshal(doc[tk], &trig) == nil {
+			stk, err := field(trig, "stage")
+			if err != nil {
+				return nil, err
+			}
+			var stage string
+			if stk != "" && json.Unmarshal(trig[stk], &stage) == nil && cut[stage] {
+				delete(trig, stk)
+				doc[tk] = compact(trig)
+			}
 		}
 	}
-	var trig map[string]json.RawMessage
-	if json.Unmarshal(doc["trigger"], &trig) == nil {
-		var stage string
-		if json.Unmarshal(trig["stage"], &stage) == nil && cut[stage] {
-			delete(trig, "stage")
-			doc["trigger"] = mustJSON(trig)
-		}
-	}
-	doc["stages"] = mustJSON(kept)
-	return json.Marshal(doc)
+	return compact(doc), nil
 }
 
-func mustJSON(v any) json.RawMessage {
-	b, err := json.Marshal(v)
-	if err != nil {
+// compact is v as JSON, its strings as they came: no HTML escaping.
+func compact(v any) json.RawMessage {
+	var buf strings.Builder
+	e := json.NewEncoder(&buf)
+	e.SetEscapeHTML(false)
+	if err := e.Encode(v); err != nil {
 		panic(err)
 	}
-	return b
+	return json.RawMessage(strings.TrimSuffix(buf.String(), "\n"))
 }
 
 func (m *Model) check() error {

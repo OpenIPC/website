@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -413,14 +414,18 @@ type Exported struct {
 }
 
 // Export calls fn for each sample a model (by name or key, "" every one)
-// ran on since a time, oldest first: what the training machines take.
+// ran on since a time, oldest first: what the training machines take. A
+// BrokenAim stage is never what selects a sample, and is cut from the
+// document handed out -- whichever process kept it, and whenever, so a
+// sample kept by an older release during a deploy or after a rollback is
+// read as one kept now.
 func (s *Store) Export(ctx context.Context, model string, since time.Time, fn func(Exported) error) error {
 	rows, err := s.DB.Query(ctx, `SELECT x.id, x.camera_id, x.light, x.doc
 		FROM samples x
 		WHERE x.received_at >= $1
 		  AND ($2 = '' OR EXISTS (SELECT 1 FROM sample_stages t JOIN sample_models m ON m.key = t.model_key
-		                          WHERE t.sample_id = x.id AND (m.name = $2 OR m.key = $2)))
-		ORDER BY x.received_at`, since, model)
+		                          WHERE t.sample_id = x.id AND (m.name = $2 OR m.key = $2) AND t.logic_name <> $3))
+		ORDER BY x.received_at`, since, model, BrokenAim)
 	if err != nil {
 		return err
 	}
@@ -431,7 +436,7 @@ func (s *Store) Export(ctx context.Context, model string, since time.Time, fn fu
 		if err := rows.Scan(&e.ID, &e.Camera, &e.Light, &doc); err != nil {
 			return err
 		}
-		e.Doc = doc
+		e.Doc = Clean(doc)
 		e.Dir = e.ID
 		if err := fn(e); err != nil {
 			return err
@@ -453,4 +458,66 @@ func MoveMember(ctx context.Context, tx pgx.Tx, from, into string) (map[string]i
 		moved[table] = int(tag.RowsAffected())
 	}
 	return moved, 0, nil
+}
+
+// ExportTo writes what the training machines take into dir: samples.jsonl,
+// one Exported a line, and each sample's directory -- its pictures, and as
+// sample.json the document the line carries, so the two never disagree.
+// Returns how many it wrote.
+func (s *Store) ExportTo(ctx context.Context, dir, model string, since time.Time) (int, error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return 0, err
+	}
+	f, err := os.Create(filepath.Join(dir, "samples.jsonl"))
+	if err != nil {
+		return 0, err
+	}
+	defer f.Close()
+	w := json.NewEncoder(f)
+	n := 0
+	err = s.Export(ctx, model, since, func(e Exported) error {
+		to := filepath.Join(dir, e.ID)
+		if err := copyDir(filepath.Join(s.Root, e.ID), to); err != nil {
+			return err
+		}
+		// The kept sample.json is the document as it arrived; the one read
+		// is the database's, cleaned (Clean).
+		if err := os.WriteFile(filepath.Join(to, "sample.json"), e.Doc, 0o644); err != nil {
+			return err
+		}
+		n++
+		return w.Encode(e)
+	})
+	if err != nil {
+		return n, err
+	}
+	return n, f.Close()
+}
+
+// copyDir copies a sample's directory (sample.json, frame.jpg, regions/).
+func copyDir(src, dst string) error {
+	return filepath.Walk(src, func(p string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(src, p)
+		to := filepath.Join(dst, rel)
+		if info.IsDir() {
+			return os.MkdirAll(to, 0o755)
+		}
+		in, err := os.Open(p)
+		if err != nil {
+			return err
+		}
+		defer in.Close()
+		o, err := os.Create(to)
+		if err != nil {
+			return err
+		}
+		if _, err := io.Copy(o, in); err != nil {
+			o.Close()
+			return err
+		}
+		return o.Close()
+	})
 }

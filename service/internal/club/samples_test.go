@@ -321,8 +321,36 @@ func TestMigration063CutsTheBrokenAimFromKeptSamples(t *testing.T) {
 	if _, err := e.pool.Exec(ctx, `UPDATE sample_stages SET logic_name = 'lpr-aim' WHERE sample_id = $1 AND stage = 's0'`, id); err != nil {
 		t.Fatal(err)
 	}
-	if exported := exportOf(t, e, "fire-det"); len(exported) != 1 {
-		t.Fatalf("before: %v", exported)
+	// Kept by an older release, the export already reads it without the
+	// stage: not selected by it, and cut from the document it hands out.
+	if exported := exportOf(t, e, "fire-det"); len(exported) != 0 {
+		t.Fatalf("selected by the broken aim: %v", exported)
+	}
+	out := t.TempDir()
+	if n, err := e.api.Samples.ExportTo(ctx, out, "catdog", time.Time{}); err != nil || n != 1 {
+		t.Fatalf("export: %d %v", n, err)
+	}
+	for _, f := range []string{filepath.Join(out, id, "sample.json"), filepath.Join(out, "samples.jsonl")} {
+		b, err := os.ReadFile(f)
+		if err != nil || strings.Contains(string(b), "lpr-aim") || !strings.Contains(string(b), "catdog") {
+			t.Fatalf("%s: %v %s", f, err, b)
+		}
+	}
+	// Stage IDs a pattern would confuse: the aim is s_0, and sA0 is another
+	// stage whose child must keep its link.
+	for _, q := range []string{
+		`UPDATE samples SET doc = jsonb_set(jsonb_set(jsonb_set(doc, '{stages,0,id}', '"s_0"'),
+			'{stages,1,parent,stage}', '"s_0"'), '{trigger,stage}', '"s_0"'), why_stage = 's_0' WHERE id = $1`,
+		`UPDATE sample_stages SET stage = 's_0' WHERE sample_id = $1 AND stage = 's0'`,
+		`UPDATE sample_stages SET parent = 's_0:0' WHERE sample_id = $1 AND stage = 's1'`,
+		`INSERT INTO sample_stages (sample_id, stage, parent, model_key, output, logic_name)
+			SELECT sample_id, 'sA0', '', model_key, output, 'other' FROM sample_stages WHERE sample_id = $1 AND stage = 's1'`,
+		`INSERT INTO sample_stages (sample_id, stage, parent, model_key, output, logic_name)
+			SELECT sample_id, 'sB', 'sA0:0', model_key, output, 'other' FROM sample_stages WHERE sample_id = $1 AND stage = 's1'`,
+	} {
+		if _, err := e.pool.Exec(ctx, q, id); err != nil {
+			t.Fatal(err)
+		}
 	}
 	sql, err := os.ReadFile("../db/migrations/063_samples_cut_broken_aim.sql")
 	if err != nil {
@@ -332,17 +360,18 @@ func TestMigration063CutsTheBrokenAimFromKeptSamples(t *testing.T) {
 		if _, err := e.pool.Exec(ctx, string(sql)); err != nil {
 			t.Fatal(err)
 		}
-		var doc string
+		var doc, parent, other, why string
 		var stages int
-		var parent string
-		if err := e.pool.QueryRow(ctx, `SELECT doc::text, (SELECT count(*) FROM sample_stages WHERE sample_id = $1),
-			(SELECT parent FROM sample_stages WHERE sample_id = $1 AND stage = 's1') FROM samples WHERE id = $1`, id).
-			Scan(&doc, &stages, &parent); err != nil {
+		if err := e.pool.QueryRow(ctx, `SELECT doc::text, why_stage, (SELECT count(*) FROM sample_stages WHERE sample_id = $1),
+			(SELECT parent FROM sample_stages WHERE sample_id = $1 AND stage = 's1'),
+			(SELECT parent FROM sample_stages WHERE sample_id = $1 AND stage = 'sB') FROM samples WHERE id = $1`, id).
+			Scan(&doc, &why, &stages, &parent, &other); err != nil {
 			t.Fatal(err)
 		}
-		if strings.Contains(doc, "lpr-aim") || strings.Contains(doc, `"parent"`) || !strings.Contains(doc, `"catdog"`) ||
-			stages != 1 || parent != "" {
-			t.Fatalf("run %d: %d stages, parent %q, doc %s", run, stages, parent, doc)
+		if strings.Contains(doc, "lpr-aim") || strings.Contains(doc, `"parent"`) || strings.Contains(doc, "s_0") ||
+			!strings.Contains(doc, `"catdog"`) || !strings.Contains(doc, `"why": "uncertain"`) ||
+			stages != 3 || parent != "" || other != "sA0:0" || why != "" {
+			t.Fatalf("run %d: %d stages, parent %q, other %q, why_stage %q, doc %s", run, stages, parent, other, why, doc)
 		}
 	}
 	if exported := exportOf(t, e, "fire-det"); len(exported) != 0 {
