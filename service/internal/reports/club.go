@@ -707,6 +707,26 @@ func (s *Store) Decide(ctx context.Context, id, decision, by, note string, model
 					return fmt.Errorf("link %s: %w", m, err)
 				}
 			}
+			// A sender who changed the camera they proposed since it was
+			// last published -- its chip, say -- changed the board their
+			// report added too, once this review accepts it. Only then: a
+			// SoC the reviewer gave the board stands through other edits.
+			if newBoard == nil {
+				var soc string
+				err := tx.QueryRow(ctx, `
+					SELECT p.soc FROM report_proposals p
+					WHERE p.report_id = $1 AND EXISTS (
+					  SELECT 1 FROM report_edits e
+					  WHERE e.report_id = $1 AND 'camera' = ANY (string_to_array(e.what, ', '))
+					    AND e.at > coalesce((SELECT max(at) FROM report_reviews WHERE report_id = $1 AND decision = 'publish'), '-infinity'))`,
+					id).Scan(&soc)
+				if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+					return err
+				}
+				if err := boards.FollowProposal(ctx, tx, id, soc, s.SoC); err != nil {
+					return err
+				}
+			}
 		}
 		if decision == "reject" {
 			// A board this report's publish added is not kept for it (#452):

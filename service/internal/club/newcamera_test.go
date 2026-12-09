@@ -120,6 +120,59 @@ func TestANewCameraBecomesABoardWhenItsReportIsPublished(t *testing.T) {
 	}
 }
 
+// The sender of a camera that became a board corrects its chip (#660): once
+// the edit is published again, the board names the chip they corrected. A
+// later edit that leaves the camera alone leaves the board's chip alone too,
+// whoever named it since.
+func TestTheBoardAReportAddedTakesTheChipItsSenderCorrected(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	ivan := e.signedIn(t, 777, "ivan_k", "198.51.100.1")
+	maint := e.maintainer(t)
+	_, out := ivan.send(t, map[string]string{"channel": "web", "maker": "Jooan", "board": "Q9 v2", "soc": "SSC335"}, map[string][]byte{"photo": photo})
+	id := out["id"].(string)
+	_, q := maint.json(t, "GET", "/api/v1/club/review", nil)
+	nb := q["reports"].([]any)[0].(map[string]any)["new_board"]
+	if code, d := maint.json(t, "POST", "/api/v1/club/review/"+id, map[string]any{"decision": "publish", "new_board": nb}); code != 200 {
+		t.Fatalf("publish: %d %v", code, d)
+	}
+	chip := func() (soc, label string) {
+		t.Helper()
+		if err := e.pool.QueryRow(ctx, `SELECT coalesce(soc, ''), coalesce(soc_label, '') FROM board_models WHERE id = 'jooan-q9-v2'`).Scan(&soc, &label); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	publish := func() {
+		t.Helper()
+		if code, d := maint.json(t, "POST", "/api/v1/club/review/"+id, map[string]any{"decision": "publish", "models": []string{"jooan-q9-v2"}}); code != 200 {
+			t.Fatalf("publish again: %d %v", code, d)
+		}
+	}
+
+	if code, d := ivan.edit(t, id, map[string]string{"maker": "Jooan", "board": "Q9 v2", "soc": "SSC335DE"}, nil); code != 200 {
+		t.Fatalf("edit: %d %v", code, d)
+	}
+	if _, label := chip(); label != "SSC335" {
+		t.Errorf("the board changed before the edit was reviewed: %q", label)
+	}
+	publish()
+	if _, label := chip(); label != "SSC335DE" {
+		t.Errorf("the board after the edit was published: %q", label)
+	}
+
+	if _, err := e.pool.Exec(ctx, `UPDATE board_models SET soc_label = 'SSC337DE' WHERE id = 'jooan-q9-v2'`); err != nil {
+		t.Fatal(err)
+	}
+	if code, d := ivan.edit(t, id, nil, map[string][]byte{"photo": photoN(2)}); code != 200 {
+		t.Fatalf("photo edit: %d %v", code, d)
+	}
+	publish()
+	if _, label := chip(); label != "SSC337DE" {
+		t.Errorf("a photo's edit changed the board's chip: %q", label)
+	}
+}
+
 // A board a review added goes back when its report is rejected (#452): the
 // report's link goes with the decision, and the board and its new maker once
 // the units are refreshed and nothing else is on them. A board another

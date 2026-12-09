@@ -277,6 +277,26 @@ func CreateModel(ctx context.Context, tx pgx.Tx, m NewModel, resolve func(string
 	return m.ModelID, nil
 }
 
+// FollowProposal has the board report's publish added (created_by_report),
+// when the report is linked to it, name soc: the chip its sender corrected
+// in the camera they proposed after the board was made (#660), accepted by
+// the review now publishing it again. An empty soc changes nothing.
+func FollowProposal(ctx context.Context, tx pgx.Tx, report, soc string, resolve func(string) string) error {
+	soc = strings.TrimSpace(soc)
+	if soc == "" {
+		return nil
+	}
+	if utf8.RuneCountInString(soc) > 40 {
+		return errors.New("the SoC is at most 40 characters")
+	}
+	_, err := tx.Exec(ctx, `
+		UPDATE board_models SET soc = $2, soc_label = $3
+		WHERE created_by_report = $1
+		  AND id IN (SELECT model_id FROM report_models WHERE report_id = $1)
+		  AND soc_label IS DISTINCT FROM $3`, report, null(socSlug(soc, resolve)), soc)
+	return err
+}
+
 // AddMarkings has a board answer to further markings as printed (source
 // "club"), inside the caller's transaction: what a reviewer read on a
 // report's photos -- the PCB inside a camera, the code on a board a report
