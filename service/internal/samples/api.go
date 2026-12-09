@@ -115,6 +115,11 @@ func (a *API) upload(w http.ResponseWriter, r *http.Request) {
 		a.refuse(w, http.StatusTooManyRequests, err.Error())
 		return
 	}
+	if errors.Is(err, ErrFull) {
+		w.Header().Set("Retry-After", "3600")
+		a.refuse(w, http.StatusServiceUnavailable, err.Error())
+		return
+	}
 	if err != nil {
 		a.fail(w, "the sample", err)
 		return
