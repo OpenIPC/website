@@ -22,8 +22,8 @@ const (
 	CodesPerDay      = 20               // enrolment codes a member gets a day
 	CodeTTL          = 24 * time.Hour   // how long a code enrols
 	CamerasPerMember = 16               // enrolled, not revoked
-	DailyPerCamera   = 500              // samples a camera sends a day
-	DailyBytes       = 50 << 20         // and their bytes
+	DailyPerCamera   = 2500             // samples a camera sends a day: above what one keeps in a day
+	DailyBytes       = 500 << 20        // and their bytes: majestic's dataset.budgetMB maximum, so the owner's budget is the one that binds
 	MaxFrame         = 512 << 10        // frame.jpg
 	MaxRegion        = 256 << 10        // each regions/<n>.jpg
 	MaxRegions       = 16               // regions in one sample

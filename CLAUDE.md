@@ -319,7 +319,7 @@ restores the image but never the schema, so keep migrations additive.
   `POST /api/v1/samples/enrol` for its own token (stored as its sha256), and
   sends `POST /api/v1/samples` with it (multipart: `sample` = sample.json,
   `frame`, `region` with filename `regions/<n>.jpg`). Files in
-  `SAMPLES_ROOT/<id>/`, private, never served, never backed up. 500 samples and 50 MB
+  `SAMPLES_ROOT/<id>/`, private, never served, never backed up. 2,500 samples and 500 MB
   a camera a day. **No human in the loop:** nobody reviews, accepts or
   labels samples, and no address serves one, maintainers' included; the
   training machines take `openipc samples export` and label them with larger
