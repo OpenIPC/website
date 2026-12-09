@@ -321,7 +321,10 @@ restores the image but never the schema, so keep migrations additive.
   `frame`, `region` with filename `regions/<n>.jpg`). Files in
   `SAMPLES_ROOT/<id>/`, private, never served, never backed up. 2,500 samples and 500 MB
   a camera a day, 2 GB a member (revoked cameras' too), and nothing while the
-  disk has under 10 GB free (503). **No human in the loop:** nobody reviews, accepts or
+  disk has under 10 GB free (503). A stage with logic `lpr-aim` (cameras sent the
+  aimed vehicle as if the detector had found it, OpenIPC/majestic#448) is cut
+  on arrival, whatever the camera's version (`samples.BrokenAim`); migration
+  063 cut it from those kept before. **No human in the loop:** nobody reviews, accepts or
   labels samples, and no address serves one, maintainers' included; the
   training machines take `openipc samples export` and label them with larger
   models. The owner revokes a camera and deletes all their samples from

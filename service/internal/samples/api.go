@@ -105,6 +105,15 @@ func (a *API) upload(w http.ResponseWriter, r *http.Request) {
 		a.refuse(w, http.StatusUnprocessableEntity, err.Error())
 		return
 	}
+	if len(d.Dropped) > 0 {
+		kept := parts[:0]
+		for _, p := range parts {
+			if !d.Dropped[p.Name] {
+				kept = append(kept, p)
+			}
+		}
+		parts = kept
+	}
 	id, err := a.Store.Insert(r.Context(), camera, member, d, parts, started)
 	if errors.Is(err, ErrNoCamera) {
 		a.refuse(w, http.StatusUnauthorized, err.Error())

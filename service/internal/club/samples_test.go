@@ -293,3 +293,134 @@ func TestAMembersCamerasShareADayAndAFullDiskTakesNothing(t *testing.T) {
 		t.Fatalf("a refused sample leaves files: %v", after)
 	}
 }
+
+// Migration 063 cuts the broken aim stage (samples.BrokenAim) from samples
+// kept before the Club cut it on arrival: from the document, the parent
+// link to it, and its sample_stages row, so the detector's export no longer
+// picks the sample up. A second run changes nothing.
+func TestMigration063CutsTheBrokenAimFromKeptSamples(t *testing.T) {
+	e := newEnv(t)
+	e.withSamples(t)
+	owner := e.signedIn(t, 101, "owner", "203.0.113.1")
+	_, code := owner.json(t, "POST", "/api/v1/club/samples/code", nil)
+	_, enrolled := e.browser("198.51.100.9").enrol(t, code["code"].(string))
+	token := enrolled["token"].(string)
+	parts := map[string][]byte{"frame.jpg": jpeg, "regions/1.jpg": jpeg}
+	c, sent := e.upload(t, token, sampleDoc(), parts)
+	if c != http.StatusCreated {
+		t.Fatalf("upload: %d %v", c, sent)
+	}
+	id := sent["id"].(string)
+	ctx := context.Background()
+	// The sample as a camera before the fix sent it, kept before the cut:
+	// fire-det's stage stands in for the aimed vehicle.
+	if _, err := e.pool.Exec(ctx, `UPDATE samples SET doc = jsonb_set(doc, '{stages,0,logic}',
+		'{"name": "lpr-aim", "rev": 12, "decision": "vehicle"}') WHERE id = $1`, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.pool.Exec(ctx, `UPDATE sample_stages SET logic_name = 'lpr-aim' WHERE sample_id = $1 AND stage = 's0'`, id); err != nil {
+		t.Fatal(err)
+	}
+	// Kept by an older release, the export already reads it without the
+	// stage: not selected by it, and cut from the document it hands out.
+	if exported := exportOf(t, e, "fire-det"); len(exported) != 0 {
+		t.Fatalf("selected by the broken aim: %v", exported)
+	}
+	out := t.TempDir()
+	if n, err := e.api.Samples.ExportTo(ctx, out, "catdog", time.Time{}); err != nil || n != 1 {
+		t.Fatalf("export: %d %v", n, err)
+	}
+	for _, f := range []string{filepath.Join(out, id, "sample.json"), filepath.Join(out, "samples.jsonl")} {
+		b, err := os.ReadFile(f)
+		if err != nil || strings.Contains(string(b), "lpr-aim") || !strings.Contains(string(b), "catdog") {
+			t.Fatalf("%s: %v %s", f, err, b)
+		}
+	}
+	// Stage IDs a pattern would confuse: the aim is s_0, and sA0 is another
+	// stage whose child must keep its link.
+	for _, q := range []string{
+		`UPDATE samples SET doc = jsonb_set(jsonb_set(jsonb_set(doc, '{stages,0,id}', '"s_0"'),
+			'{stages,1,parent,stage}', '"s_0"'), '{trigger,stage}', '"s_0"'), why_stage = 's_0' WHERE id = $1`,
+		`UPDATE sample_stages SET stage = 's_0' WHERE sample_id = $1 AND stage = 's0'`,
+		`UPDATE sample_stages SET parent = 's_0:0' WHERE sample_id = $1 AND stage = 's1'`,
+		`INSERT INTO sample_stages (sample_id, stage, parent, model_key, output, logic_name)
+			SELECT sample_id, 'sA0', '', model_key, output, 'other' FROM sample_stages WHERE sample_id = $1 AND stage = 's1'`,
+		`INSERT INTO sample_stages (sample_id, stage, parent, model_key, output, logic_name)
+			SELECT sample_id, 'sB', 'sA0:0', model_key, output, 'other' FROM sample_stages WHERE sample_id = $1 AND stage = 's1'`,
+	} {
+		if _, err := e.pool.Exec(ctx, q, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sql, err := os.ReadFile("../db/migrations/063_samples_cut_broken_aim.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for run := 0; run < 2; run++ {
+		if _, err := e.pool.Exec(ctx, string(sql)); err != nil {
+			t.Fatal(err)
+		}
+		var doc, parent, other, why string
+		var stages int
+		if err := e.pool.QueryRow(ctx, `SELECT doc::text, why_stage, (SELECT count(*) FROM sample_stages WHERE sample_id = $1),
+			(SELECT parent FROM sample_stages WHERE sample_id = $1 AND stage = 's1'),
+			(SELECT parent FROM sample_stages WHERE sample_id = $1 AND stage = 'sB') FROM samples WHERE id = $1`, id).
+			Scan(&doc, &why, &stages, &parent, &other); err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(doc, "lpr-aim") || strings.Contains(doc, `"parent"`) || strings.Contains(doc, "s_0") ||
+			!strings.Contains(doc, `"catdog"`) || !strings.Contains(doc, `"why": "uncertain"`) ||
+			stages != 3 || parent != "" || other != "sA0:0" || why != "" {
+			t.Fatalf("run %d: %d stages, parent %q, other %q, why_stage %q, doc %s", run, stages, parent, other, why, doc)
+		}
+	}
+	if exported := exportOf(t, e, "fire-det"); len(exported) != 0 {
+		t.Fatalf("still exported for the detector: %v", exported)
+	}
+	if exported := exportOf(t, e, "catdog"); len(exported) != 1 {
+		t.Fatalf("the rest of the sample is gone: %v", exported)
+	}
+}
+
+// A camera before the fix still sends the broken aim: it is cut on arrival,
+// and the rest of the sample kept.
+func TestTheBrokenAimIsCutAsASampleArrives(t *testing.T) {
+	e := newEnv(t)
+	e.withSamples(t)
+	owner := e.signedIn(t, 101, "owner", "203.0.113.1")
+	_, code := owner.json(t, "POST", "/api/v1/club/samples/code", nil)
+	_, enrolled := e.browser("198.51.100.9").enrol(t, code["code"].(string))
+	doc := strings.Replace(sampleDoc(), `"logic": {"name": "detect"`, `"logic": {"name": "lpr-aim"`, 1)
+	if doc == sampleDoc() {
+		t.Fatal("the test sample has no detect logic to turn into the broken aim")
+	}
+	c, sent := e.upload(t, enrolled["token"].(string), doc, map[string][]byte{"frame.jpg": jpeg, "regions/1.jpg": jpeg})
+	if c != http.StatusCreated {
+		t.Fatalf("upload: %d %v", c, sent)
+	}
+	var stored string
+	var stages int
+	if err := e.pool.QueryRow(context.Background(), `SELECT doc::text, (SELECT count(*) FROM sample_stages WHERE sample_id = $1)
+		FROM samples WHERE id = $1`, sent["id"]).Scan(&stored, &stages); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(stored, "lpr-aim") || strings.Contains(stored, "fire-det") || stages != 1 {
+		t.Fatalf("%d stages: %s", stages, stored)
+	}
+	if exported := exportOf(t, e, "fire-det"); len(exported) != 0 {
+		t.Fatalf("exported for the detector: %v", exported)
+	}
+}
+
+func exportOf(t *testing.T, e *env, model string) []string {
+	t.Helper()
+	st := e.api.Samples
+	var ids []string
+	if err := st.Export(context.Background(), model, time.Time{}, func(x samples.Exported) error {
+		ids = append(ids, x.ID)
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	return ids
+}
