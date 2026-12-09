@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"syscall"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -22,8 +23,10 @@ const (
 	CodesPerDay      = 20               // enrolment codes a member gets a day
 	CodeTTL          = 24 * time.Hour   // how long a code enrols
 	CamerasPerMember = 16               // enrolled, not revoked
-	DailyPerCamera   = 500              // samples a camera sends a day
-	DailyBytes       = 50 << 20         // and their bytes
+	DailyPerCamera   = 2500             // samples a camera sends a day: above what one keeps in a day
+	DailyBytes       = 500 << 20        // and their bytes: majestic's dataset.budgetMB maximum, so the owner's budget is the one that binds
+	DailyPerMember   = 2 << 30          // all a member's cameras' bytes a day, revoked ones' included
+	MinFree          = 10 << 30         // free space left on the samples' disk, which the site shares
 	MaxFrame         = 512 << 10        // frame.jpg
 	MaxRegion        = 256 << 10        // each regions/<n>.jpg
 	MaxRegions       = 16               // regions in one sample
@@ -37,6 +40,7 @@ var (
 	ErrBadCode     = errors.New("that code is unknown, used or expired; get a new one at /club")
 	ErrTooManyCams = fmt.Errorf("at most %d cameras send samples for one member; revoke one at /club", CamerasPerMember)
 	ErrQuota       = errors.New("this camera sent its samples for today")
+	ErrFull        = errors.New("the Club takes no samples for now; try later")
 	ErrNoCamera    = errors.New("unknown or revoked camera token; enrol the camera again")
 )
 
@@ -45,6 +49,18 @@ var (
 type Store struct {
 	DB   *pgxpool.Pool
 	Root string
+	// The limits, when not the defaults: DailyPerMember and MinFree.
+	MemberBytes int64
+	MinFree     uint64
+}
+
+// free is the space left on Root's disk to an unprivileged writer.
+func (s *Store) free() (uint64, error) {
+	var st syscall.Statfs_t
+	if err := syscall.Statfs(s.Root, &st); err != nil {
+		return 0, err
+	}
+	return st.Bavail * uint64(st.Bsize), nil
 }
 
 func random(alphabet string, n int) string {
@@ -170,8 +186,9 @@ type Part struct {
 }
 
 // Insert stores a sample: its files, then its rows. A camera over its day's
-// quota gets ErrQuota; one revoked, or whose samples were deleted, since the
-// upload `started` gets ErrNoCamera, and nothing is kept.
+// quota, or whose member is over theirs, gets ErrQuota; with the disk short
+// of MinFree everyone gets ErrFull; one revoked, or whose samples were
+// deleted, since the upload `started` gets ErrNoCamera, and nothing is kept.
 func (s *Store) Insert(ctx context.Context, camera, member string, d *Doc, parts []Part, started time.Time) (string, error) {
 	id := "s-" + random(lower, 10)
 	size := len(d.Raw)
@@ -179,11 +196,24 @@ func (s *Store) Insert(ctx context.Context, camera, member string, d *Doc, parts
 		size += len(p.Data)
 	}
 	dir := filepath.Join(s.Root, id)
+	minFree, memberBytes := s.MinFree, s.MemberBytes
+	if minFree == 0 {
+		minFree = MinFree
+	}
+	if memberBytes == 0 {
+		memberBytes = DailyPerMember
+	}
+	if free, err := s.free(); err != nil {
+		return "", err
+	} else if free < minFree+uint64(size) {
+		return "", ErrFull
+	}
 	if err := s.write(id, d.Raw, parts); err != nil {
 		return "", err
 	}
 	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('sample-camera:' || $1, 0))`, camera); err != nil {
+		// By member: their cameras' quotas are counted together.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('sample-member:' || $1, 0))`, member); err != nil {
 			return err
 		}
 		// Takedown holds this row while it deletes: an upload that began
@@ -206,6 +236,15 @@ func (s *Store) Insert(ctx context.Context, camera, member string, d *Doc, parts
 			return err
 		}
 		if n >= DailyPerCamera || bytes+int64(size) > DailyBytes {
+			return ErrQuota
+		}
+		var mine int64
+		if err := tx.QueryRow(ctx, `SELECT coalesce(sum(bytes), 0) FROM samples
+			WHERE member_id = $1 AND received_at > now() - make_interval(secs => $2)`,
+			member, recentWindow.Seconds()).Scan(&mine); err != nil {
+			return err
+		}
+		if mine+int64(size) > memberBytes {
 			return ErrQuota
 		}
 		var seen *time.Time

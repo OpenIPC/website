@@ -244,3 +244,52 @@ func (b *browser) doWith(t *testing.T, method, path string, body *strings.Reader
 	b.e.mux.ServeHTTP(rec, req)
 	return rec
 }
+
+// A member's cameras share one day's allowance, so revoking a camera and
+// enrolling another does not start a new one; and with the disk short of
+// its floor nobody's sample is taken, and nothing of it is left behind.
+func TestAMembersCamerasShareADayAndAFullDiskTakesNothing(t *testing.T) {
+	e := newEnv(t)
+	st := e.withSamples(t)
+	owner := e.signedIn(t, 101, "owner", "203.0.113.1")
+	parts := map[string][]byte{"frame.jpg": jpeg, "regions/1.jpg": jpeg}
+	enrol := func() (string, string) {
+		_, out := owner.json(t, "POST", "/api/v1/club/samples/code", nil)
+		c, enrolled := e.browser("198.51.100.9").enrol(t, out["code"].(string))
+		if c != http.StatusOK {
+			t.Fatalf("enrol: %d %v", c, enrolled)
+		}
+		return enrolled["token"].(string), enrolled["camera"].(string)
+	}
+
+	first, firstID := enrol()
+	if c, out := e.upload(t, first, sampleDoc(), parts); c != http.StatusCreated {
+		t.Fatalf("upload: %d %v", c, out)
+	}
+	var size int64
+	if err := e.pool.QueryRow(context.Background(), `SELECT bytes FROM samples WHERE camera_id = $1`, firstID).Scan(&size); err != nil {
+		t.Fatal(err)
+	}
+	st.MemberBytes = 2*size - 1
+	if c, _ := owner.json(t, "POST", "/api/v1/club/samples/cameras/"+firstID+"/revoke", nil); c != http.StatusOK {
+		t.Fatalf("revoke: %d", c)
+	}
+	second, _ := enrol()
+	if c, out := e.upload(t, second, sampleDoc(), parts); c != http.StatusTooManyRequests {
+		t.Fatalf("a new camera in place of a revoked one starts a new day: %d %v", c, out)
+	}
+	st.MemberBytes = 2 * size
+	if c, out := e.upload(t, second, sampleDoc(), parts); c != http.StatusCreated {
+		t.Fatalf("within the member's day: %d %v", c, out)
+	}
+
+	st.MemberBytes = 0
+	st.MinFree = 1 << 62
+	before, _ := os.ReadDir(st.Root)
+	if c, out := e.upload(t, second, sampleDoc(), parts); c != http.StatusServiceUnavailable {
+		t.Fatalf("a full disk takes a sample: %d %v", c, out)
+	}
+	if after, _ := os.ReadDir(st.Root); len(after) != len(before) {
+		t.Fatalf("a refused sample leaves files: %v", after)
+	}
+}
