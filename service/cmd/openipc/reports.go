@@ -98,6 +98,11 @@ func reportsCommand(ctx context.Context, cfg *config.Config, log *slog.Logger, a
 	defer pool.Close()
 	files := &reports.Files{Root: cfg.ReportsRoot}
 	st := &reports.Store{DB: pool, Files: files}
+	// A board a publish adds, or one whose chip it corrects, is named
+	// by the catalogue's slug for its SoC.
+	if cat, err := catalogue.Load(cfg.CatalogueDir); err == nil {
+		st.SoC = socResolver(cat)
+	}
 
 	fs := flag.NewFlagSet("reports "+args[0], flag.ExitOnError)
 	by := fs.String("by", whoami(), "who decided")
@@ -481,9 +486,6 @@ func suggestedBoard(ctx context.Context, cfg *config.Config, st *reports.Store, 
 		return nil, fmt.Errorf("the catalogue already has %s; publish with --model %s", sug.Existing, sug.Existing)
 	}
 	sug.ModelID, sug.Kind = or(fix.modelID, sug.ModelID), fix.kind
-	if cat, err := catalogue.Load(cfg.CatalogueDir); err == nil {
-		st.SoC = socResolver(cat)
-	}
 	return &sug.NewModel, nil
 }
 

@@ -122,8 +122,8 @@ func TestANewCameraBecomesABoardWhenItsReportIsPublished(t *testing.T) {
 
 // The sender of a camera that became a board corrects its chip (#660): once
 // the edit is published again, the board names the chip they corrected. A
-// later edit that leaves the camera alone leaves the board's chip alone too,
-// whoever named it since.
+// later edit that leaves the chip alone -- photos, the camera's name --
+// leaves the board's chip alone too, whoever named it since.
 func TestTheBoardAReportAddedTakesTheChipItsSenderCorrected(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
@@ -170,6 +170,14 @@ func TestTheBoardAReportAddedTakesTheChipItsSenderCorrected(t *testing.T) {
 	publish()
 	if _, label := chip(); label != "SSC337DE" {
 		t.Errorf("a photo's edit changed the board's chip: %q", label)
+	}
+	// Nor does a new name for the camera on the chip it named.
+	if code, d := ivan.edit(t, id, map[string]string{"maker": "Jooan", "board": "Q9 v2 Pro", "soc": "SSC335DE"}, nil); code != 200 {
+		t.Fatalf("marking edit: %d %v", code, d)
+	}
+	publish()
+	if _, label := chip(); label != "SSC337DE" {
+		t.Errorf("a marking's edit changed the board's chip: %q", label)
 	}
 }
 
