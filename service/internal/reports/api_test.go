@@ -650,13 +650,15 @@ func TestAnAgentNamesTheBoardOfAFlashImage(t *testing.T) {
 // T48 is 138,412,032 bytes). It is a whole chip as much as the data alone.
 func TestANANDReadWithItsSpareAreaIsAWholeChip(t *testing.T) {
 	for n, want := range map[int64]bool{
-		1 << 20:                 true,  // 1 MB NOR
-		128 << 20:               true,  // 1 Gbit NAND, data only
-		138412032:               true,  // 1 Gbit, 2048+64 per page (W25N01GV)
-		(128 << 20) / 16 * 17:   true,  // 1 Gbit, 2048+128 per page (GD5F1GM7)
-		(64 << 20) / 32 * 33:    true,  // 512 Mbit, 2048+64
-		(256 << 20) / 32 * 33:   false, // 2 Gbit with its spare area: over MaxBackup
+		1 << 20:                 true, // 1 MB NOR
+		128 << 20:               true, // 1 Gbit NAND, data only
+		138412032:               true, // 1 Gbit, 2048+64 per page (W25N01GV)
+		(128 << 20) / 16 * 17:   true, // 1 Gbit, 2048+128 per page (GD5F1GM7)
+		(64 << 20) / 32 * 33:    true, // 512 Mbit, 2048+64
+		(256 << 20) / 32 * 33:   true, // 2 Gbit, 2048+64 per page
+		(256 << 20) / 16 * 17:   true, // 2 Gbit, 2048+128 per page (GD5F2GM7, OpenIPC/firmware#3176)
 		256 << 20:               true,
+		512 << 20:               false, // 4 Gbit: over MaxBackup
 		(1 << 20) / 32 * 33:     true,
 		(1 << 20) / 32 * 33 / 2: false, // 512 KB of data under its spare area
 		138412032 + 2112:        false, // a page too many
