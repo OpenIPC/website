@@ -9,9 +9,11 @@ import (
 	"io"
 )
 
-// MaxBackup bounds a full-flash backup. NOR is 8-32 MB; a 128 MB SPI NAND
-// with its UBI volumes read out fits, and nothing larger is a camera.
-const MaxBackup = 256 << 20
+// MaxBackup bounds a full-flash backup. NOR is 8-32 MB; the largest camera
+// flash is a 2 Gbit SPI NAND, and a programmer saves it with its spare area,
+// 2048+128 bytes a page at most: 272 MB (OpenIPC/firmware#3176, a GD5F2GM7
+// on an AX630C, was refused at 256).
+const MaxBackup = (256 << 20) / 16 * 17
 
 // maxBlocks is ipctool's MAX_MTDBLOCKS with room to spare.
 const maxBlocks = 64

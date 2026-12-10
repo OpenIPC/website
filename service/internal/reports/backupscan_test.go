@@ -172,6 +172,31 @@ func TestTheBackupCheckReadsANANDReadWithItsSpareArea(t *testing.T) {
 	}
 }
 
+// An ipctool backup whose total happens to be a NAND read's size with its
+// spare area is still read flat: a secret where both page geometries would
+// put spare bytes is found (OpenIPC/website#669, whose larger MaxBackup
+// adds two such sizes).
+func TestAnIpctoolBackupOfASpareAreaSizeIsReadFlat(t *testing.T) {
+	yaml := "---\nchip:\n  vendor: Test\n"
+	size := (1 << 20) / 32 * 33
+	head := len(yaml) + 1 + 4
+	part := noise(size-head, 5)
+	raw := []byte("\x00wlanssid=TestNet\x00wlanpass=" + fakePassphrase + "\x00")
+	at := 10*4224 + 4160 + 4 // spare in both 2048+64 and 4096+128 pages
+	copy(part[at-head:], raw)
+	b := backupOf(yaml, part)
+	if len(b) != size || spareLayouts(int64(len(b))) == nil {
+		t.Fatalf("%d bytes is not a spare-area size", len(b))
+	}
+	if _, err := ReadBackup(bytes.NewReader(b)); err != nil {
+		t.Fatalf("not an ipctool backup: %v", err)
+	}
+	fs, err := ScanBackup(bytes.NewReader(b), int64(len(b)))
+	if err != nil || !slices.ContainsFunc(fs, func(f Finding) bool { return f.Kind == "wifi_psk" && f.Offset >= int64(at) }) {
+		t.Errorf("the backup's passphrase: %+v %v", fs, err)
+	}
+}
+
 // A passphrase in any script is one: its UTF-8 characters do not cut the
 // text it is read in, compressed or raw, nor where a chunk's end cuts one.
 func TestTheBackupCheckReadsAPassphraseInAnyScript(t *testing.T) {

@@ -527,8 +527,19 @@ var ubifsMagic = []byte{0x31, 0x18, 0x10, 0x06}
 // area instead, once per page geometry its size allows, and each finding
 // keeps its offset in the file. Such a scan's spans are in the data area,
 // not the file, so a redaction does not try it (unredactable).
+//
+// The size alone cannot tell such a read from an ipctool backup that comes
+// to the same total: the backup's partitions are flat, and read as a data
+// area their bytes that fall where spare would be are never seen. So a file
+// that reads as an ipctool backup is one, as the upload decides (ReadBackup
+// first, a whole chip only when that fails).
 func scanBackup(r io.ReaderAt, size int64, whole bool) (*backupScan, error) {
 	layouts := spareLayouts(size)
+	if layouts != nil {
+		if _, err := ReadBackup(io.NewSectionReader(r, 0, size)); err == nil {
+			layouts = nil
+		}
+	}
 	if layouts == nil {
 		return scanFlat(r, size, whole)
 	}

@@ -34,7 +34,7 @@ const (
 	// maxFirmware: one file of a vendor's stock firmware, an update
 	// archive or one image of it (#600).
 	maxFirmware = 128 << 20
-	maxField       = 4000
+	maxField    = 4000
 	// UploadIdle: how long an upload may go without a byte arriving.
 	UploadIdle = 60 * time.Second
 )
@@ -518,7 +518,7 @@ func (a *API) prepare(p part, consent string, facts Facts, key string, places *[
 }
 
 // flashImage: the size of a whole NOR or NAND chip as a programmer reads it,
-// 1 to 256 MB. That is a power of two, or a SPI NAND read with its spare
+// 1 MB up to MaxBackup. That is a power of two, or a SPI NAND read with its spare
 // area, which programmers save by default and which holds what an exact copy
 // needs: the bad-block markers, and the SoC flash controller's ECC when the
 // driver turned the chip's own off. The spare area adds 1/32 of the data (64
