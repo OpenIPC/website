@@ -1217,7 +1217,7 @@
           "family": "NT9856X",
           "version": "",
           "urlname": "nt98566",
-          "status": "mvp",
+          "status": "done",
           "load_address": "0x01000000",
           "featured": false,
           "segment": null
