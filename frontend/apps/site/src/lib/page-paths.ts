@@ -61,6 +61,27 @@ function hardwarePaths(): PagePath[] {
 }
 
 /**
+ * The posts' social cards, drawn by scripts/news-cards.mjs: one per post and
+ * language it is written in. Only the names are read here; a post without a
+ * card keeps /og-default.png.
+ */
+const NEWS_CARDS = new Set(
+  Object.keys(import.meta.glob('../../public/og/news/*.png')).map((file) => file.slice(file.lastIndexOf('/') + 1)),
+);
+
+function newsCards(post: (typeof newsJson)[number]): Partial<Record<Locale, string>> | undefined {
+  const locales = ['en', ...Object.keys((post as { i18n?: object }).i18n ?? {})] as Locale[];
+  const cards = Object.fromEntries(
+    locales.filter((locale) => NEWS_CARDS.has(`${post.slug}.${locale}.png`))
+      .map((locale) => [locale, `/og/news/${post.slug}.${locale}.png`]),
+  );
+  // A translation without a card of its own shows the English one, as a
+  // reader of an untranslated post gets the English text; no English card,
+  // no card.
+  return cards.en ? cards : undefined;
+}
+
+/**
  * The news section (#212): the index and one page per post in data/news.
  * A post's title is its own rather than a catalogue key, and it has one per
  * language it is written in -- the tab, the description and the social card
@@ -69,7 +90,7 @@ function hardwarePaths(): PagePath[] {
  * English, as the article does.
  */
 function newsPaths(): PagePath[] {
-  const byLocale = (post: (typeof newsJson)[number], field: 'title' | 'summary') => ({
+  const byLocale = (post: (typeof newsJson)[number], field: 'title' | 'summary' | 'author') => ({
     en: post[field],
     ...Object.fromEntries(
       Object.entries((post as { i18n?: Record<string, Record<string, string>> }).i18n ?? {})
@@ -83,6 +104,8 @@ function newsPaths(): PagePath[] {
       titleKey: 'pages.news.title',
       title: byLocale(post, 'title'),
       description: byLocale(post, 'summary'),
+      image: newsCards(post),
+      article: { published: post.date, author: byLocale(post, 'author') },
     })),
   ];
 }
@@ -112,6 +135,11 @@ export interface PagePath {
    * than /og-default.png. A map gives it per language.
    */
   image?: string | Partial<Record<Locale, string>>;
+  /**
+   * The page is an article: a news post. Its social tags say so, with the
+   * day it was published and, per language, its author.
+   */
+  article?: { published: string; author?: Partial<Record<Locale, string | undefined>> };
   /** Values for the `{name}`s in the title and the description. */
   vars?: Record<string, string>;
   /** Keep it out of search results. The smoke page only. */

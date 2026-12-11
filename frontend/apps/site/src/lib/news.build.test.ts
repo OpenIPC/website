@@ -3,7 +3,7 @@
  * is a page in every language, and a post read under /ru/ links into /ru/.
  */
 import { describe, expect, test } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LOCALES, pathFor } from './i18n';
@@ -81,5 +81,37 @@ describe('news in the bundle', () => {
       const toc = [...html.matchAll(/<a href="#([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== 'main');
       expect(toc.filter((id) => !ids.has(id)), `${locale} ${post.slug}`).toEqual([]);
     }
+  });
+
+  // A link to a post in a chat shows its own card (scripts/news-cards.mjs),
+  // in the language the post is shown in, and says it is an article.
+  // A post without a card yet is not a failure -- the weekly post must not be
+  // held up by it -- but it is said, and it keeps the site's default card.
+  test.each(LOCALES)('every %s post is an article with its own card', (locale) => {
+    const cards = new Set(readdirSync(join(dist, 'og', 'news')));
+    for (const post of POSTS) {
+      const html = page(pathFor(locale, newsPath(post)));
+      const text = inLocale(post, locale);
+      const card = [`${post.slug}.${text.lang}.png`, `${post.slug}.en.png`].find((name) => cards.has(name));
+      if (!card && locale === 'en') console.warn(`news: ${post.slug} has no card; run scripts/news-cards.mjs ${post.slug}`);
+      const image = card ? `/og/news/${card}` : '/og-default.png';
+      expect(html, `${locale} ${post.slug}`).toContain(`<meta property="og:image" content="${SITE}${image}">`);
+      expect(html).toContain('<meta property="og:type" content="article">');
+      expect(html).toContain(`<meta property="article:published_time" content="${post.date}">`);
+      expect(html).toContain(`<meta property="article:author" content="${escapeAttr(text.author!)}">`);
+    }
+  });
+
+  test('every card is a post\'s, in a language it is written in', () => {
+    const want = new Set(POSTS.flatMap((post) => [post.slug, ...Object.keys(post.i18n ?? {}).map((l) => `${post.slug}.${l}`)]
+      .map((name) => (name.includes('.') ? `${name}.png` : `${name}.en.png`))));
+    const cards = readdirSync(join(dist, 'og', 'news'));
+    expect(cards.filter((card) => !want.has(card))).toEqual([]);
+  });
+
+  test('the rest of the site is not an article', () => {
+    const html = page('/donate');
+    expect(html).toContain('<meta property="og:type" content="website">');
+    expect(html).not.toContain('article:published_time');
   });
 });
