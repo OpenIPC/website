@@ -7,7 +7,7 @@
  * never the full image, which would carry the NOR build.
  */
 import { describe, expect, test } from 'vitest';
-import { stockBootloaderFor } from './wizard-result';
+import { stockBootloaderFor, stockBundleText } from './wizard-result';
 
 const guided = { bootloader_published: true, availability: 'wizard', load_address: '0x01000000' };
 
@@ -30,5 +30,28 @@ describe('stockBootloaderFor', () => {
     const none = { bootloader_published: false, availability: 'firmware_only', load_address: '0xA1000000' };
     expect(stockBootloaderFor(none, 'nor8m')).toBe(true);
     expect(stockBootloaderFor(none, 'nand')).toBe(true);
+  });
+});
+
+describe('stockBundleText', () => {
+  const doc = { kernel_file: 'uImage.xm530', rootfs_file: 'rootfs.squashfs.xm530' };
+
+  test('a split bundle names its one firmware.bin, over TFTP and on an SD card', () => {
+    const split = { firmware_file: 'firmware.bin.xm530' };
+    expect(stockBundleText(doc, split, false)).toEqual({
+      bundle: 'stock_bundle_split_info_html', info: 'stock_split_info_html',
+      args: { firmware: 'firmware.bin.xm530' },
+    });
+    expect(stockBundleText(doc, split, true).bundle).toBe('stock_bundle_split_info_sd_html');
+  });
+
+  test('a plain bundle, or none, names the kernel and the root filesystem', () => {
+    for (const bundle of [{}, undefined]) {
+      expect(stockBundleText(doc, bundle, false)).toEqual({
+        bundle: 'stock_bundle_info_html', info: 'stock_info_html',
+        args: { kernel: 'uImage.xm530', rootfs: 'rootfs.squashfs.xm530' },
+      });
+    }
+    expect(stockBundleText(doc, {}, true).bundle).toBe('stock_bundle_info_sd_html');
   });
 });

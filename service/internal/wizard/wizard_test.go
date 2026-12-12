@@ -801,6 +801,42 @@ func TestSplitNORInstall(t *testing.T) {
 	}
 }
 
+// With no OpenIPC bootloader indexed the page is the stock one, which names
+// what is inside the bundle it links: firmware.bin of the board it is
+// published under for a split bundle, the kernel and rootfs for a plain one.
+func TestStockBundleNamesItsMembers(t *testing.T) {
+	cat, _ := inputs(t)
+	bundle := func(idx *firmware.Index, slug string) (map[string]any, map[string]any) {
+		d := decode(t, Document(cat.SoC(slug), idx))
+		if d["bootloader_published"] != false || d["availability"] != "firmware_only" {
+			t.Fatalf("%s: bootloader %v, availability %v; want the stock page", slug, d["bootloader_published"], d["availability"])
+		}
+		for _, b := range d["published"].([]any) {
+			b := b.(map[string]any)
+			if b["flash_type"] == "nor" && b["release"] == "lite" {
+				return d, b
+			}
+		}
+		t.Fatalf("%s: no NOR lite bundle", slug)
+		return nil, nil
+	}
+	split := withAssets(t, "openipc.xm530-nor-lite-split.tgz")
+	for _, slug := range []string{"xm530", "xm550"} {
+		_, b := bundle(split, slug)
+		if b["filename"] != "openipc.xm530-nor-lite-split.tgz" || b["firmware_file"] != "firmware.bin.xm530" {
+			t.Errorf("%s split: %v", slug, b)
+		}
+	}
+	_, idx := inputs(t)
+	d, b := bundle(idx, "xm550")
+	if _, ok := b["firmware_file"]; ok || b["filename"] != "openipc.xm530-nor-lite.tgz" {
+		t.Errorf("xm550 plain: %v", b)
+	}
+	if d["kernel_file"] != "uImage.xm530" || d["rootfs_file"] != "rootfs.squashfs.xm530" {
+		t.Errorf("xm550 plain members: %v, %v", d["kernel_file"], d["rootfs_file"])
+	}
+}
+
 // Boards that publish only the split NOR package (hi3516cv6xx, hi3519dv500):
 // their editions count as published, the page links the -split package, and
 // every NOR offset is the SoC's own -- 0x50000 on hi3516cv6xx, 0xC0000 behind
