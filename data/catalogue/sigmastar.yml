@@ -1,4 +1,4 @@
-# SigmaStar — 39 SoC(s).
+# SigmaStar — 40 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -559,6 +559,19 @@ socs:
   linux_filename: ''
   notes: Infinity6 (SSC32X), SDK name - Macaron
   urlname: ssc327de
+  featured: false
+  segment: null
+- family: INFINITY6
+  model: SSC327E
+  version: ''
+  status: neq
+  load_address: '0x21000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: Infinity6 (SSC32X), SDK name - Macaron; no OpenIPC firmware yet
+  urlname: ssc327e
   featured: false
   segment: null
 - family: INFINITY6

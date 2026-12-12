@@ -848,6 +848,15 @@
     "nand_lite": "openipc.t31-nand-lite.tgz"
   },
   {
+    "urlname": "t32lq",
+    "vendor": "Ingenic",
+    "model": "T32LQ",
+    "board": "t32lq",
+    "uboot": "",
+    "nor_lite": "openipc.t32lq-nor-lite.tgz",
+    "nand_lite": "openipc.t32lq-nand-lite.tgz"
+  },
+  {
     "urlname": "t40a",
     "vendor": "Ingenic",
     "model": "T40A",
@@ -1161,6 +1170,15 @@
     "uboot": "",
     "nor_lite": "openipc.ssc327de-nor-lite.tgz",
     "nand_lite": "openipc.ssc327de-nand-lite.tgz"
+  },
+  {
+    "urlname": "ssc327e",
+    "vendor": "SigmaStar",
+    "model": "SSC327E",
+    "board": "ssc327e",
+    "uboot": "",
+    "nor_lite": "openipc.ssc327e-nor-lite.tgz",
+    "nand_lite": "openipc.ssc327e-nand-lite.tgz"
   },
   {
     "urlname": "ssc327q",
