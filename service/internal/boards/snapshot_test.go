@@ -190,6 +190,14 @@ func TestNormCodeIsTheMigrationsNormalisation(t *testing.T) {
 	}
 }
 
+func TestASensorNoMakerHasIsThePartItsBoardsCarry(t *testing.T) {
+	for in, want := range map[string]string{"GC5063": "GC5603", "gc5063 ": "GC5603", "GC5603": "GC5603", "IMX335": "IMX335", "": ""} {
+		if got := unitSensor(in); got != want {
+			t.Errorf("unitSensor(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestTheDetailSpeaksTheReadersLanguageAndFallsBackToEnglish(t *testing.T) {
 	pool, _, _ := withDonors(t)
 	pick := func(locale, source string) *aboutJSON {
