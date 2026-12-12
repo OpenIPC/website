@@ -39,7 +39,7 @@ describe('stockBundleText', () => {
   test('a split bundle names its one firmware.bin, over TFTP and on an SD card', () => {
     const split = { firmware_file: 'firmware.bin.xm530' };
     expect(stockBundleText(doc, split, false)).toEqual({
-      bundle: 'stock_bundle_split_info_html', info: 'stock_split_info_html',
+      bundle: 'stock_bundle_split_info_html', info: 'stock_split_info_html', title: 'stock_split_title',
       args: { firmware: 'firmware.bin.xm530' },
     });
     expect(stockBundleText(doc, split, true).bundle).toBe('stock_bundle_split_info_sd_html');
@@ -48,7 +48,7 @@ describe('stockBundleText', () => {
   test('a plain bundle, or none, names the kernel and the root filesystem', () => {
     for (const bundle of [{}, undefined]) {
       expect(stockBundleText(doc, bundle, false)).toEqual({
-        bundle: 'stock_bundle_info_html', info: 'stock_info_html',
+        bundle: 'stock_bundle_info_html', info: 'stock_info_html', title: 'stock_title',
         args: { kernel: 'uImage.xm530', rootfs: 'rootfs.squashfs.xm530' },
       });
     }

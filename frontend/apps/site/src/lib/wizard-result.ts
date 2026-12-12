@@ -94,16 +94,16 @@ export function stockBundleText(
   doc: Pick<WizardDocument, 'kernel_file' | 'rootfs_file'>,
   bundle: Pick<PublishedBundle, 'firmware_file'> | undefined,
   sd: boolean,
-): { bundle: string; info: string; args: Record<string, string> } {
+): { bundle: string; info: string; title: string; args: Record<string, string> } {
   const suffix = sd ? '_sd' : '';
   if (bundle?.firmware_file) {
     return {
-      bundle: `stock_bundle_split_info${suffix}_html`, info: 'stock_split_info_html',
+      bundle: `stock_bundle_split_info${suffix}_html`, info: 'stock_split_info_html', title: 'stock_split_title',
       args: { firmware: bundle.firmware_file },
     };
   }
   return {
-    bundle: `stock_bundle_info${suffix}_html`, info: 'stock_info_html',
+    bundle: `stock_bundle_info${suffix}_html`, info: 'stock_info_html', title: 'stock_title',
     args: { kernel: doc.kernel_file, rootfs: doc.rootfs_file },
   };
 }
