@@ -213,6 +213,20 @@ var socShorthand = map[string]string{
 	"mstar313e": "msc313e", "mstar316dm": "msc316dm",
 }
 
+// sensorSlips are sensors a source names by a part number no maker has, each
+// with the part its boards carry. Anjoy Vision's module table and 2024 price
+// list give MC-L18 and MC-L18D a "GC5063"; GalaxyCore makes the GC5603, which
+// an MC-L18's own flash loads the driver for (owner report r-ttzpre2t).
+var sensorSlips = map[string]string{"GC5063": "GC5603"}
+
+// unitSensor is the sensor a snapshot gives its unit, its slips corrected.
+func unitSensor(s string) string {
+	if part, ok := sensorSlips[strings.ToUpper(strings.TrimSpace(s))]; ok {
+		return part
+	}
+	return s
+}
+
 //go:embed aliases.yml
 var aliasesYAML []byte
 
@@ -730,7 +744,7 @@ func (im *Importer) saveModel(ctx context.Context, tx pgx.Tx, fsys fs.FS, src st
 	if err == nil && have {
 		// The snapshot is the source's say about its unit: a corrected
 		// sensor replaces the old one, with or without files to refresh.
-		_, err = tx.Exec(ctx, `UPDATE board_units SET sensor = $2 WHERE source_ref = $1 AND sensor IS DISTINCT FROM $2`, unitRef, null(m.Sensor))
+		_, err = tx.Exec(ctx, `UPDATE board_units SET sensor = $2 WHERE source_ref = $1 AND sensor IS DISTINCT FROM $2`, unitRef, null(unitSensor(m.Sensor)))
 	}
 	if err != nil || len(m.Files) == 0 {
 		return id, isNew, err
@@ -744,7 +758,7 @@ func (im *Importer) saveModel(ctx context.Context, tx pgx.Tx, fsys fs.FS, src st
 	if NormCode(m.Code) != NormCode(unitModelCode(id)) {
 		uid = slug(id + "-" + src + "-" + m.Code)
 	}
-	unit = &Unit{ID: uid, Sensor: m.Sensor, SourceRef: unitRef, Position: 1000 + position,
+	unit = &Unit{ID: uid, Sensor: unitSensor(m.Sensor), SourceRef: unitRef, Position: 1000 + position,
 		Source: src, ContributedBy: src}
 	for _, f := range m.Files {
 		unit.Files = append(unit.Files, File{Kind: f.Kind, Name: f.Name, Source: f.Path})
