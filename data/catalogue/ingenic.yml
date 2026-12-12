@@ -1,4 +1,4 @@
-# Ingenic — 27 SoC(s).
+# Ingenic — 28 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -192,6 +192,19 @@ socs:
   notes: ''
   urlname: t31zx
   featured: true
+  segment: consumer
+- family: T32
+  model: T32LQ
+  version: ''
+  status: neq
+  load_address: ''
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: no OpenIPC firmware yet
+  urlname: t32lq
+  featured: false
   segment: consumer
 - family: T40
   model: T40A
