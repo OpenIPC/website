@@ -740,6 +740,7 @@ func TestSplitNORInstall(t *testing.T) {
 		"openipc.gk7205v300-nor-lite-split.tgz",
 		"openipc.gk7205v300-nor-ultimate-split.tgz",
 		"openipc.gk7205v200-nor-lite-split.tgz",
+		"openipc.xm530-nor-lite-split.tgz",
 	)
 	mk := func(idx *firmware.Index, soc, ft, edition string) *camera {
 		s := cat.SoC(soc)
@@ -755,6 +756,9 @@ func TestSplitNORInstall(t *testing.T) {
 		{"gk7205v300", "nor8m", "ultimate", "gk7205v300", "0x7b0000"},
 		// gk7205v210 is published as gk7205v200.
 		{"gk7205v210", "nor8m", "lite", "gk7205v200", "0x7b0000"},
+		// xm550 is published as xm530 (firmware#3214).
+		{"xm530", "nor8m", "lite", "xm530", "0x7b0000"},
+		{"xm550", "nor8m", "lite", "xm530", "0x7b0000"},
 	} {
 		c := mk(idx, tc.soc, tc.ft, tc.edition)
 		if !c.split {
@@ -763,9 +767,10 @@ func TestSplitNORInstall(t *testing.T) {
 		if got, want := c.firmwareFilename(), "openipc."+tc.board+"-nor-"+tc.edition+"-split.tgz"; got != want {
 			t.Errorf("%s: firmware %s, want %s", tc.soc, got, want)
 		}
+		load := c.soc.LoadAddress
 		linux := strings.Join(c.flashingLinux(), "\n")
-		want := "tftpboot 0x42000000 firmware.bin." + tc.board + " && sf erase 0x50000 " + tc.erase +
-			" && sf write 0x42000000 0x50000 ${filesize}"
+		want := "tftpboot " + load + " firmware.bin." + tc.board + " && sf erase 0x50000 " + tc.erase +
+			" && sf write " + load + " 0x50000 ${filesize}"
 		if !strings.Contains(strings.ToLower(linux), strings.ToLower(want)) {
 			t.Errorf("%s %s lacks %q:\n%s", tc.soc, tc.ft, want, linux)
 		}
@@ -775,7 +780,7 @@ func TestSplitNORInstall(t *testing.T) {
 			}
 		}
 		c.iface, c.sd = "wifi", "sd"
-		if sd := strings.Join(c.flashingLinux(), "\n"); !strings.Contains(sd, "fatload mmc 0:1 0x42000000 firmware.bin."+tc.board+" && sf erase 0x50000 "+tc.erase) {
+		if sd := strings.Join(c.flashingLinux(), "\n"); !strings.Contains(strings.ToLower(sd), strings.ToLower("fatload mmc 0:1 "+load+" firmware.bin."+tc.board+" && sf erase 0x50000 "+tc.erase)) {
 			t.Errorf("%s %s SD path does not write firmware.bin:\n%s", tc.soc, tc.ft, sd)
 		}
 	}
@@ -785,6 +790,7 @@ func TestSplitNORInstall(t *testing.T) {
 	for _, c := range []*camera{
 		mk(noSplit, "gk7205v210", "nor8m", "ultimate"),
 		mk(noSplit, "gk7205v300", "nor16m", "lite"),
+		mk(noSplit, "xm550", "nor8m", "lite"),
 	} {
 		if c.split {
 			t.Errorf("%s %s: split without a published package", c.soc.Model, c.edition)
