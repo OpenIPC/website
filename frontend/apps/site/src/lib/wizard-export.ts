@@ -48,6 +48,8 @@ export interface PublishedBundle {
   release: string;
   url: string;
   filename: string;
+  /** A split NOR bundle's one member, firmware.bin.<board>; absent on a plain bundle. */
+  firmware_file?: string;
 }
 
 export interface WizardDocument {

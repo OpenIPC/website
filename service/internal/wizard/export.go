@@ -76,8 +76,12 @@ func Document(soc *catalogue.SoC, idx *firmware.Index) []byte {
 	for _, ft := range flashTypes {
 		for _, rel := range e.releases(ft) {
 			name := e.packageName(rel, ft)
-			published = append(published, obj{{"flash_type", ft}, {"release", rel},
-				{"url", e.url(name)}, {"filename", e.upstream(name)}})
+			bundle := obj{{"flash_type", ft}, {"release", rel},
+				{"url", e.url(name)}, {"filename", e.upstream(name)}}
+			if ft == "nor" && firmware.SplitEdition(e.soc, e.idx, rel) {
+				bundle.set("firmware_file", "firmware.bin."+e.boardFor(ft))
+			}
+			published = append(published, bundle)
 		}
 	}
 	d.set("published", published)
