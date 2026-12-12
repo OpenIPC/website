@@ -31,6 +31,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-xm530-nor.bin
+  nor_split: true
   linux_filename: openipc.xm530-nor-lite.tgz
   notes: ''
   urlname: xm530
@@ -45,6 +46,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-xm550-nor.bin
+  nor_split: true
   linux_filename: openipc.xm550-nor-lite.tgz
   notes: ''
   urlname: xm550

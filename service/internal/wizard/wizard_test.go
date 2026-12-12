@@ -740,6 +740,7 @@ func TestSplitNORInstall(t *testing.T) {
 		"openipc.gk7205v300-nor-lite-split.tgz",
 		"openipc.gk7205v300-nor-ultimate-split.tgz",
 		"openipc.gk7205v200-nor-lite-split.tgz",
+		"openipc.xm530-nor-lite-split.tgz",
 	)
 	mk := func(idx *firmware.Index, soc, ft, edition string) *camera {
 		s := cat.SoC(soc)
@@ -755,6 +756,9 @@ func TestSplitNORInstall(t *testing.T) {
 		{"gk7205v300", "nor8m", "ultimate", "gk7205v300", "0x7b0000"},
 		// gk7205v210 is published as gk7205v200.
 		{"gk7205v210", "nor8m", "lite", "gk7205v200", "0x7b0000"},
+		// xm550 is published as xm530 (firmware#3214).
+		{"xm530", "nor8m", "lite", "xm530", "0x7b0000"},
+		{"xm550", "nor8m", "lite", "xm530", "0x7b0000"},
 	} {
 		c := mk(idx, tc.soc, tc.ft, tc.edition)
 		if !c.split {
@@ -763,9 +767,10 @@ func TestSplitNORInstall(t *testing.T) {
 		if got, want := c.firmwareFilename(), "openipc."+tc.board+"-nor-"+tc.edition+"-split.tgz"; got != want {
 			t.Errorf("%s: firmware %s, want %s", tc.soc, got, want)
 		}
+		load := c.soc.LoadAddress
 		linux := strings.Join(c.flashingLinux(), "\n")
-		want := "tftpboot 0x42000000 firmware.bin." + tc.board + " && sf erase 0x50000 " + tc.erase +
-			" && sf write 0x42000000 0x50000 ${filesize}"
+		want := "tftpboot " + load + " firmware.bin." + tc.board + " && sf erase 0x50000 " + tc.erase +
+			" && sf write " + load + " 0x50000 ${filesize}"
 		if !strings.Contains(strings.ToLower(linux), strings.ToLower(want)) {
 			t.Errorf("%s %s lacks %q:\n%s", tc.soc, tc.ft, want, linux)
 		}
@@ -775,7 +780,7 @@ func TestSplitNORInstall(t *testing.T) {
 			}
 		}
 		c.iface, c.sd = "wifi", "sd"
-		if sd := strings.Join(c.flashingLinux(), "\n"); !strings.Contains(sd, "fatload mmc 0:1 0x42000000 firmware.bin."+tc.board+" && sf erase 0x50000 "+tc.erase) {
+		if sd := strings.Join(c.flashingLinux(), "\n"); !strings.Contains(strings.ToLower(sd), strings.ToLower("fatload mmc 0:1 "+load+" firmware.bin."+tc.board+" && sf erase 0x50000 "+tc.erase)) {
 			t.Errorf("%s %s SD path does not write firmware.bin:\n%s", tc.soc, tc.ft, sd)
 		}
 	}
@@ -785,6 +790,7 @@ func TestSplitNORInstall(t *testing.T) {
 	for _, c := range []*camera{
 		mk(noSplit, "gk7205v210", "nor8m", "ultimate"),
 		mk(noSplit, "gk7205v300", "nor16m", "lite"),
+		mk(noSplit, "xm550", "nor8m", "lite"),
 	} {
 		if c.split {
 			t.Errorf("%s %s: split without a published package", c.soc.Model, c.edition)
@@ -792,6 +798,42 @@ func TestSplitNORInstall(t *testing.T) {
 		if !strings.Contains(strings.Join(c.flashingLinux(), "\n"), "rootfs.squashfs.") {
 			t.Errorf("%s %s: no two-image install to fall back to", c.soc.Model, c.edition)
 		}
+	}
+}
+
+// With no OpenIPC bootloader indexed the page is the stock one, which names
+// what is inside the bundle it links: firmware.bin of the board it is
+// published under for a split bundle, the kernel and rootfs for a plain one.
+func TestStockBundleNamesItsMembers(t *testing.T) {
+	cat, _ := inputs(t)
+	bundle := func(idx *firmware.Index, slug string) (map[string]any, map[string]any) {
+		d := decode(t, Document(cat.SoC(slug), idx))
+		if d["bootloader_published"] != false || d["availability"] != "firmware_only" {
+			t.Fatalf("%s: bootloader %v, availability %v; want the stock page", slug, d["bootloader_published"], d["availability"])
+		}
+		for _, b := range d["published"].([]any) {
+			b := b.(map[string]any)
+			if b["flash_type"] == "nor" && b["release"] == "lite" {
+				return d, b
+			}
+		}
+		t.Fatalf("%s: no NOR lite bundle", slug)
+		return nil, nil
+	}
+	split := withAssets(t, "openipc.xm530-nor-lite-split.tgz")
+	for _, slug := range []string{"xm530", "xm550"} {
+		_, b := bundle(split, slug)
+		if b["filename"] != "openipc.xm530-nor-lite-split.tgz" || b["firmware_file"] != "firmware.bin.xm530" {
+			t.Errorf("%s split: %v", slug, b)
+		}
+	}
+	_, idx := inputs(t)
+	d, b := bundle(idx, "xm550")
+	if _, ok := b["firmware_file"]; ok || b["filename"] != "openipc.xm530-nor-lite.tgz" {
+		t.Errorf("xm550 plain: %v", b)
+	}
+	if d["kernel_file"] != "uImage.xm530" || d["rootfs_file"] != "rootfs.squashfs.xm530" {
+		t.Errorf("xm550 plain members: %v, %v", d["kernel_file"], d["rootfs_file"])
 	}
 }
 

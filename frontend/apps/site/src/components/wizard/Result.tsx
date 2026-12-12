@@ -15,7 +15,7 @@ import { fromBuilder } from '../../lib/editions';
 import { toPermalink } from '../../lib/wizard-input';
 import {
   downloadStepQuery, flashArguments, flashFamily, fullImageName, fullImageOffered, licenceBusinessHref, postFlashSteps,
-  stockBootloaderFor,
+  stockBootloaderFor, stockBundleText,
   type FlashMessage,
 } from '../../lib/wizard-result';
 import SupportCount from '../SupportCount.tsx';
@@ -720,6 +720,7 @@ function StockBootloader({ t, doc, facts, settings, combination }: {
   const bundle = doc.published.find(
     (one) => one.release === settings.firmwareVersion && one.flash_type === family,
   ) ?? doc.published.find((one) => one.flash_type === family);
+  const text = stockBundleText(doc, bundle, settings.sdCardSlot === 'sd');
 
   return (
     <>
@@ -748,21 +749,17 @@ function StockBootloader({ t, doc, facts, settings, combination }: {
             )}
           </div>
           <div class="site-col-lg-8">
-            <Html
-              html={install(settings.sdCardSlot === 'sd' ? 'stock_bundle_info_sd_html' : 'stock_bundle_info_html', {
-                kernel: doc.kernel_file, rootfs: doc.rootfs_file,
-              })}
-            />
+            <Html html={install(text.bundle, text.args)} />
           </div>
         </div>
       </section>
 
       <section class="border-t border-hairline py-6">
         <h2 class="site-h4 mb-4">
-          <span class="me-2 text-brand-blue">3</span>{install('stock_title')}
+          <span class="me-2 text-brand-blue">3</span>{install(text.title)}
         </h2>
         <div class="site-alert site-alert-warning">
-          <Html class="mb-0" html={install('stock_info_html')} />
+          <Html class="mb-0" html={install(text.info)} />
         </div>
       </section>
 

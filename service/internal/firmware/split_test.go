@@ -379,6 +379,65 @@ func TestSplitOnlyNamingItsSplitPackage(t *testing.T) {
 	}
 }
 
+// firmware#3214 moves xm530, and xm550 published as xm530, to the split NOR
+// layout and stops publishing the plain package. Until the split one is
+// published both install the plain package behind openipc-xm, which finds
+// the layout; then firmware.bin from the split one, whatever plain package
+// an older retained build still lists. The Lite uImage, 1181 KiB, is within
+// the 2048 KiB that U-Boot reads.
+func TestXM530AndXM550AreSplit(t *testing.T) {
+	cat := loadCatalogue(t)
+	aliases := map[string]string{"xm550": "xm530"}
+	before := NewIndex("b", []Asset{
+		{Name: "u-boot-xm530-nor.bin"},
+		{Name: "u-boot-xm550-nor.bin"},
+		{Name: "openipc.xm530-nor-lite.tgz"},
+	}, aliases, nil)
+	after := NewIndex("b", []Asset{
+		{Name: "u-boot-xm530-nor.bin"},
+		{Name: "u-boot-xm550-nor.bin"},
+		{Name: "openipc.xm530-nor-lite.tgz"},
+		{Name: "openipc.xm530-nor-lite-split.tgz"},
+	}, aliases, nil)
+	for _, slug := range []string{"xm530", "xm550"} {
+		soc := cat.SoC(slug)
+		if soc == nil || !soc.NORSplit || soc.NORSplitOnly {
+			t.Fatalf("%s: want nor_split without nor_split_only: %+v", slug, soc)
+		}
+		if !ScansNORLayout(soc) {
+			t.Errorf("%s: %s does not find the layout", slug, soc.Bootloader("nor"))
+		}
+		for _, tc := range []struct {
+			name  string
+			idx   *Index
+			linux string
+			split bool
+		}{
+			{"before", before, "openipc.xm530-nor-lite.tgz", false},
+			{"after", after, "openipc.xm530-nor-lite-split.tgz", true},
+		} {
+			if got := NORReleases(soc, tc.idx); !slices.Equal(got, []string{"lite"}) {
+				t.Errorf("%s %s: NOR releases %v, want [lite]", slug, tc.name, got)
+			}
+			spec, err := NewSpec(soc, "nor", "lite", 8, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			in, err := Resolve(spec, tc.idx)
+			if err != nil {
+				t.Errorf("%s %s: %v", slug, tc.name, err)
+				continue
+			}
+			if in.Spec.Split != tc.split || in.Linux.Name != tc.linux {
+				t.Errorf("%s %s: split %v from %s, want %v from %s", slug, tc.name, in.Spec.Split, in.Linux.Name, tc.split, tc.linux)
+			}
+		}
+		if !SplitFits(soc, Fit{FlashMB: 8, KernelKB: 1181, RootfsKB: 4356}, 8) {
+			t.Errorf("%s: the Lite split build does not fit 8 MB", slug)
+		}
+	}
+}
+
 // builder's FPV stacks for ssc378qe are published only as the plain package:
 // split-only or not, the image is made from it in fixed slots, as before.
 func TestInfinity6CBuilderStackKeepsFixedSlots(t *testing.T) {
