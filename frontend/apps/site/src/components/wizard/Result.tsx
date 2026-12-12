@@ -756,7 +756,7 @@ function StockBootloader({ t, doc, facts, settings, combination }: {
 
       <section class="border-t border-hairline py-6">
         <h2 class="site-h4 mb-4">
-          <span class="me-2 text-brand-blue">3</span>{install('stock_title')}
+          <span class="me-2 text-brand-blue">3</span>{install(text.title)}
         </h2>
         <div class="site-alert site-alert-warning">
           <Html class="mb-0" html={install(text.info)} />
