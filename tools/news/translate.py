@@ -123,8 +123,12 @@ def env(name, required=True):
 def translate(path, lang):
     meta, body = front_matter(open(path, encoding='utf-8').read())
     system = SYSTEM.format(language=LANGUAGES[lang], glossary=GLOSSARY.get(lang, ''))
+    # The body follows the labelled fields without a label of its own. A literal
+    # "body:" reads as one more front-matter key and sent the reasoning model
+    # into a loop that spent its whole budget and returned no text at all --
+    # reproducible on 2026-12-13's post, four passes, with and without.
     user = (f"Translate this post into {LANGUAGES[lang]}.\n\ntitle: {meta['title']}\n"
-            f"summary: {meta['summary']}\nauthor: {meta.get('author', 'OpenIPC team')}\n\nbody:\n{body}")
+            f"summary: {meta['summary']}\nauthor: {meta.get('author', 'OpenIPC team')}\n\n{body}")
 
     if env('NEWS_LLM_INSECURE', required=False) == '1':
         ctx = ssl.create_default_context()
@@ -139,11 +143,35 @@ def translate(path, lang):
         data=json.dumps({'model': env('NEWS_LLM_MODEL'),
                          'messages': [{'role': 'system', 'content': system},
                                       {'role': 'user', 'content': user}],
-                         'temperature': 0.2, 'max_tokens': 16000}).encode(),
+                         # Counts the reasoning as well as the reply, and the
+                         # reasoning is the larger part: about 22k against 1.7k of
+                         # text for a week's post. Enough for that, and low enough
+                         # that a model which starts looping is cut short.
+                         'temperature': 0.2, 'max_tokens': 48000}).encode(),
         headers={'Authorization': 'Bearer ' + env('NEWS_LLM_API_KEY'),
                  'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=900, context=ctx) as r:
-        reply = json.load(r)['choices'][0]['message']['content']
+    # A reasoning model spends most of its budget thinking, and how much varies
+    # between identical requests: one pass returns the translation, the next
+    # runs out of room and returns empty or cut-off content. Ask again rather
+    # than fail, three times at most, and say what came back if it never answers.
+    attempts, spent = 3, 0
+    for attempt in range(1, attempts + 1):
+        with urllib.request.urlopen(req, timeout=900, context=ctx) as r:
+            answer = json.load(r)
+        choice = answer['choices'][0]
+        reply = choice['message'].get('content') or ''
+        usage = answer.get('usage') or {}
+        spent += usage.get('completion_tokens') or 0
+        if reply.strip() and choice.get('finish_reason') == 'stop':
+            break
+        used = usage.get('completion_tokens_details') or {}
+        print('warning: attempt %d returned %s (finish_reason %s, %s reasoning '
+              'tokens)' % (attempt, 'a truncated reply' if reply.strip() else 'no text',
+                           choice.get('finish_reason'), used.get('reasoning_tokens', '?')),
+              file=sys.stderr)
+    else:
+        sys.exit('the model returned no complete translation in %d attempts '
+                 '(%d completion tokens spent). Run it again.' % (attempts, spent))
 
     out = json.loads(re.sub(r'^\s*```(?:json)?\s*|\s*```\s*$', '', reply.strip()))
     q = lambda s: '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
