@@ -869,6 +869,77 @@ func TestLoadIndexDropsPlainSupersededBySplit(t *testing.T) {
 	}
 }
 
+// A board that stops publishing an edition -- the glibc boards went
+// ultimate-only -- loses it from the index once retiredAfter newer builds
+// published the board without it, plain and split alike. Counted in builds,
+// not time: a build four quiet days later that misses an edition once does
+// not retire it, and neither does a board whose whole build failed.
+func TestLoadIndexDropsRetiredEdition(t *testing.T) {
+	pool := dbtest.New(t)
+	ctx := context.Background()
+	d1 := time.Date(2026, 12, 1, 18, 0, 0, 0, time.UTC)
+	build := func(id string, at time.Time, names ...string) *Payload {
+		p := &Payload{Schema: 1, Source: "firmware",
+			Build: Build{ID: id, Release: id, SHA: strings.Repeat("a", 40), BuiltAt: at, PublishedAt: at.Add(time.Hour)}}
+		for _, n := range names {
+			p.Assets = append(p.Assets, Asset{Name: n, Size: 7_000_000, SHA256: sum})
+		}
+		return p
+	}
+	save := func(p *Payload) *firmware.Index {
+		t.Helper()
+		if _, err := Save(ctx, pool, p, "test"); err != nil {
+			t.Fatal(err)
+		}
+		idx, err := LoadIndex(ctx, pool)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return idx
+	}
+	ultimateOnly := []string{
+		"openipc.ssc338q-nor-ultimate-split.tgz", "openipc.ssc338q-nand-ultimate.tgz",
+		"openipc.ssr621q-nor-ultimate-split.tgz",
+	}
+	save(build("nightly-20261201-aaaaaaa", d1,
+		"openipc.ssc338q-nor-lite-split.tgz", "openipc.ssc338q-nand-lite.tgz",
+		"openipc.ssc338q-nor-ultimate-split.tgz", "openipc.ssc338q-nand-ultimate.tgz",
+		"openipc.ssr621q-nor-lite-split.tgz",
+		"openipc.gk7205v200-nor-lite.tgz", "openipc.gk7205v200-nor-ultimate.tgz",
+		"openipc.hi3516cv300-nor-lite.tgz", "openipc.hi3516cv300-nor-ultimate.tgz"))
+	// Four quiet days later: lite is gone for good on ssc338q and ssr621q,
+	// gk7205v200's lite fails this once, hi3516cv300 fails whole from here.
+	idx := save(build("nightly-20261205-bbbbbbb", d1.Add(4*24*time.Hour),
+		append(ultimateOnly, "openipc.gk7205v200-nor-ultimate.tgz")...))
+	for _, name := range []string{"openipc.ssc338q-nor-lite-split.tgz", "openipc.ssr621q-nor-lite-split.tgz",
+		"openipc.gk7205v200-nor-lite.tgz"} {
+		if _, ok := idx.Asset(name); !ok {
+			t.Errorf("%s dropped after one build without it", name)
+		}
+	}
+	both := append(ultimateOnly, "openipc.gk7205v200-nor-lite.tgz", "openipc.gk7205v200-nor-ultimate.tgz")
+	save(build("nightly-20261206-ccccccc", d1.Add(5*24*time.Hour), both...))
+	idx = save(build("nightly-20261207-ddddddd", d1.Add(6*24*time.Hour), both...))
+	for _, name := range []string{"openipc.ssc338q-nor-lite-split.tgz", "openipc.ssc338q-nand-lite.tgz",
+		"openipc.ssr621q-nor-lite-split.tgz"} {
+		if a, ok := idx.Asset(name); ok {
+			t.Errorf("%s is still offered, from %s", name, a.Release)
+		}
+	}
+	for name, release := range map[string]string{
+		"openipc.ssc338q-nor-ultimate-split.tgz": "nightly-20261207-ddddddd",
+		"openipc.ssr621q-nor-ultimate-split.tgz": "nightly-20261207-ddddddd",
+		"openipc.gk7205v200-nor-lite.tgz":        "nightly-20261207-ddddddd",
+		// failed whole since the 1st: every edition stays as it was
+		"openipc.hi3516cv300-nor-lite.tgz":     "nightly-20261201-aaaaaaa",
+		"openipc.hi3516cv300-nor-ultimate.tgz": "nightly-20261201-aaaaaaa",
+	} {
+		if a, ok := idx.Asset(name); !ok || a.Release != release {
+			t.Errorf("%s: %+v %v, want it from %s", name, a, ok, release)
+		}
+	}
+}
+
 // Two builds with one timestamp rank by id, in LoadIndex's query and in the
 // split check alike: the later id's split package replaces the earlier's
 // plain one.

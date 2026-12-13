@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"time"
 
@@ -52,6 +53,11 @@ func LoadIndex(ctx context.Context, pool *pgxpool.Pool) (*firmware.Index, error)
 		return nil, err
 	}
 	assets = dropSupersededPlain(assets, built)
+	published, err := loadPublished(ctx, pool)
+	if err != nil {
+		return nil, err
+	}
+	assets = dropRetiredEditions(assets, published)
 	builder, err := loadBuilderEditions(ctx, pool)
 	if err != nil {
 		return nil, err
@@ -138,6 +144,39 @@ func LoadIndex(ctx context.Context, pool *pgxpool.Pool) (*firmware.Index, error)
 	}
 	rows.Close()
 	return firmware.NewIndex(newest, assets, aliases, fits), rows.Err()
+}
+
+// loadPublished is, per board and storage, the editions each retained
+// firmware build published there: what dropRetiredEditions counts.
+func loadPublished(ctx context.Context, pool *pgxpool.Pool) (map[place]map[buildOrder]map[string]bool, error) {
+	rows, err := pool.Query(ctx, `
+		SELECT a.name, b.built_at, b.id
+		FROM build_assets a JOIN builds b ON b.id = a.build_id
+		WHERE b.source = 'firmware'`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	published := map[place]map[buildOrder]map[string]bool{}
+	for rows.Next() {
+		var name string
+		var b buildOrder
+		if err := rows.Scan(&name, &b.at, &b.id); err != nil {
+			return nil, err
+		}
+		p, e, ok := editionOf(name)
+		if !ok {
+			continue
+		}
+		if published[p] == nil {
+			published[p] = map[buildOrder]map[string]bool{}
+		}
+		if published[p][b] == nil {
+			published[p][b] = map[string]bool{}
+		}
+		published[p][b][e] = true
+	}
+	return published, rows.Err()
 }
 
 // loadBuilderEditions is the newest retained builder build of each generic
@@ -291,6 +330,70 @@ func dropSupersededPlain(assets []firmware.Asset, built map[string]buildOrder) [
 		if board, storage, edition, ok := ParseAssetName(a.Name); ok && storage == "nor" {
 			if at, split := built[firmware.SplitName(board, edition)]; split && at.newer(built[a.Name]) {
 				continue
+			}
+		}
+		out = append(out, a)
+	}
+	return out
+}
+
+// retiredAfter is how many newer firmware builds must publish a board and
+// storage without one of its editions before that edition counts as retired
+// rather than as a failed build. Counted in builds, not hours: a nightly that
+// finds nothing changed publishes nothing, so a quiet week is one build apart.
+const retiredAfter = 3
+
+// editionOf places a firmware package: its board and storage, and the edition
+// with plain and split read as one.
+type place struct{ board, storage string }
+
+func editionOf(name string) (place, string, bool) {
+	if plain, ok := strings.CutSuffix(name, "-split.tgz"); ok {
+		name = plain + ".tgz"
+	}
+	board, storage, edition, ok := ParseAssetName(name)
+	return place{board, storage}, edition, ok
+}
+
+// dropRetiredEditions leaves out an edition of a board and storage once
+// retiredAfter firmware builds newer than its newest package published that
+// board and storage without it. The boards on a glibc toolchain went
+// ultimate-only (16 MB NOR, NAND and eMMC parts, OpenIPC/firmware), and like
+// a plain package replaced by a split one, the last lite package would
+// otherwise stay on offer, with its old release's links, for the whole
+// retention period. Plain and split are one edition here: lite published
+// split-only is not retired by its own older plain package, which
+// dropSupersededPlain handles. A failed build of one edition is a build or
+// two without it; a board whose whole build failed publishes no edition and
+// keeps them all.
+//
+// published is, per board and storage, the editions each firmware build
+// published there.
+func dropRetiredEditions(assets []firmware.Asset, published map[place]map[buildOrder]map[string]bool) []firmware.Asset {
+	newest := map[place]map[string]buildOrder{}
+	for p, builds := range published {
+		newest[p] = map[string]buildOrder{}
+		for b, editions := range builds {
+			for e := range editions {
+				if cur, seen := newest[p][e]; !seen || b.newer(cur) {
+					newest[p][e] = b
+				}
+			}
+		}
+	}
+	out := assets[:0]
+	for _, a := range assets {
+		if p, e, ok := editionOf(a.Name); ok {
+			if mine, seen := newest[p][e]; seen {
+				without := 0
+				for b := range published[p] {
+					if b.newer(mine) {
+						without++
+					}
+				}
+				if without >= retiredAfter {
+					continue
+				}
 			}
 		}
 		out = append(out, a)

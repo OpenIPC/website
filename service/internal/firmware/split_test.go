@@ -350,23 +350,23 @@ func TestSplitOnlyNamingItsSplitPackage(t *testing.T) {
 	if soc == nil {
 		t.Fatal("ssr621q: not in the catalogue")
 	}
-	if soc.LinuxFilename != "openipc.ssr621q-nor-lite-split.tgz" {
+	if soc.LinuxFilename != "openipc.ssr621q-nor-ultimate-split.tgz" {
 		t.Fatalf("linux_filename %q", soc.LinuxFilename)
 	}
 	idx := NewIndex("b", []Asset{
 		{Name: "u-boot-ssr621q-nor.bin"},
-		{Name: "openipc.ssr621q-nor-lite-split.tgz"},
+		{Name: "openipc.ssr621q-nor-ultimate-split.tgz"},
 	}, nil, nil)
 	if got := Board(soc, idx); got != "ssr621q" {
 		t.Errorf("board %q, want ssr621q", got)
 	}
-	if got := NORReleases(soc, idx); !slices.Equal(got, []string{"lite"}) {
-		t.Errorf("NOR releases %v, want [lite]", got)
+	if got := NORReleases(soc, idx); !slices.Equal(got, []string{"ultimate"}) {
+		t.Errorf("NOR releases %v, want [ultimate]", got)
 	}
 	if got := Availability(soc, idx); got != "wizard" {
 		t.Errorf("availability %q, want wizard", got)
 	}
-	spec, err := NewSpec(soc, "nor", "lite", 16, 16)
+	spec, err := NewSpec(soc, "nor", "ultimate", 16, 16)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -374,8 +374,8 @@ func TestSplitOnlyNamingItsSplitPackage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !in.Spec.Split || in.Linux.Name != "openipc.ssr621q-nor-lite-split.tgz" {
-		t.Errorf("lite 16M: %+v", in)
+	if !in.Spec.Split || in.Linux.Name != "openipc.ssr621q-nor-ultimate-split.tgz" {
+		t.Errorf("ultimate 16M: %+v", in)
 	}
 }
 
