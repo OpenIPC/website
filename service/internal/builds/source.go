@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"time"
 
@@ -52,6 +53,7 @@ func LoadIndex(ctx context.Context, pool *pgxpool.Pool) (*firmware.Index, error)
 		return nil, err
 	}
 	assets = dropSupersededPlain(assets, built)
+	assets = dropRetiredEditions(assets, built)
 	builder, err := loadBuilderEditions(ctx, pool)
 	if err != nil {
 		return nil, err
@@ -296,6 +298,65 @@ func dropSupersededPlain(assets []firmware.Asset, built map[string]buildOrder) [
 		out = append(out, a)
 	}
 	return out
+}
+
+// retiredAfter is how far an edition's newest package may fall behind a
+// sibling edition's before it counts as retired rather than as a failed
+// build: three nightlies. Every edition of a SoC builds on the same cadence
+// (nightly, or weekly for all of them), so a gap past this is either a board
+// that stopped publishing the edition or one that has failed for days.
+const retiredAfter = 72 * time.Hour
+
+// dropRetiredEditions leaves out an edition of a board and storage whose
+// newest package is more than retiredAfter older than another edition's of
+// the same board and storage. The boards on a glibc toolchain went
+// ultimate-only (16 MB NOR, NAND and eMMC parts, OpenIPC/firmware), and like
+// a plain package replaced by a split one, the last lite package would
+// otherwise stay on offer, with its old release's links, for the whole
+// retention period. Plain and split are one edition here: lite published
+// split-only is not retired by its own older plain package, which
+// dropSupersededPlain handles. A board whose whole build failed publishes no
+// edition and keeps them all.
+func dropRetiredEditions(assets []firmware.Asset, built map[string]buildOrder) []firmware.Asset {
+	type place struct{ board, storage string }
+	parse := func(name string) (place, string, bool) {
+		if plain, ok := strings.CutSuffix(name, "-split.tgz"); ok {
+			name = plain + ".tgz"
+		}
+		board, storage, edition, ok := ParseAssetName(name)
+		return place{board, storage}, edition, ok
+	}
+	newest := map[place]map[string]buildOrder{}
+	for _, a := range assets {
+		p, edition, ok := parse(a.Name)
+		if !ok {
+			continue
+		}
+		if newest[p] == nil {
+			newest[p] = map[string]buildOrder{}
+		}
+		if cur, seen := newest[p][edition]; !seen || built[a.Name].newer(cur) {
+			newest[p][edition] = built[a.Name]
+		}
+	}
+	out := assets[:0]
+	for _, a := range assets {
+		if p, edition, ok := parse(a.Name); ok && retired(newest[p], edition) {
+			continue
+		}
+		out = append(out, a)
+	}
+	return out
+}
+
+func retired(editions map[string]buildOrder, edition string) bool {
+	mine := editions[edition].at
+	for other, at := range editions {
+		if other != edition && at.at.Sub(mine) > retiredAfter {
+			return true
+		}
+	}
+	return false
 }
 
 // buildOrder is where a build stands in the order the index query ranks

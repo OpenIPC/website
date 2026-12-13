@@ -49,7 +49,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-hi3516av300-nor.bin
-  linux_filename: openipc.hi3516av300-nor-lite.tgz
+  linux_filename: openipc.hi3516av300-nor-ultimate.tgz
   notes: ''
   nor_split: true
   urlname: hi3516av300
@@ -109,7 +109,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-hi3516cv500-nor.bin
-  linux_filename: openipc.hi3516cv500-nor-lite.tgz
+  linux_filename: openipc.hi3516cv500-nor-ultimate.tgz
   notes: 'gc2053 imx290 imx307 imx327 imx334 imx335 imx377 imx390 imx415 imx458 mn34220 os04b10 os05a
     os08a10 ov12870 ov2775 ov9284 ps5260 sc4210 '
   nor_split: true
@@ -220,7 +220,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-hi3516dv300-nor.bin
-  linux_filename: openipc.hi3516dv300-nor-lite.tgz
+  linux_filename: openipc.hi3516dv300-nor-ultimate.tgz
   notes: ''
   nor_split: true
   urlname: hi3516dv300
@@ -442,7 +442,7 @@ socs:
   kernel: ''
   uboot_filename: u-boot-hi3536dv100-nor.bin
   nor_split: true
-  linux_filename: openipc.hi3536dv100-nor-lite.tgz
+  linux_filename: openipc.hi3536dv100-nor-ultimate.tgz
   notes: ''
   urlname: hi3536dv100
   featured: false
