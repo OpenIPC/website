@@ -4475,6 +4475,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/news"/>
   </url>
   <url>
+    <loc>https://openipc.org/news/plate-model-for-nine-countries</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/news/plate-model-for-nine-countries"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/news/plate-model-for-nine-countries"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/news/plate-model-for-nine-countries"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/news/plate-model-for-nine-countries"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/news/plate-model-for-nine-countries</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/news/plate-model-for-nine-countries"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/news/plate-model-for-nine-countries"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/news/plate-model-for-nine-countries"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/news/plate-model-for-nine-countries"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/news/plate-model-for-nine-countries</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/news/plate-model-for-nine-countries"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/news/plate-model-for-nine-countries"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/news/plate-model-for-nine-countries"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/news/plate-model-for-nine-countries"/>
+  </url>
+  <url>
     <loc>https://openipc.org/news/cameras-that-teach-each-other-and-a-real-recorder</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/news/cameras-that-teach-each-other-and-a-real-recorder"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/news/cameras-that-teach-each-other-and-a-real-recorder"/>
