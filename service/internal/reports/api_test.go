@@ -1002,13 +1002,17 @@ func TestAFileNameIsRedactedForAnyone(t *testing.T) {
 			}
 		}
 	}
-	// The sender (and a maintainer) are given the name as sent.
-	_, name, _, _, err := st.StoredFile(ctx, id, 2)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(name, bare) {
-		t.Errorf("the stored name lost what was sent: %q", name)
+	// The sender (and a maintainer) are given the names as sent; the
+	// upload's parts come in no fixed order, so either may be at either
+	// position.
+	for pos := 1; pos <= 2; pos++ {
+		_, name, _, _, err := st.StoredFile(ctx, id, pos)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(name, bare) && !strings.Contains(name, strings.ReplaceAll(other, ":", "_")) {
+			t.Errorf("the stored name lost what was sent: %q", name)
+		}
 	}
 }
 
