@@ -325,7 +325,7 @@ socs:
   kernel: null
   uboot_filename: u-boot-ssc30kd-nor.bin
   nor_split: true
-  linux_filename: openipc.ssc30kd-nor-ultimate.tgz
+  linux_filename: openipc.ssc30kd-nor-ultimate-split.tgz
   notes: Infinity6e (SSC33X), SDK name - Pudding
   urlname: ssc30kd
   featured: true
@@ -367,7 +367,7 @@ socs:
   kernel: null
   uboot_filename: u-boot-ssc30kq-nor.bin
   nor_split: true
-  linux_filename: openipc.ssc30kq-nor-ultimate.tgz
+  linux_filename: openipc.ssc30kq-nor-ultimate-split.tgz
   notes: ''
   urlname: ssc30kq
   featured: true
@@ -859,7 +859,7 @@ socs:
   kernel: null
   uboot_filename: u-boot-ssc338q-nor.bin
   nor_split: true
-  linux_filename: openipc.ssc338q-nor-ultimate.tgz
+  linux_filename: openipc.ssc338q-nor-ultimate-split.tgz
   notes: ''
   urlname: ssc338q
   featured: true
