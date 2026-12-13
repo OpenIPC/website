@@ -10,7 +10,7 @@
 import type { WizardDocument } from '../../lib/wizard-export';
 import type { WizardSettings } from '../../lib/wizard-input';
 import { FLASH_CHIPS, PARTITION_LAYOUTS, type Narrowed } from '../../lib/wizard-menu';
-import { stockBootloaderOnly } from '../../lib/wizard-result';
+import { splitInstall, stockBootloaderOnly } from '../../lib/wizard-result';
 import Icon from './Icon.tsx';
 
 export interface SocFacts {
@@ -83,6 +83,7 @@ export default function Form({
   // Firmware but no bootloader, and a load address to work with. See
   // `stockBootloaderOnly` for what that state is and which five it leaves out.
   const stockOnly = doc !== null && stockBootloaderOnly(doc);
+  const split = doc !== null && splitInstall(doc, settings.flashType, settings.firmwareVersion);
   const fromCard = settings.sdCardSlot === 'sd';
 
   return (
@@ -244,13 +245,14 @@ export default function Form({
 
                         {/*
                           Hidden for NAND, which has one layout and nothing to
-                          choose -- and for a SoC with no OpenIPC bootloader,
+                          choose -- for a SoC with no OpenIPC bootloader,
                           where the layout is that bootloader's and the reader
-                          is using their own.
+                          is using their own -- and for a split image, whose
+                          partitions follow the chip.
                         */}
                         <div
                           id="partition-layout-field"
-                          hidden={stockOnly || narrowed?.layoutFieldHidden}
+                          hidden={stockOnly || split || narrowed?.layoutFieldHidden}
                         >
                           <div class="mb-4">
                             <label class="site-form-label" for="camera_partition_layout">

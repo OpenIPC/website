@@ -20,7 +20,7 @@ import {
   DEFAULTS, normalisedMac, wellFormed, type Patterns, type WizardSettings,
 } from './wizard-input';
 import { FLASH_CHIPS, PARTITION_LAYOUTS, type Availability } from './wizard-menu';
-import { bootloaderFor, type Combination, type WizardDocument } from './wizard-export';
+import { bootloaderFor, type Combination, type PublishedBundle, type WizardDocument } from './wizard-export';
 
 /** One flash message, as a key and its arguments rather than a sentence. */
 export interface FlashMessage {
@@ -84,6 +84,44 @@ export function stockBootloaderFor(doc: {
 }, flashType: string): boolean {
   if (flashType === 'nand' && doc.nand_stock_only === true && doc.load_address !== '') return true;
   return stockBootloaderOnly(doc);
+}
+
+/**
+ * Whether this chip and edition install a split NOR image: one firmware.bin
+ * the kernel divides itself, written from the SoC's firmware offset to the
+ * end of the chip. Its partitions follow the chip, so the 8 MB and 16 MB
+ * layouts are no choice there; until the split package is published the
+ * edition installs the plain one, and the layouts are offered as before.
+ */
+export function splitInstall(
+  doc: Pick<WizardDocument, 'published'>,
+  chip: string | undefined,
+  edition: string | undefined,
+): boolean {
+  if (!chip || chip === 'nand') return false;
+  return doc.published.some((one) => one.flash_type === 'nor' && one.release === edition && one.firmware_file !== undefined);
+}
+
+/**
+ * The stock page's words for what is inside the bundle it links: a split
+ * bundle's one firmware.bin, or a plain one's kernel and root filesystem.
+ */
+export function stockBundleText(
+  doc: Pick<WizardDocument, 'kernel_file' | 'rootfs_file'>,
+  bundle: Pick<PublishedBundle, 'firmware_file'> | undefined,
+  sd: boolean,
+): { bundle: string; info: string; title: string; args: Record<string, string> } {
+  const suffix = sd ? '_sd' : '';
+  if (bundle?.firmware_file) {
+    return {
+      bundle: `stock_bundle_split_info${suffix}_html`, info: 'stock_split_info_html', title: 'stock_split_title',
+      args: { firmware: bundle.firmware_file },
+    };
+  }
+  return {
+    bundle: `stock_bundle_info${suffix}_html`, info: 'stock_info_html', title: 'stock_title',
+    args: { kernel: doc.kernel_file, rootfs: doc.rootfs_file },
+  };
 }
 
 /**
