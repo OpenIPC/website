@@ -7,7 +7,7 @@
  * never the full image, which would carry the NOR build.
  */
 import { describe, expect, test } from 'vitest';
-import { stockBootloaderFor, stockBundleText } from './wizard-result';
+import { splitInstall, stockBootloaderFor, stockBundleText } from './wizard-result';
 
 const guided = { bootloader_published: true, availability: 'wizard', load_address: '0x01000000' };
 
@@ -53,5 +53,22 @@ describe('stockBundleText', () => {
       });
     }
     expect(stockBundleText(doc, {}, true).bundle).toBe('stock_bundle_info_sd_html');
+  });
+});
+
+describe('splitInstall', () => {
+  const bundle = (release: string, split: boolean) => ({
+    flash_type: 'nor', release, url: '', filename: '', ...(split ? { firmware_file: 'firmware.bin.xm530' } : {}),
+  });
+
+  test('a NOR chip on an edition published split takes no layout', () => {
+    const doc = { published: [bundle('lite', true), bundle('ultimate', false)] };
+    for (const chip of ['nor8m', 'nor16m', 'nor32m']) expect(splitInstall(doc, chip, 'lite')).toBe(true);
+    expect(splitInstall(doc, 'nor16m', 'ultimate')).toBe(false);
+    expect(splitInstall(doc, 'nand', 'lite')).toBe(false);
+  });
+
+  test('before the split package is published the layouts are offered as before', () => {
+    expect(splitInstall({ published: [bundle('lite', false)] }, 'nor16m', 'lite')).toBe(false);
   });
 });

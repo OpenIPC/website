@@ -87,6 +87,22 @@ export function stockBootloaderFor(doc: {
 }
 
 /**
+ * Whether this chip and edition install a split NOR image: one firmware.bin
+ * the kernel divides itself, written from the SoC's firmware offset to the
+ * end of the chip. Its partitions follow the chip, so the 8 MB and 16 MB
+ * layouts are no choice there; until the split package is published the
+ * edition installs the plain one, and the layouts are offered as before.
+ */
+export function splitInstall(
+  doc: Pick<WizardDocument, 'published'>,
+  chip: string | undefined,
+  edition: string | undefined,
+): boolean {
+  if (!chip || chip === 'nand') return false;
+  return doc.published.some((one) => one.flash_type === 'nor' && one.release === edition && one.firmware_file !== undefined);
+}
+
+/**
  * The stock page's words for what is inside the bundle it links: a split
  * bundle's one firmware.bin, or a plain one's kernel and root filesystem.
  */

@@ -15,7 +15,7 @@ import { fromBuilder } from '../../lib/editions';
 import { toPermalink } from '../../lib/wizard-input';
 import {
   downloadStepQuery, flashArguments, flashFamily, fullImageName, fullImageOffered, licenceBusinessHref, postFlashSteps,
-  stockBootloaderFor, stockBundleText,
+  splitInstall, stockBootloaderFor, stockBundleText,
   type FlashMessage,
 } from '../../lib/wizard-result';
 import SupportCount from '../SupportCount.tsx';
@@ -144,6 +144,9 @@ export default function Result({
 
   const edition = versionName(t, settings.firmwareVersion);
   const nand = settings.flashType === 'nand';
+  // A split image fills the chip from the firmware offset whatever layout was
+  // asked for, so the page names no layout for it.
+  const split = splitInstall(doc, settings.flashType, settings.firmwareVersion);
 
   /*
    * No OpenIPC bootloader for this chip, so most of this page does not apply.
@@ -205,7 +208,7 @@ export default function Result({
                 names is that bootloader's mtdparts, and the image it says
                 covers the whole chip is one this page cannot assemble.
               */}
-              {!nand && !stockOnly && (
+              {!nand && !stockOnly && !split && (
                 <p class="mt-2 mb-0 text-[.875em] text-body-secondary">
                   {install('layout_note', {
                     layout: t(`flash_layout.${settings.partitionLayout}`),
@@ -312,7 +315,7 @@ export default function Result({
                       <p class="text-[.875em] text-body-secondary">
                         for {facts.fullName} with {combination.flash_size}MB{' '}
                         {combination.flash_family?.toUpperCase()} flash
-                        {!nand && combination.layout_size !== combination.flash_size
+                        {!nand && !split && combination.layout_size !== combination.flash_size
                           && `, ${combination.layout_size}MB partitions`}
                       </p>
                       <p class="mb-0 text-[.875em] text-body-secondary">{install('flashing_full.info')}</p>
