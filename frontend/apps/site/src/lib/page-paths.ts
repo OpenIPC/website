@@ -25,6 +25,7 @@
 import { VENDORS, fullName } from './hardware';
 import { PARTS, fullName as sensorName, sensorPath } from './sensors';
 import newsJson from '../data/news.json';
+import { DEFAULT_AUTHOR } from './news';
 import { BOARD_DESCRIPTION_TOKEN, BOARD_ID_TOKEN, BOARD_TITLE_TOKEN, boardPath } from './boards/shell';
 import type { Locale } from './i18n';
 /**
@@ -61,6 +62,27 @@ function hardwarePaths(): PagePath[] {
 }
 
 /**
+ * The posts' social cards, drawn by scripts/news-cards.mjs: one per post and
+ * language it is written in. Only the names are read here; a post without a
+ * card keeps /og-default.png.
+ */
+const NEWS_CARDS = new Set(
+  Object.keys(import.meta.glob('../../public/og/news/*.png')).map((file) => file.slice(file.lastIndexOf('/') + 1)),
+);
+
+function newsCards(post: (typeof newsJson)[number]): Partial<Record<Locale, string>> | undefined {
+  const locales = ['en', ...Object.keys((post as { i18n?: object }).i18n ?? {})] as Locale[];
+  const cards = Object.fromEntries(
+    locales.filter((locale) => NEWS_CARDS.has(`${post.slug}.${locale}.png`))
+      .map((locale) => [locale, `/og/news/${post.slug}.${locale}.png`]),
+  );
+  // A language without a card of its own shows the English one, as a reader
+  // of an untranslated post gets the English text (inPageLocale); with
+  // neither, the page keeps the default.
+  return Object.keys(cards).length ? cards : undefined;
+}
+
+/**
  * The news section (#212): the index and one page per post in data/news.
  * A post's title is its own rather than a catalogue key, and it has one per
  * language it is written in -- the tab, the description and the social card
@@ -68,6 +90,19 @@ function hardwarePaths(): PagePath[] {
  * English title. A language the post has no translation for falls back to
  * English, as the article does.
  */
+/**
+ * Whom each language's page credits, as NewsPost.astro does: a translation's
+ * own author or, when it names none, DEFAULT_AUTHOR -- never the English
+ * author. An untranslated language reads the English entry.
+ */
+function authors(post: (typeof newsJson)[number]): Partial<Record<Locale, string>> {
+  const i18n = (post as { i18n?: Record<string, { author?: string }> }).i18n ?? {};
+  return {
+    en: (post as { author?: string }).author ?? DEFAULT_AUTHOR,
+    ...Object.fromEntries(Object.entries(i18n).map(([locale, text]) => [locale, text.author ?? DEFAULT_AUTHOR])),
+  };
+}
+
 function newsPaths(): PagePath[] {
   const byLocale = (post: (typeof newsJson)[number], field: 'title' | 'summary') => ({
     en: post[field],
@@ -83,6 +118,8 @@ function newsPaths(): PagePath[] {
       titleKey: 'pages.news.title',
       title: byLocale(post, 'title'),
       description: byLocale(post, 'summary'),
+      image: newsCards(post),
+      article: { published: post.date, author: authors(post) },
     })),
   ];
 }
@@ -112,6 +149,11 @@ export interface PagePath {
    * than /og-default.png. A map gives it per language.
    */
   image?: string | Partial<Record<Locale, string>>;
+  /**
+   * The page is an article: a news post. Its social tags say so, with the
+   * day it was published and, per language, its author.
+   */
+  article?: { published: string; author: Partial<Record<Locale, string>> };
   /** Values for the `{name}`s in the title and the description. */
   vars?: Record<string, string>;
   /** Keep it out of search results. The smoke page only. */

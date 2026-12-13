@@ -304,6 +304,7 @@ zh:
       also_in: '其他语言'
       back: 全部新闻
       by: 作者：{author}
+      card_more: …还有 {n} 项
       earlier: '更早'
       empty: 暂无内容。
       english_only: 本文为英文。
