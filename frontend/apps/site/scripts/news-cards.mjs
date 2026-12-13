@@ -25,6 +25,9 @@ import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import remarkGfm from 'remark-gfm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const site = resolve(here, '..');
@@ -36,22 +39,35 @@ const CATCH_ALL = new Set(['Also', 'Ещё', 'По мелочи', '其他', '另
 /** At most this many lines of sections; more are cut to MAX - 1 and "…and N more". */
 const MAX = 8;
 
-const TEXT = {
-  en: { news: 'News', more: (n) => `…and ${n} more`, date: 'en-GB' },
-  ru: { news: 'Новости', more: (n) => `…и ещё ${n}`, date: 'ru-RU' },
-  zh: { news: '新闻', more: (n) => `…还有 ${n} 项`, date: 'zh-CN' },
-};
+/** How each language writes the date; the card's words are pages.news.* in data/locales. */
+const DATE_LOCALE = { en: 'en-GB', ru: 'ru-RU', zh: 'zh-CN' };
+
+/** The card's words in a language, from the export of data/locales (`npm run export`). */
+function words(locale) {
+  const catalogue = (l) => JSON.parse(readFileSync(join(site, `src/i18n/${l}.json`), 'utf8')).pages.news;
+  const en = catalogue('en');
+  const own = locale === 'en' ? en : catalogue(locale);
+  const pick = (key) => own[key] ?? en[key];
+  return { news: pick('title'), more: (n) => pick('card_more').replace('{n}', String(n)), date: DATE_LOCALE[locale] };
+}
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** The `##` headings of a post's Markdown, outside code blocks. */
+/** A Markdown node's text as the article shows it, without its markup. */
+const textOf = (node) => ('value' in node && node.type !== 'html' ? node.value : (node.children ?? []).map(textOf).join(''));
+
+/**
+ * The level-two headings of a post's Markdown, as the article renders them
+ * (../src/lib/news.ts parses the same way): any form of heading, outside code
+ * blocks, as plain text.
+ */
 export function sections(body) {
   const out = [];
-  let fenced = false;
-  for (const line of body.split('\n')) {
-    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
-    else if (!fenced && line.startsWith('## ')) out.push(line.slice(3).trim());
-  }
+  const walk = (node) => {
+    if (node.type === 'heading' && node.depth === 2) out.push(textOf(node).trim());
+    else (node.children ?? []).forEach(walk);
+  };
+  walk(unified().use(remarkParse).use(remarkGfm).parse(body));
   if (out.length && CATCH_ALL.has(out.at(-1))) out.pop();
   return out;
 }
@@ -62,7 +78,7 @@ const fontFaces = [400, 600, 700].map((weight) => ['latin', 'cyrillic'].map((sub
 const logo = readFileSync(join(site, 'src/assets/openipc-logo-white.svg'), 'utf8');
 
 function page(locale, date, { title, summary, body }) {
-  const t = TEXT[locale];
+  const t = words(locale);
   const when = new Date(`${date}T00:00:00Z`).toLocaleDateString(t.date, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const all = sections(body);
   const shown = all.length <= MAX ? all : all.slice(0, MAX - 1);

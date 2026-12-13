@@ -304,6 +304,7 @@ en:
       also_in: 'Also in'
       back: All news
       by: by {author}
+      card_more: …and {n} more
       earlier: 'Earlier'
       empty: Nothing has been posted yet.
       english_only: This post is in English.

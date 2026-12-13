@@ -6,6 +6,7 @@
  */
 import { describe, expect, test } from 'vitest';
 import { news, newsPost } from '../../scripts/export-data.mjs';
+import { sections } from '../../scripts/news-cards.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -268,5 +269,25 @@ describe('a post and its translations are one post', () => {
       '2026-10-10-a-post.md': file(GOOD),
       '2026-10-11-a-post.ru.md': file('title: Запись\ndate: 2026-10-11\nsummary: О чём она.'),
     }))).toThrow(/is dated 2026-10-11 and the English post 2026-10-10/);
+  });
+});
+
+// The social card (scripts/news-cards.mjs) lists the sections the article has.
+describe('a post\'s card', () => {
+  test.each(LOCALES)('lists the %s article\'s sections', (locale) => {
+    for (const p of POSTS) {
+      const card = sections(inLocale(p, locale).body);
+      const article = renderArticle(p, locale).headings.map((h) => h.text);
+      expect(article.slice(0, card.length), `${locale} ${p.slug}`).toEqual(card);
+      expect(article.length - card.length, `${locale} ${p.slug}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('reads headings as the article renders them', () => {
+    const body = '  ## Indented\n\n## Closed ##\n\n## With **bold**, `code` and [a link](/x)\n\n'
+      + '```\n## In a code block\n```\n\nSetext\n------\n\n### Deeper\n\n## Also\n';
+    expect(sections(body)).toEqual(['Indented', 'Closed', 'With bold, code and a link', 'Setext']);
+    expect(renderArticle(post(body), 'en').headings.map((h) => h.text))
+      .toEqual(['Indented', 'Closed', 'With bold, code and a link', 'Setext', 'Also']);
   });
 });

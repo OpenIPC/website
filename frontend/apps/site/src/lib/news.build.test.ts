@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LOCALES, pathFor } from './i18n';
-import { inLocale, newsPath, POSTS } from './news';
+import { DEFAULT_AUTHOR, inLocale, newsPath, POSTS } from './news';
 import { atomXml, feedPath } from './news-feed';
 import { SITE } from './sitemap';
 
@@ -98,7 +98,7 @@ describe('news in the bundle', () => {
       expect(html, `${locale} ${post.slug}`).toContain(`<meta property="og:image" content="${SITE}${image}">`);
       expect(html).toContain('<meta property="og:type" content="article">');
       expect(html).toContain(`<meta property="article:published_time" content="${post.date}">`);
-      expect(html).toContain(`<meta property="article:author" content="${escapeAttr(text.author!)}">`);
+      expect(html).toContain(`<meta property="article:author" content="${escapeAttr(text.author ?? DEFAULT_AUTHOR)}">`);
     }
   });
 
