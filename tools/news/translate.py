@@ -152,23 +152,26 @@ def translate(path, lang):
                  'Content-Type': 'application/json'})
     # A reasoning model spends most of its budget thinking, and how much varies
     # between identical requests: one pass returns the translation, the next
-    # returns empty content having thought itself out of room. Ask again rather
-    # than fail, and say what came back if it never answers.
-    for attempt in range(1, 6):
+    # runs out of room and returns empty or cut-off content. Ask again rather
+    # than fail, three times at most, and say what came back if it never answers.
+    attempts, spent = 3, 0
+    for attempt in range(1, attempts + 1):
         with urllib.request.urlopen(req, timeout=900, context=ctx) as r:
             answer = json.load(r)
         choice = answer['choices'][0]
         reply = choice['message'].get('content') or ''
-        if reply.strip():
+        usage = answer.get('usage') or {}
+        spent += usage.get('completion_tokens') or 0
+        if reply.strip() and choice.get('finish_reason') == 'stop':
             break
-        used = (answer.get('usage') or {}).get('completion_tokens_details') or {}
-        print('warning: attempt %d returned no text (finish_reason %s, %s reasoning '
-              'tokens); asking again' % (attempt, choice.get('finish_reason'),
-                                         used.get('reasoning_tokens', '?')),
+        used = usage.get('completion_tokens_details') or {}
+        print('warning: attempt %d returned %s (finish_reason %s, %s reasoning '
+              'tokens)' % (attempt, 'a truncated reply' if reply.strip() else 'no text',
+                           choice.get('finish_reason'), used.get('reasoning_tokens', '?')),
               file=sys.stderr)
     else:
-        sys.exit('the model returned no translation in five attempts; each one '
-                 'spent its whole budget reasoning. Run it again.')
+        sys.exit('the model returned no complete translation in %d attempts '
+                 '(%d completion tokens spent). Run it again.' % (attempts, spent))
 
     out = json.loads(re.sub(r'^\s*```(?:json)?\s*|\s*```\s*$', '', reply.strip()))
     q = lambda s: '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
