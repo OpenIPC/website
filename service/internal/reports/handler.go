@@ -556,6 +556,9 @@ func receiptURL(r *http.Request, id string) string {
 
 var safeName = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
 
+// maxFileName is the longest name a file is stored, and shown, under.
+const maxFileName = 120
+
 // reportID is a report's id as NewID makes it.
 var reportID = regexp.MustCompile(`^r-[a-z0-9]{8}$`)
 
@@ -564,8 +567,8 @@ func fileName(given, kind string, i int) string {
 	n = strings.Trim(n, "._-")
 	// Both ends of a long name: its start says what it is (a pinout is
 	// one by its name, boards.ReportPhotoKind), its end what it holds.
-	if len(n) > 120 {
-		n = n[:60] + n[len(n)-60:]
+	if len(n) > maxFileName {
+		n = n[:maxFileName/2] + n[len(n)-maxFileName/2:]
 	}
 	if n == "" || n == "." {
 		n = kind + "-" + strconv.Itoa(i)

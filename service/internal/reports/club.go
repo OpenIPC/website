@@ -1027,5 +1027,27 @@ func (s *Store) PublishedTexts(ctx context.Context) ([]BoardText, error) {
 			t.Files = append(t.Files, f)
 		}
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	rows.Close()
+	// The board shows each file's name as the report's page does: the
+	// reports' facts read in one query.
+	var ids []string
+	for _, t := range out {
+		if len(t.Files) > 0 && (len(ids) == 0 || ids[len(ids)-1] != t.Report) {
+			ids = append(ids, t.Report)
+		}
+	}
+	facts, key, err := redactByAll(ctx, s.DB, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range out {
+		t := &out[i]
+		for j := range t.Files {
+			t.Files[j].Name = publicFileName(t.Files[j].Name, facts[t.Report], key)
+		}
+	}
+	return out, nil
 }

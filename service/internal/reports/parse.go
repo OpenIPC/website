@@ -718,6 +718,14 @@ var deviceForms = []*regexp.Regexp{
 	// ID (32), as its identity block and what is read out of it name them
 	// (deviceId, dev_id, hwId; r-zia9bn65).
 	regexp.MustCompile(`(?i)\b(?:dev(?:ice)?_?id|hw_?id)["']?\s*[:=]\s*["']?([0-9a-f]{32,40})\b`),
+	// A JCO camera's cloud identity in its U-Boot environment, as a line of
+	// its own and again in bootargs: device_id (eleven digits) and devinfo,
+	// the per-unit string its HDXP2P cloud checks ("jco" and some fifty
+	// letters and digits; r-8dms3edt). Ten characters at least, so a
+	// driver's "device_id=3" is no identifier; ended by a NUL too, as the
+	// environment's raw bytes end each entry.
+	regexp.MustCompile(`(?m)\bdevice_id=([A-Za-z0-9]{10,64})(?:[ \t\x00]|\r?$)`),
+	regexp.MustCompile(`\bdevinfo=([A-Za-z0-9]{24,128})\b`),
 	// A serial a text names as one: "serial 2000...", "dot_serial_num:
 	// \"2000...\"", "Serial number: ...". Ten characters at least, with a
 	// digit: "serial8250" and "serial console" are the kernel's. A suffix

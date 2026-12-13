@@ -346,6 +346,7 @@ func TestATrassirAndAReolinkIdentifiersAreRedacted(t *testing.T) {
 func TestADahuaATuyaAndATPLinkIdentifiersAreRedacted(t *testing.T) {
 	const bsn, id, authkey = "1A23B45CDE67890", "1A2345BCDEFG01H", "Ab1Cd2Ef3Gh4Ij5Kl6Mn7Op8Qr9St0Uv"
 	const serial, devID, hwID = "123456789012345", "00112233445566778899AABBCCDDEEFF00112233", "0123456789ABCDEF0123456789ABCDEF"
+	const jcoID, jcoInfo = "30123456789", "jcoxa20180101abcdef0123456789abcdef0123456789abcdefyo7iphd"
 	for _, c := range []struct{ line, gone string }{
 		{"BSN=" + bsn, bsn},
 		{"BSN=1A23B45C", "1A23B45C"},
@@ -363,6 +364,13 @@ func TestADahuaATuyaAndATPLinkIdentifiersAreRedacted(t *testing.T) {
 		{`"deviceId":"` + devID + `"`, devID},
 		{`  hw_id: "` + hwID + `"`, hwID},
 		{`"hwId": "` + hwID + `"`, hwID},
+		// A JCO camera's U-Boot environment (r-8dms3edt): each a line of
+		// its own, and device_id again in bootargs.
+		{"device_id=" + jcoID, jcoID},
+		{"device_id=" + jcoID + "\r", jcoID},
+		{"bootargs=console=ttyS0,115200n8r mem=64M device_id=" + jcoID + " ethaddr=<mac:1>", jcoID},
+		{"devinfo=" + jcoInfo, jcoInfo},
+		{"bootdelay=1\x00device_id=" + jcoID + "\x00devinfo=" + jcoInfo + "\x00", jcoID},
 	} {
 		if got := Redact(c.line, Facts{}, "k"); strings.Contains(got, c.gone) {
 			t.Errorf("%s stayed: %s", c.gone, got)
@@ -396,6 +404,7 @@ func TestADahuaATuyaAndATPLinkIdentifiersAreRedacted(t *testing.T) {
 		"hw_id = 0x12",
 		"dev_id: 3",
 		"PCI: dev_id=10ec8168",
+		"device_id=3", "DEVINFO: 313E",
 	} {
 		if got := Redact(line, Facts{}, "k"); got != line {
 			t.Errorf("%q became %q", line, got)
