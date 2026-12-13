@@ -722,8 +722,9 @@ var deviceForms = []*regexp.Regexp{
 	// its own and again in bootargs: device_id (eleven digits) and devinfo,
 	// the per-unit string its HDXP2P cloud checks ("jco" and some fifty
 	// letters and digits; r-8dms3edt). Ten characters at least, so a
-	// driver's "device_id=3" is no identifier.
-	regexp.MustCompile(`(?m)\bdevice_id=([A-Za-z0-9]{10,64})(?:[ \t]|\r?$)`),
+	// driver's "device_id=3" is no identifier; ended by a NUL too, as the
+	// environment's raw bytes end each entry.
+	regexp.MustCompile(`(?m)\bdevice_id=([A-Za-z0-9]{10,64})(?:[ \t\x00]|\r?$)`),
 	regexp.MustCompile(`\bdevinfo=([A-Za-z0-9]{24,128})\b`),
 	// A serial a text names as one: "serial 2000...", "dot_serial_num:
 	// \"2000...\"", "Serial number: ...". Ten characters at least, with a

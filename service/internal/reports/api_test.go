@@ -964,7 +964,8 @@ func TestAFileNameIsRedactedForAnyone(t *testing.T) {
 	id := out["id"].(string)
 	leaks := func(where, name string) {
 		t.Helper()
-		if strings.Contains(strings.ToLower(name), bare) || strings.Contains(name, other) {
+		// The name is stored with its colons made underscores (fileName).
+		if strings.Contains(strings.ToLower(name), bare) || strings.Contains(name, strings.ReplaceAll(other, ":", "_")) {
 			t.Errorf("%s shows %q", where, name)
 		}
 		if strings.ContainsAny(name, "<>:/\"") {
@@ -1006,7 +1007,34 @@ func TestAFileNameIsRedactedForAnyone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(name, bare) && !strings.Contains(name, other) {
+	if !strings.Contains(name, bare) {
 		t.Errorf("the stored name lost what was sent: %q", name)
+	}
+}
+
+// A name redacted is still a name: a mark fit for a file, and no longer than
+// fileName stores one, however many identifiers it held.
+func TestAPublicFileNameIsAFileName(t *testing.T) {
+	f := Facts{}
+	for _, c := range []struct{ name, gone string }{
+		{"cam-02_11_22_33_44_55.jpg", "02_11_22_33_44_55"},
+		{"02_11_22_33_44_55", "02_11_22_33_44_55"},
+		{"log-02-11-22-33-44-55.txt", "02-11-22-33-44-55"},
+	} {
+		got := publicFileName(c.name, f, "k")
+		if strings.Contains(got, c.gone) || strings.ContainsAny(got, "<>:/\"") {
+			t.Errorf("%s became %q", c.name, got)
+		}
+	}
+	// Fewer than six hex pairs, or a date and time, are no MAC; a name
+	// without one is left as it was.
+	for _, name := range []string{"IMG_2403.jpeg", "IMG_20250905_151639.jpg", "a_0b_0c_0d_0e.bin", "boot_log.txt"} {
+		if got := publicFileName(name, f, "k"); got != name {
+			t.Errorf("%s became %q", name, got)
+		}
+	}
+	long := strings.Repeat("02-11-22-33-44-55_", 6) + "x.bin"
+	if got := publicFileName(long, f, "k"); len(got) > maxFileName || !strings.HasSuffix(got, "x.bin") || strings.Contains(got, "02-11-22") {
+		t.Errorf("%d bytes: %q", len(got), got)
 	}
 }

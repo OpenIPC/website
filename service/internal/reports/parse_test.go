@@ -370,6 +370,7 @@ func TestADahuaATuyaAndATPLinkIdentifiersAreRedacted(t *testing.T) {
 		{"device_id=" + jcoID + "\r", jcoID},
 		{"bootargs=console=ttyS0,115200n8r mem=64M device_id=" + jcoID + " ethaddr=<mac:1>", jcoID},
 		{"devinfo=" + jcoInfo, jcoInfo},
+		{"bootdelay=1\x00device_id=" + jcoID + "\x00devinfo=" + jcoInfo + "\x00", jcoID},
 	} {
 		if got := Redact(c.line, Facts{}, "k"); strings.Contains(got, c.gone) {
 			t.Errorf("%s stayed: %s", c.gone, got)

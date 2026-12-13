@@ -8,6 +8,7 @@ import (
 	"io/fs"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // textCopy is the public copy of a report's text file sum: the original,
@@ -77,6 +78,36 @@ func redactBy(ctx context.Context, q querier, id string) (Facts, string, error) 
 		_, facts, _ = Parse(yaml)
 	}
 	return facts, key, nil
+}
+
+// redactByAll is redactBy for many reports at once: each one's facts, and
+// the key.
+func redactByAll(ctx context.Context, db *pgxpool.Pool, ids []string) (map[string]Facts, string, error) {
+	out := map[string]Facts{}
+	var key string
+	if err := db.QueryRow(ctx, `SELECT key FROM report_key`).Scan(&key); err != nil {
+		return nil, "", err
+	}
+	if len(ids) == 0 {
+		return out, key, nil
+	}
+	rows, err := db.Query(ctx, `SELECT id, yaml FROM reports WHERE id = ANY($1)`, ids)
+	if err != nil {
+		return nil, "", err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, yaml string
+		if err := rows.Scan(&id, &yaml); err != nil {
+			return nil, "", err
+		}
+		var f Facts
+		if yaml != "" {
+			_, f, _ = Parse(yaml)
+		}
+		out[id] = f
+	}
+	return out, key, rows.Err()
 }
 
 // Redone is what Redo changed, or would change, in one report.

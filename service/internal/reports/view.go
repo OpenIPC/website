@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -344,12 +345,43 @@ func (s *Store) Private(ctx context.Context, id string) (*Report, error) {
 // report's page and its download: redacted as the report's text is, so a
 // name that carries the camera's MAC or serial does not show it
 // ("backup-msc313e-nor8m-008801136757.bin", r-8dms3edt, the MAC ipctool
-// read). A mark is made fit for a file name: "<mac:1a2b...>" is
-// "mac-1a2b...". The sender and the maintainers are given the name as sent.
+// read). A stored name has only letters, digits, '.', '_' and '-'
+// (fileName), so a MAC sent as 02:11:... is kept as 02_11_...: it is read
+// as the MAC it was (nameMAC). A mark is made fit for a file name ("<mac:1a2b...>" is
+// "mac-1a2b...") and the name kept to fileName's length, its two ends as
+// fileName keeps them. The sender and the maintainers are given the name
+// as sent.
 func publicFileName(name string, f Facts, key string) string {
-	r := Redact(name, f, key)
+	// Two MACs one character apart share it as their boundary, and a
+	// match takes it with the first: each pass finds what the last left.
+	r := name
+	for range 4 {
+		next := nameMAC.ReplaceAllStringFunc(r, func(m string) string {
+			g := nameMAC.FindStringSubmatchIndex(m)
+			mac := strings.ToLower(strings.NewReplacer("_", ":", "-", ":").Replace(m[g[2]:g[3]]))
+			if zeroish(mac) {
+				return m
+			}
+			return m[:g[2]] + "mac-" + Keyed(key, "mac", mac) + m[g[3]:]
+		})
+		if next == r {
+			break
+		}
+		r = next
+	}
+	r = Redact(r, f, key)
 	if r == name {
 		return name
 	}
-	return strings.NewReplacer("<", "", ">", "", ":", "-", "/", "-", `"`, "").Replace(r)
+	r = strings.NewReplacer("<", "", ">", "", ":", "-", "/", "-", `"`, "").Replace(r)
+	if len(r) > maxFileName {
+		r = r[:maxFileName/2] + r[len(r)-maxFileName/2:]
+	}
+	return r
 }
+
+// nameMAC is a MAC as a stored name spells it -- its colons made
+// underscores, or hyphens -- between characters that are not hex digits:
+// Redact's \b takes an underscore for part of a word, and a name joins its
+// words with them.
+var nameMAC = regexp.MustCompile(`(?i)(?:^|[^0-9a-f])((?:[0-9a-f]{2}_){5}[0-9a-f]{2}|(?:[0-9a-f]{2}-){5}[0-9a-f]{2})(?:$|[^0-9a-f])`)

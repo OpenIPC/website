@@ -1031,28 +1031,22 @@ func (s *Store) PublishedTexts(ctx context.Context) ([]BoardText, error) {
 		return nil, err
 	}
 	rows.Close()
-	// The board shows each file's name as the report's page does.
-	type by struct {
-		f   Facts
-		key string
+	// The board shows each file's name as the report's page does: the
+	// reports' facts read in one query.
+	var ids []string
+	for _, t := range out {
+		if len(t.Files) > 0 && (len(ids) == 0 || ids[len(ids)-1] != t.Report) {
+			ids = append(ids, t.Report)
+		}
 	}
-	seen := map[string]by{}
+	facts, key, err := redactByAll(ctx, s.DB, ids)
+	if err != nil {
+		return nil, err
+	}
 	for i := range out {
 		t := &out[i]
-		if len(t.Files) == 0 {
-			continue
-		}
-		r, ok := seen[t.Report]
-		if !ok {
-			f, key, err := redactBy(ctx, s.DB, t.Report)
-			if err != nil {
-				return nil, err
-			}
-			r = by{f, key}
-			seen[t.Report] = r
-		}
 		for j := range t.Files {
-			t.Files[j].Name = publicFileName(t.Files[j].Name, r.f, r.key)
+			t.Files[j].Name = publicFileName(t.Files[j].Name, facts[t.Report], key)
 		}
 	}
 	return out, nil
