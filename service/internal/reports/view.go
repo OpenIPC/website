@@ -98,6 +98,10 @@ func (s *Store) Public(ctx context.Context, id string) (*View, error) {
 	} else {
 		v.Facts = &f
 	}
+	facts, key, err := redactBy(ctx, s.DB, id)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := s.DB.Query(ctx, `
 		SELECT position, kind, name, bytes, public_sha256, public_bytes, coalesce(public_mime, '')
 		FROM report_files WHERE report_id = $1 ORDER BY position`, id)
@@ -114,6 +118,7 @@ func (s *Store) Public(ctx context.Context, id string) (*View, error) {
 			return nil, err
 		}
 		file.Private = pub == nil
+		file.Name = publicFileName(file.Name, facts, key)
 		if published && pub != nil {
 			file.Name = publicName(file.Name, pubMime)
 			file.SHA256, file.Bytes = *pub, *pubBytes
@@ -249,9 +254,15 @@ func (s *Store) Served(ctx context.Context, id string, position int) (sum, name,
 		err = ErrNotFound
 		return
 	}
-	if err == nil {
-		sum = *pub
+	if err != nil {
+		return
 	}
+	sum = *pub
+	facts, key, err := redactBy(ctx, s.DB, id)
+	if err != nil {
+		return
+	}
+	name = publicFileName(name, facts, key)
 	// A photo's blurred copy may be another type than the original: it is
 	// served as what it is.
 	if pubMime != "" {
@@ -327,4 +338,18 @@ func (s *Store) Private(ctx context.Context, id string) (*Report, error) {
 	}
 	r.Files, err = pgx.CollectRows(rows, pgx.RowToStructByPos[File])
 	return r, err
+}
+
+// publicFileName is a file's name as anyone is shown it, on the receipt, the
+// report's page and its download: redacted as the report's text is, so a
+// name that carries the camera's MAC or serial does not show it
+// ("backup-msc313e-nor8m-008801136757.bin", r-8dms3edt, the MAC ipctool
+// read). A mark is made fit for a file name: "<mac:1a2b...>" is
+// "mac-1a2b...". The sender and the maintainers are given the name as sent.
+func publicFileName(name string, f Facts, key string) string {
+	r := Redact(name, f, key)
+	if r == name {
+		return name
+	}
+	return strings.NewReplacer("<", "", ">", "", ":", "-", "/", "-", `"`, "").Replace(r)
 }

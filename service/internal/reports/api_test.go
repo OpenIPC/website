@@ -947,3 +947,66 @@ func TestStockFirmwareIsKeptForTheMaintainersOnly(t *testing.T) {
 		t.Errorf("a photo as firmware: %d %v", rec.Code, out)
 	}
 }
+
+// A file's name can carry the camera's MAC (r-8dms3edt sent its stock dump
+// as backup-msc313e-nor8m-<the MAC ipctool read>.bin): anyone is shown it
+// redacted, on the receipt, the report's page, its download and the board;
+// the sender keeps the name as sent.
+func TestAFileNameIsRedactedForAnyone(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	const bare, other = "0012315ee0d2", "02:11:22:33:44:55"
+	rec, out := e.post(t, upload{fields: map[string]string{"yaml": fixture(t, "hi3516cv300-imx291.txt")},
+		files: map[string][]byte{"photo#cam-" + other: jpeg, "boot_log#log-" + bare: []byte("U-Boot\n")}}, "203.0.113.50")
+	if rec.Code != 201 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	id := out["id"].(string)
+	leaks := func(where, name string) {
+		t.Helper()
+		if strings.Contains(strings.ToLower(name), bare) || strings.Contains(name, other) {
+			t.Errorf("%s shows %q", where, name)
+		}
+		if strings.ContainsAny(name, "<>:/\"") {
+			t.Errorf("%s: %q is no file name", where, name)
+		}
+	}
+	_, receipt := e.get(t, "/api/v1/reports/"+id)
+	for _, f := range receipt["files"].([]any) {
+		leaks("the receipt", f.(map[string]any)["name"].(string))
+	}
+	st := e.api.Store()
+	if err := st.Link(ctx, id, "xiongmai-50h20l", "test"); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.Review(ctx, id, "publish", "test", ""); err != nil {
+		t.Fatal(err)
+	}
+	_, v := e.get(t, "/api/v1/reports/"+id)
+	for _, f := range v["files"].([]any) {
+		f := f.(map[string]any)
+		leaks("the page", f["name"].(string))
+		rec, _ := e.get(t, f["url"].(string))
+		cd := rec.Header().Get("Content-Disposition")
+		leaks("the download", strings.TrimSuffix(cd[strings.Index(cd, `"`)+1:], `"`))
+	}
+	texts, err := st.PublishedTexts(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, bt := range texts {
+		for _, f := range bt.Files {
+			if bt.Report == id {
+				leaks("the board", f.BoardName())
+			}
+		}
+	}
+	// The sender (and a maintainer) are given the name as sent.
+	_, name, _, _, err := st.StoredFile(ctx, id, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(name, bare) && !strings.Contains(name, other) {
+		t.Errorf("the stored name lost what was sent: %q", name)
+	}
+}

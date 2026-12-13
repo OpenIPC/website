@@ -63,7 +63,7 @@ func (s *Store) photoCopy(sum string) (*PublicCopy, func() error, error) {
 
 // redactBy is what a report's text is redacted by: the facts of its YAML and
 // the database's key.
-func redactBy(ctx context.Context, q pgx.Tx, id string) (Facts, string, error) {
+func redactBy(ctx context.Context, q querier, id string) (Facts, string, error) {
 	var yaml, key string
 	err := q.QueryRow(ctx, `SELECT r.yaml, k.key FROM reports r CROSS JOIN report_key k WHERE r.id = $1`, id).Scan(&yaml, &key)
 	if errors.Is(err, pgx.ErrNoRows) {
