@@ -347,7 +347,7 @@ func (h *History) aliases(ctx context.Context) (map[string]string, error) {
 	}
 	out := map[string]string{}
 	for chip, model := range m.Aliases {
-		if chipShape.MatchString(chip) && chipShape.MatchString(model) && chip != model {
+		if aliasShape.MatchString(chip) && chipShape.MatchString(model) && chip != model {
 			out[chip] = model
 		}
 	}

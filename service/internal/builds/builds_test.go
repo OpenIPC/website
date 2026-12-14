@@ -48,7 +48,7 @@ func push(t testing.TB, id string, builtAt time.Time, boards ...string) *Payload
 	p := &Payload{
 		Schema: 1, Source: "firmware",
 		Build:   Build{ID: id, Release: id, SHA: strings.Repeat("a", 40), BuiltAt: builtAt, PublishedAt: builtAt.Add(time.Hour)},
-		Aliases: map[string]string{"gk7205v210": "gk7205v200", "xm550": "xm530"},
+		Aliases: map[string]string{"gk7205v210": "gk7205v200", "xm550": "xm530", "nt98332-a64": "nt98332"},
 	}
 	for _, b := range boards {
 		p.Assets = append(p.Assets, Asset{Name: "openipc." + b + "-nor-lite.tgz", Size: 7_000_000, SHA256: sum})
@@ -80,6 +80,9 @@ func TestValidate(t *testing.T) {
 		"upper-case digest":     func(p *Payload) { p.Assets[0].SHA256 = strings.ToUpper(sum) },
 		"duplicate asset":       func(p *Payload) { p.Assets = append(p.Assets, p.Assets[0]) },
 		"alias to itself":       func(p *Payload) { p.Aliases["x"] = "x" },
+		"alias ending in -":     func(p *Payload) { p.Aliases["nt98332-"] = "nt98332" },
+		"alias with --":         func(p *Payload) { p.Aliases["nt98332--a64"] = "nt98332" },
+		"hyphenated model":      func(p *Payload) { p.Aliases["nt98332"] = "nt98332-a64" },
 		"report schema 2":       func(p *Payload) { p.Platforms[0].Sizes.Schema = 2 },
 		"duplicate platform":    func(p *Payload) { p.Platforms = append(p.Platforms, p.Platforms[0]) },
 		"tarball in uboot push": func(p *Payload) { p.Source = "uboot" },
@@ -156,6 +159,9 @@ func TestSaveLoadAndTrim(t *testing.T) {
 	}
 	if idx.CanonicalBoard("gk7205v210") != "gk7205v200" {
 		t.Error("aliases not loaded")
+	}
+	if idx.CanonicalBoard("nt98332-a64") != "nt98332" {
+		t.Error("a chip id with a hyphen of its own lost its alias")
 	}
 	if f, ok := idx.Fit("hi3516cv500", "lite"); !ok || f.FlashMB != 16 || f.RootfsKB != 7864 {
 		t.Errorf("hi3516cv500 lite fit %+v %v", f, ok)
