@@ -412,9 +412,9 @@ export default function Result({
               </Collapse>
 
               {/*
-                Nothing to name on the UBI-only NAND layout: that install is
-                rootfs.ubi written by hand, not a bootloader macro, and the
-                sentence with an empty list reads as a fault.
+                Nothing to name where the install uses no bootloader macro
+                (a split NOR image, a layout scan): the sentence with an
+                empty list reads as a fault.
               */}
               {(combination.bootloader_variables ?? []).length > 0 && (
                 <Html

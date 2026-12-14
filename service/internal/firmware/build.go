@@ -77,7 +77,9 @@ const BuildDeadline = 150 * time.Second
 // rootfs.ubi at 0x100000, with no uImage.
 // 3: split NOR images (Spec.Split): the bootloader, then firmware.bin at the
 // SoC's firmware offset.
-const layoutVersion = "3"
+// 4: the UBI-only NAND images' UBI device is made from rootfs.ubifs, the
+// firmware's NAND packages no longer carrying rootfs.ubi.
+const layoutVersion = "4"
 
 // Key names the image these inputs produce.
 func (in Inputs) Key() string {
@@ -391,6 +393,14 @@ func (im *Images) streamMembers(path string, want map[string]part, dst *os.File,
 			if _, err := dst.WriteAt(ff, p.offset); err != nil {
 				return nil, nil, err
 			}
+		}
+		if p.ubinize {
+			n, err := ubinizeMember(tr, im.Root, dst, p, fits)
+			if err != nil {
+				return nil, nil, err
+			}
+			sizes[name] = n
+			continue
 		}
 		n, err := io.Copy(io.NewOffsetWriter(dst, p.offset), tr)
 		if err != nil {

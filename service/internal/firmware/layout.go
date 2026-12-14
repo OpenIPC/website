@@ -51,11 +51,11 @@ const (
 	mb               = 1 << 20
 )
 
-// The UBI-only NAND layout (catalogue.SoC.UBINand), u-boot-xmedia's
+// The UBI-only NAND layout (catalogue.SoC.UBINand), OpenIPC U-Boot's
 // 768k(boot),256k(env),-(ubi): the NAND bootloader at 0 within its 768 KiB
-// boot partition, the env left erased, and rootfs.ubi.<board> -- the whole
-// UBI device, kernel volume included -- at 0x100000, bounded by the end of
-// the 128 MiB chip the installation page assumes. The image still ends at the
+// boot partition, the env left erased, and the whole UBI device, made from
+// rootfs.ubifs.<board> (ubinize.go), at 0x100000, bounded by the end of the
+// 128 MiB chip the installation page assumes. The image still ends at the
 // UBI image rounded up to a page; the wizard writes it with write.trimffs.
 // splitOverlayMin is the least a split image leaves for rootfs_data: one erase
 // block, as the firmware build and its image assembly require.
@@ -336,15 +336,16 @@ func (s Spec) ubi() bool { return s.nand() && s.SoC.UBINand() }
 func (s Spec) Bootloader() string { return s.SoC.Bootloader(s.FlashType) }
 
 // Members are the tarball entries the image is made of. On the UBI-only
-// layout the kernel is a volume inside rootfs.ubi, so there is no kernel
-// member and kernel is "".
+// layout the kernel is inside the rootfs (its /boot), so there is no kernel
+// member and kernel is "", and the rootfs is rootfs.ubifs, made into the UBI
+// device as it is written (ubinize.go).
 func (s Spec) Members(idx *Index) (kernel, rootfs string) {
 	board := BoardFor(s.SoC, idx, s.FlashType)
 	if s.Split {
 		return "", "firmware.bin." + board
 	}
 	if s.ubi() {
-		return "", "rootfs.ubi." + board
+		return "", "rootfs.ubifs." + board
 	}
 	if s.nand() {
 		return "uImage." + board, "rootfs.ubi." + board
@@ -359,6 +360,9 @@ type part struct {
 	member        string
 	offset, limit int64
 	limitName     string
+	// ubinize: the member is a UBIFS image, written as the UBI device it
+	// makes (ubinize.go)
+	ubinize bool
 }
 
 // parts are the regions in flash order, the bootloader first, each bounded by
@@ -372,28 +376,28 @@ func (s Spec) parts(kernel, rootfs string) []part {
 		// a block there would be no overlay to keep settings in.
 		off := s.SoC.FirmwareOffset()
 		return []part{
-			{"u-boot", "", 0, off, "the firmware offset"},
-			{"firmware", rootfs, off, int64(s.SizeMB)*mb - splitOverlayMin, "the last block, kept for settings,"},
+			{"u-boot", "", 0, off, "the firmware offset", false},
+			{"firmware", rootfs, off, int64(s.SizeMB)*mb - splitOverlayMin, "the last block, kept for settings,", false},
 		}
 	}
 	if s.ubi() {
 		return []part{
-			{"u-boot", "", 0, ubiBootLimit, "the boot partition"},
-			{"rootfs", rootfs, ubiOffset, ubiChipEnd, "the end of the chip"},
+			{"u-boot", "", 0, ubiBootLimit, "the boot partition", false},
+			{"rootfs", rootfs, ubiOffset, ubiChipEnd, "the end of the chip", true},
 		}
 	}
 	if s.nand() {
 		return []part{
-			{"u-boot", "", 0, nandKernelOffset, "the kernel offset"},
-			{"kernel", kernel, nandKernelOffset, nandRootfsOffset, "the rootfs offset"},
-			{"rootfs", rootfs, nandRootfsOffset, 1 << 40, "the end of the image"},
+			{"u-boot", "", 0, nandKernelOffset, "the kernel offset", false},
+			{"kernel", kernel, nandKernelOffset, nandRootfsOffset, "the rootfs offset", false},
+			{"rootfs", rootfs, nandRootfsOffset, 1 << 40, "the end of the image", false},
 		}
 	}
 	l := s.nor()
 	return []part{
-		{"u-boot", "", 0, l.KernelOffset, "the kernel offset"},
-		{"kernel", kernel, l.KernelOffset, l.RootfsOffset, "the rootfs offset"},
-		{"rootfs", rootfs, l.RootfsOffset, l.OverlayOffset, "the rootfs partition"},
+		{"u-boot", "", 0, l.KernelOffset, "the kernel offset", false},
+		{"kernel", kernel, l.KernelOffset, l.RootfsOffset, "the rootfs offset", false},
+		{"rootfs", rootfs, l.RootfsOffset, l.OverlayOffset, "the rootfs partition", false},
 	}
 }
 

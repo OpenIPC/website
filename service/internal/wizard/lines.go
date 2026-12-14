@@ -438,19 +438,16 @@ func (c *camera) writeFirmware() []string {
 		text = append(text, "saveenv")
 	}
 	if c.ubi() {
-		// One file, one region: the whole UBI device is erased and the image
-		// written with write.trimffs, never a plain write (see writeCmd). No
-		// staging blank: the write is ${filesize} long, and blanking the
-		// region would be 127 MiB of RAM the camera may not have.
-		ubi := "rootfs.ubi." + c.board
+		// The U-Boot step installed OpenIPC's NAND U-Boot, whose fwupd is
+		// `run ur`: it fetches ${urfile} and writes it into the rootfs
+		// volume, making the volumes on an empty UBI partition. urfile is
+		// named for the board, whose build may not be the SoC's (GK7205V510
+		// installs the GK7205V500 one).
+		fw := "setenv urfile rootfs.ubifs." + c.board + "; run fwupd"
 		if c.fromSD() {
-			text = append(text, c.ubiFlash("fatload mmc 0:1 "+la+" "+ubi, false), "")
-		} else {
-			text = append(text,
-				c.ubiFlash("tftpboot "+la+" "+ubi, false),
-				"# if there is no tftpboot but tftp then run this instead",
-				c.ubiFlash("tftp "+la+" "+ubi, false))
+			fw = "run srcmmc; " + fw
 		}
+		text = append(text, fw)
 		return append(text, "reset")
 	}
 	if c.split {

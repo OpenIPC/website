@@ -42,13 +42,13 @@ const (
 )
 
 // The UBI-only NAND layout, for the SoCs whose catalogue entry names a NAND
-// bootloader (catalogue.SoC.UBINand): u-boot-xmedia's
+// bootloader (catalogue.SoC.UBINand): OpenIPC U-Boot's
 // mtdparts=<hinand|nand>:768k(boot),256k(env),-(ubi). The kernel is a FIT
-// volume inside the one UBI device, so there is no raw kernel partition, no
-// uknand/urnand pair and no `run setnand` -- the bootloader's own mtdparts is
-// already the layout, and rootfs.ubi.<board> (volumes rootfs, with the kernel
-// in its /boot, and rootfs_data) is the only file an install writes. The UBI region runs to the
-// end of the chip, whatever its size: it is erased by name (ubiFlash).
+// inside the rootfs volume, so there is no raw kernel partition, no
+// uknand/urnand pair and no `run setnand`: the U-Boot step installs OpenIPC's
+// NAND U-Boot, and the install is its `run fwupd`, which writes
+// rootfs.ubifs.<board> into the rootfs volume and makes rootfs_data. A full
+// image (the programmer's) is written whole instead (ubiFlash).
 const (
 	ubiBootSize = "0xc0000"
 )
@@ -297,7 +297,10 @@ func (c *camera) layoutCommands() []string {
 }
 
 func (c *camera) bootloaderVariables() []string {
-	if c.ubi() || c.scansLayout() || c.split {
+	if c.ubi() {
+		return []string{"fwupd"}
+	}
+	if c.scansLayout() || c.split {
 		// None of the install is a bootloader macro here, so the page has no
 		// uknand, urnand or setnand to point at `printenv` for.
 		return []string{}
