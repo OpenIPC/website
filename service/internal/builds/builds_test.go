@@ -82,6 +82,7 @@ func TestValidate(t *testing.T) {
 		"alias to itself":       func(p *Payload) { p.Aliases["x"] = "x" },
 		"alias ending in -":     func(p *Payload) { p.Aliases["nt98332-"] = "nt98332" },
 		"alias with --":         func(p *Payload) { p.Aliases["nt98332--a64"] = "nt98332" },
+		"hyphenated model":      func(p *Payload) { p.Aliases["nt98332"] = "nt98332-a64" },
 		"report schema 2":       func(p *Payload) { p.Platforms[0].Sizes.Schema = 2 },
 		"duplicate platform":    func(p *Payload) { p.Platforms = append(p.Platforms, p.Platforms[0]) },
 		"tarball in uboot push": func(p *Payload) { p.Source = "uboot" },
