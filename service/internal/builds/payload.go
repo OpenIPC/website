@@ -121,7 +121,7 @@ var (
 	shaShape     = regexp.MustCompile(`^[0-9a-f]{40}$`)
 	sha256Shape  = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	assetShape   = regexp.MustCompile(`^[A-Za-z0-9._+-]{1,200}$`)
-	chipShape    = regexp.MustCompile(`^[a-z0-9]+$`)
+	chipShape    = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 	symbolShape  = regexp.MustCompile(`^[A-Z0-9_]{1,200}$`)
 	firmwareName = regexp.MustCompile(`^openipc\.([a-z0-9._]+?)-(nor|nand|emmc|sd)-([a-z0-9]+)\.tgz$`)
 	ubootName    = regexp.MustCompile(`^(u-boot|boot)-[A-Za-z0-9._+-]+\.bin$`)
@@ -186,6 +186,9 @@ func (p *Payload) Validate() error {
 			return fmt.Errorf("a uboot push carries u-boot-*.bin and boot-*.bin only, not %q", a.Name)
 		}
 	}
+	// A chip id may carry a hyphen of its own: nt98332-a64, the AArch64
+	// NA51103 id older cameras still report, is an alias of nt98332 since
+	// OpenIPC/firmware#3198, and firmware's soc_aliases.py reads it so.
 	for chip, model := range p.Aliases {
 		if !chipShape.MatchString(chip) || !chipShape.MatchString(model) || chip == model {
 			return fmt.Errorf("alias %q -> %q is not two different chip names", chip, model)

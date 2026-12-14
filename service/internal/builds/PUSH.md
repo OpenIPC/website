@@ -95,7 +95,8 @@ The `source` field in the body must match the repository that pushed it:
   - for uboot, `u-boot-*.bin` and `boot-*.bin`.
   `sha256` is lower-case hex of the file.
 - `aliases`: `BR2_OPENIPC_SOC_ALIASES` from the defconfigs, mapping chip to
-  model. Optional for builder and uboot.
+  model. A chip id is lower-case letters and digits, and may carry hyphens
+  of its own (`nt98332-a64`). Optional for builder and uboot.
 - `platforms`: one entry per board and variant that built.
   - `sizes` is `size_report.py`'s document exactly as written. It may be
     missing when the size report failed; the platform is still listed.
