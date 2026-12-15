@@ -320,11 +320,11 @@ func TestHandler(t *testing.T) {
 	}
 }
 
-// The UBI-only NAND layout (hi3516ev300 and the other u-boot-xmedia SoCs):
-// the NAND bootloader into a 768 KiB boot partition, rootfs.ubi alone into
-// the UBI region with write.trimffs, the full image with write.trimffs too,
-// and no bootloader macro anywhere -- the NAND bootloader defines no
-// uknand/urnand/setnand. A SoC still on the split layout keeps all of that.
+// The UBI-only NAND layout (hi3516ev300 and the other HiSilicon/Goke NAND
+// SoCs): the NAND bootloader into a 768 KiB boot partition, then its `run
+// fwupd`, which writes rootfs.ubifs into the rootfs volume; the full image
+// with write.trimffs; and no uknand/urnand/setnand -- OpenIPC's NAND U-Boot
+// defines none. A SoC still on the split layout keeps those.
 func TestUBINandLines(t *testing.T) {
 	cat, idx := inputs(t)
 	d := decode(t, Document(cat.SoC("hi3516ev300"), idx))
@@ -350,8 +350,8 @@ func TestUBINandLines(t *testing.T) {
 			continue
 		}
 		seen++
-		if v := c["bootloader_variables"].([]any); len(v) != 0 || c["layout_commands"] != false {
-			t.Errorf("NAND advertises bootloader macros %v (layout_commands %v)", v, c["layout_commands"])
+		if v := c["bootloader_variables"].([]any); len(v) != 1 || v[0] != "fwupd" || c["layout_commands"] != false {
+			t.Errorf("NAND bootloader macros %v (layout_commands %v), want [fwupd]", v, c["layout_commands"])
 		}
 		uboot := block(c, "flashing_uboot")
 		if !strings.Contains(uboot, "u-boot-hi3516ev300-nand.bin && nand erase 0x0 0xc0000 && nand write 0x42000000 0x0 0xc0000") ||
@@ -359,9 +359,9 @@ func TestUBINandLines(t *testing.T) {
 			t.Errorf("U-Boot block:\n%s", uboot)
 		}
 		linux := block(c, "flashing_linux")
-		// Erased by name, to the end of the chip whatever its size.
-		if !strings.Contains(linux, "rootfs.ubi.hi3516ev300 && nand erase.part ubi && "+
-			"nand write.trimffs 0x42000000 ubi ${filesize}") || strings.Contains(linux, "0x7f00000") {
+		// OpenIPC U-Boot's own install: rootfs.ubifs into the rootfs volume.
+		if !strings.Contains(linux, "setenv urfile rootfs.ubifs.hi3516ev300; run fwupd") ||
+			strings.Contains(linux, "rootfs.ubi.") || strings.Contains(linux, "nand erase") {
 			t.Errorf("Linux block:\n%s", linux)
 		}
 		full := block(c, "flashing_everything")
@@ -451,6 +451,9 @@ func TestV510InstallsTheV500Build(t *testing.T) {
 		all := strings.Join(lines, "\n")
 		if strings.Contains(all, "gk7205v510") || !strings.Contains(all, "gk7205v500") {
 			t.Errorf("%s install does not use the gk7205v500 build:\n%s", ft, all)
+		}
+		if strings.HasPrefix(ft, "nand") && !strings.Contains(all, "setenv urfile rootfs.ubifs.gk7205v500") {
+			t.Errorf("%s install does not name the gk7205v500 rootfs.ubifs:\n%s", ft, all)
 		}
 		if strings.HasPrefix(ft, "nor") && !strings.Contains(all, "firmware.bin.gk7205v500") {
 			t.Errorf("%s install is not the split image:\n%s", ft, all)

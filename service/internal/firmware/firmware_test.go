@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sync"
 	"sync/atomic"
@@ -401,12 +402,12 @@ func TestLimiterCountsBuildsPerAddress(t *testing.T) {
 	}
 }
 
-// The UBI-only NAND image (hi3516ev300 and the other u-boot-xmedia SoCs): the
-// NAND bootloader at 0, rootfs.ubi -- the whole UBI device, kernel volume
-// included -- at 0x100000, nothing of the tarball's uImage, erased flash in
-// between, and the image ending at the UBI image rounded up to a page. A
-// bootloader past the 768 KiB boot partition is refused, not written into the
-// env.
+// The UBI-only NAND image (hi3516ev300 and the other HiSilicon/Goke NAND
+// SoCs): the NAND bootloader at 0, the UBI device made from rootfs.ubifs at
+// 0x100000, nothing of the tarball's uImage, erased flash in between, and the
+// image ending at the UBI image rounded up to a page. A bootloader past the
+// 768 KiB boot partition is refused, not written into the env. ubinize is
+// stood in for: TestUbinize runs the tool.
 func TestUBINandImage(t *testing.T) {
 	cat := loadCatalogue(t)
 	soc := cat.SoC("hi3516ev300")
@@ -418,7 +419,19 @@ func TestUBINandImage(t *testing.T) {
 	releases := &Releases{Root: filepath.Join(dir, "rel")}
 	images := &Images{Root: filepath.Join(dir, "img"), Releases: releases}
 	uboot := synthetic("uboot-nand", 300_000)
-	ubi := synthetic("ubi", 3_000_001) // not a whole page: the image rounds up
+	ubifs := synthetic("ubifs", 2_000_000)
+	// The stand-in's UBI image: a header and the UBIFS, not a whole page, so
+	// the image rounds up
+	ubi := append([]byte("UBI#stand-in!"), ubifs...)
+	saved := ubinize
+	t.Cleanup(func() { ubinize = saved })
+	ubinize = func(_ context.Context, in, out string) error {
+		b, err := os.ReadFile(in)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(out, append([]byte("UBI#stand-in!"), b...), 0o644)
+	}
 	kernel := synthetic("kernel", 1_500_000)
 	build := func(bootloader []byte) (string, error) {
 		idx := &Index{assets: map[string]Asset{}, builds: map[[2]string][]string{}}
@@ -434,7 +447,7 @@ func TestUBINandImage(t *testing.T) {
 		put(soc.UBootNANDFilename, bootloader)
 		put("openipc."+board+"-nand-lite.tgz", tgz(t, [][2]any{
 			{"fitImage." + board, kernel}, {"uImage." + board, kernel},
-			{"rootfs.ubifs." + board, synthetic("ubifs", 2_000_000)}, {"rootfs.ubi." + board, ubi}}))
+			{"rootfs.ubifs." + board, ubifs}}))
 		spec, err := NewSpec(soc, "nand", "lite", 0, 0)
 		if err != nil {
 			t.Fatal(err)
@@ -443,7 +456,7 @@ func TestUBINandImage(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if in.UBoot.Name != soc.UBootNANDFilename || in.Kernel != "" || in.Rootfs != "rootfs.ubi."+board {
+		if in.UBoot.Name != soc.UBootNANDFilename || in.Kernel != "" || in.Rootfs != "rootfs.ubifs."+board {
 			t.Fatalf("resolved %s, kernel %q, rootfs %q", in.UBoot.Name, in.Kernel, in.Rootfs)
 		}
 		return images.Build(context.Background(), in)
@@ -461,8 +474,11 @@ func TestUBINandImage(t *testing.T) {
 	if !bytes.Equal(data[:len(uboot)], uboot) {
 		t.Error("the NAND bootloader is not at 0")
 	}
+	if left, _ := filepath.Glob(filepath.Join(images.Root, ".tmp-*")); len(left) != 0 {
+		t.Errorf("scratch files left behind: %v", left)
+	}
 	if !bytes.Equal(data[0x100000:end], ubi) {
-		t.Error("rootfs.ubi is not at 0x100000")
+		t.Error("the UBI image of rootfs.ubifs is not at 0x100000")
 	}
 	if bytes.Contains(data, kernel[:64]) {
 		t.Error("the image carries the tarball's kernel outside the UBI image")
@@ -493,5 +509,68 @@ func TestNANDImageRefusedWithANORBootloader(t *testing.T) {
 	var invalid ErrInvalid
 	if _, err := NewSpec(soc, "nand", "ultimate", 0, 0); !errors.As(err, &invalid) {
 		t.Errorf("NewSpec: %v, want ErrInvalid", err)
+	}
+}
+
+// The UBI image the real ubinize makes of a rootfs.ubifs: erase blocks of
+// 128 KiB, each starting with a UBI erase-counter header, and the image
+// carrying the UBIFS (a UBIFS image's LEBs, written whole). Skipped where
+// mtd-utils is not installed, except in CI.
+func TestUbinize(t *testing.T) {
+	if _, err := exec.LookPath(ubinizeBin); err != nil {
+		if os.Getenv("CI") != "" {
+			t.Fatal("mtd-utils is not installed, and CI is set")
+		}
+		t.Skip("mtd-utils is not installed")
+	}
+	dir := t.TempDir()
+	in, out := filepath.Join(dir, "rootfs.ubifs"), filepath.Join(dir, "rootfs.ubi")
+	ubifs := synthetic("ubifs", 3*0x1f000)
+	if err := os.WriteFile(in, ubifs, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := ubinize(context.Background(), in, out); err != nil {
+		t.Fatal(err)
+	}
+	ubi, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ubi) == 0 || len(ubi)%0x20000 != 0 {
+		t.Fatalf("%d bytes, not whole 128 KiB erase blocks", len(ubi))
+	}
+	for off := 0; off < len(ubi); off += 0x20000 {
+		if string(ubi[off:off+4]) != "UBI#" {
+			t.Fatalf("erase block at 0x%x has no erase-counter header", off)
+		}
+	}
+	if !bytes.Contains(ubi, ubifs[:0x1f000]) {
+		t.Error("the UBI image does not carry the UBIFS")
+	}
+}
+
+// A ubinize that does not finish is killed when the build's deadline ends,
+// so it cannot hold the build, its claim and its scratch files past it.
+func TestUbinizeKilledAtTheDeadline(t *testing.T) {
+	dir := t.TempDir()
+	stuck := filepath.Join(dir, "ubinize")
+	if err := os.WriteFile(stuck, []byte("#!/bin/sh\nexec sleep 60\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	saved := ubinizeBin
+	t.Cleanup(func() { ubinizeBin = saved })
+	ubinizeBin = stuck
+	in := filepath.Join(dir, "rootfs.ubifs")
+	if err := os.WriteFile(in, synthetic("ubifs", 4096), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	if err := ubinize(ctx, in, filepath.Join(dir, "rootfs.ubi")); err == nil {
+		t.Fatal("a ubinize past the deadline succeeded")
+	}
+	if d := time.Since(start); d > 10*time.Second {
+		t.Errorf("ubinize returned after %s, not at the deadline", d)
 	}
 }
