@@ -218,7 +218,7 @@ func (im *Images) Build(ctx context.Context, in Inputs) (string, error) {
 		if err != nil {
 			return nil, err
 		}
-		if err := im.assemble(in, ubootPath, linuxPath, path); err != nil {
+		if err := im.assemble(bctx, in, ubootPath, linuxPath, path); err != nil {
 			return nil, err
 		}
 		if err := writeInputs(path, in); err != nil {
@@ -244,7 +244,7 @@ type extent struct{ from, to int64 }
 // carries each member's size, so a member that would overrun its partition is
 // refused before any of its bytes are copied, and no member is ever held in
 // memory. Everything no member covers is 0xFF -- erased flash, not zeros.
-func (im *Images) assemble(in Inputs, ubootPath, linuxPath, dest string) error {
+func (im *Images) assemble(ctx context.Context, in Inputs, ubootPath, linuxPath, dest string) error {
 	s := in.Spec
 	parts := s.parts(in.Kernel, in.Rootfs)
 	filename := s.Filename()
@@ -292,7 +292,7 @@ func (im *Images) assemble(in Inputs, ubootPath, linuxPath, dest string) error {
 	for _, p := range members {
 		want[p.member] = p
 	}
-	sizes, present, err := im.streamMembers(linuxPath, want, f, fits)
+	sizes, present, err := im.streamMembers(ctx, linuxPath, want, f, fits)
 	if err != nil {
 		return err
 	}
@@ -348,7 +348,7 @@ func kernelFitsRead(f *os.File, p part, read int64, filename string) error {
 
 // streamMembers reads the tarball once, front to back, copying each wanted
 // member to its partition as it passes.
-func (im *Images) streamMembers(path string, want map[string]part, dst *os.File,
+func (im *Images) streamMembers(ctx context.Context, path string, want map[string]part, dst *os.File,
 	fits func(part, int64) error) (map[string]int64, []string, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -395,7 +395,7 @@ func (im *Images) streamMembers(path string, want map[string]part, dst *os.File,
 			}
 		}
 		if p.ubinize {
-			n, err := ubinizeMember(tr, im.Root, dst, p, fits)
+			n, err := ubinizeMember(ctx, tr, im.Root, dst, p, fits)
 			if err != nil {
 				return nil, nil, err
 			}

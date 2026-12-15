@@ -42,12 +42,12 @@ jobs:
 
       # The keyframe and variants tests decode with ffmpeg, as the service does
       # in its image; the crash symbolizer's unwind with gdb-multiarch and
-      # unpack firmware with unsquashfs. They fail rather than skip when CI is
-      # set and one is missing.
-      - name: Install ffmpeg, gdb-multiarch and squashfs-tools
+      # unpack firmware with unsquashfs; NAND images are made with ubinize.
+      # They fail rather than skip when CI is set and one is missing.
+      - name: Install ffmpeg, gdb-multiarch, mtd-utils and squashfs-tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg gdb-multiarch squashfs-tools
+          sudo apt-get install -y --no-install-recommends ffmpeg gdb-multiarch mtd-utils squashfs-tools
 
       # --- the Go service (#287) ---------------------------------------------
       - uses: actions/setup-go@v5

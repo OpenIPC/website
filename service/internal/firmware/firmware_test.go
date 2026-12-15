@@ -425,7 +425,7 @@ func TestUBINandImage(t *testing.T) {
 	ubi := append([]byte("UBI#stand-in!"), ubifs...)
 	saved := ubinize
 	t.Cleanup(func() { ubinize = saved })
-	ubinize = func(in, out string) error {
+	ubinize = func(_ context.Context, in, out string) error {
 		b, err := os.ReadFile(in)
 		if err != nil {
 			return err
@@ -474,6 +474,9 @@ func TestUBINandImage(t *testing.T) {
 	if !bytes.Equal(data[:len(uboot)], uboot) {
 		t.Error("the NAND bootloader is not at 0")
 	}
+	if left, _ := filepath.Glob(filepath.Join(images.Root, ".tmp-*")); len(left) != 0 {
+		t.Errorf("scratch files left behind: %v", left)
+	}
 	if !bytes.Equal(data[0x100000:end], ubi) {
 		t.Error("the UBI image of rootfs.ubifs is not at 0x100000")
 	}
@@ -512,10 +515,13 @@ func TestNANDImageRefusedWithANORBootloader(t *testing.T) {
 // The UBI image the real ubinize makes of a rootfs.ubifs: erase blocks of
 // 128 KiB, each starting with a UBI erase-counter header, and the image
 // carrying the UBIFS (a UBIFS image's LEBs, written whole). Skipped where
-// mtd-utils is not installed.
+// mtd-utils is not installed, except in CI.
 func TestUbinize(t *testing.T) {
 	if _, err := exec.LookPath(ubinizeBin); err != nil {
-		t.Skip("no ubinize (mtd-utils)")
+		if os.Getenv("CI") != "" {
+			t.Fatal("mtd-utils is not installed, and CI is set")
+		}
+		t.Skip("mtd-utils is not installed")
 	}
 	dir := t.TempDir()
 	in, out := filepath.Join(dir, "rootfs.ubifs"), filepath.Join(dir, "rootfs.ubi")
@@ -523,7 +529,7 @@ func TestUbinize(t *testing.T) {
 	if err := os.WriteFile(in, ubifs, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := ubinize(in, out); err != nil {
+	if err := ubinize(context.Background(), in, out); err != nil {
 		t.Fatal(err)
 	}
 	ubi, err := os.ReadFile(out)
@@ -540,5 +546,31 @@ func TestUbinize(t *testing.T) {
 	}
 	if !bytes.Contains(ubi, ubifs[:0x1f000]) {
 		t.Error("the UBI image does not carry the UBIFS")
+	}
+}
+
+// A ubinize that does not finish is killed when the build's deadline ends,
+// so it cannot hold the build, its claim and its scratch files past it.
+func TestUbinizeKilledAtTheDeadline(t *testing.T) {
+	dir := t.TempDir()
+	stuck := filepath.Join(dir, "ubinize")
+	if err := os.WriteFile(stuck, []byte("#!/bin/sh\nexec sleep 60\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	saved := ubinizeBin
+	t.Cleanup(func() { ubinizeBin = saved })
+	ubinizeBin = stuck
+	in := filepath.Join(dir, "rootfs.ubifs")
+	if err := os.WriteFile(in, synthetic("ubifs", 4096), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	if err := ubinize(ctx, in, filepath.Join(dir, "rootfs.ubi")); err == nil {
+		t.Fatal("a ubinize past the deadline succeeded")
+	}
+	if d := time.Since(start); d > 10*time.Second {
+		t.Errorf("ubinize returned after %s, not at the deadline", d)
 	}
 }
