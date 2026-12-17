@@ -17,6 +17,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-gm8135-nor.bin
+  nor_split: true
   linux_filename: openipc.gm8135-nor-lite.tgz
   notes: ''
   urlname: gm8135
@@ -30,6 +31,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-gm8136-nor.bin
+  nor_split: true
   linux_filename: openipc.gm8136-nor-lite.tgz
   notes: ''
   urlname: gm8136

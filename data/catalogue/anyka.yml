@@ -17,6 +17,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-ak3918ev300-nor.bin
+  nor_split: true
   linux_filename: openipc.ak3916ev300-nor-lite.tgz
   notes: ''
   urlname: ak3916ev300
@@ -30,6 +31,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-ak3916ev300-nor.bin
+  nor_split: true
   linux_filename: openipc.ak3918ev200-nor-lite.tgz
   notes: ''
   urlname: ak3916ev301
@@ -71,6 +73,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-ak3918ev200-nor.bin
+  nor_split: true
   linux_filename: openipc.ak3918ev200-nor-lite.tgz
   notes: ''
   urlname: ak3918ev200
@@ -84,6 +87,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-ak3918ev300-nor.bin
+  nor_split: true
   linux_filename: openipc.ak3918ev300-nor-lite.tgz
   notes: ''
   urlname: ak3918ev300
@@ -111,6 +115,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-ak3918ev330-nor.bin
+  nor_split: true
   linux_filename: openipc.ak3918ev330-nor-lite.tgz
   notes: ''
   urlname: ak3918ev330
@@ -124,6 +129,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-ak3919ev300-nor.bin
+  nor_split: true
   linux_filename: openipc.ak3918ev300-nor-lite.tgz
   notes: 'AnyCloud39EV300 with 128 MiB. OpenIPC''s ak3918ev300 image runs it (BR2_OPENIPC_SOC_ALIASES), its U-Boot is its own.'
   urlname: ak3919ev300
@@ -137,6 +143,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-ak3919ev330-nor.bin
+  nor_split: true
   linux_filename: openipc.ak3918ev331-nor-lite.tgz
   notes: 'AnyCloud V500 with 128 MiB: OpenIPC''s 128 MB ak3918ev331 image runs it (BR2_OPENIPC_SOC_ALIASES, OpenIPC/firmware#2933), its U-Boot is its own.'
   urlname: ak3919ev330

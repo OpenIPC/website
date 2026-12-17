@@ -17,6 +17,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-msc313e-nor.bin
+  nor_split: true
   linux_filename: openipc.msc313e-nor-lite.tgz
   notes: ''
   urlname: msc313e
@@ -30,6 +31,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-msc316dc-nor.bin
+  nor_split: true
   linux_filename: openipc.msc316dc-nor-lite.tgz
   notes: ''
   urlname: msc316dc
@@ -43,6 +45,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-msc316dm-nor.bin
+  nor_split: true
   linux_filename: openipc.msc316dm-nor-lite.tgz
   notes: ''
   urlname: msc316dm
