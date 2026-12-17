@@ -17,6 +17,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-xm510-nor.bin
+  nor_split: true
   linux_filename: openipc.xm510-nor-lite.tgz
   notes: ''
   urlname: xm510
@@ -61,6 +62,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-xm530v200-nor.bin
+  nor_split: true
   linux_filename: openipc.xm530v200-nor-lite.tgz
   notes: 'Its U-Boot says XM550V200WX2; Xiongmai sells it as XM650V200'
   urlname: xm530v200
@@ -74,6 +76,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-xm533-nor.bin
+  nor_split: true
   linux_filename: openipc.xm533-nor-lite.tgz
   notes: 'XM530V300 in its kernel modules'
   urlname: xm533
@@ -87,6 +90,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-xm535d1-nor.bin
+  nor_split: true
   linux_filename: openipc.xm535d1-nor-lite.tgz
   notes: ''
   urlname: xm535d1
@@ -100,6 +104,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-xm535d2-nor.bin
+  nor_split: true
   linux_filename: openipc.xm535d2-nor-lite.tgz
   notes: ''
   urlname: xm535d2
@@ -113,6 +118,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-xm535w1-nor.bin
+  nor_split: true
   linux_filename: openipc.xm535w1-nor-lite.tgz
   notes: ''
   urlname: xm535w1
@@ -126,6 +132,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-xm232-nor.bin
+  nor_split: true
   linux_filename: openipc.xm232-nor-lite.tgz
   notes: ''
   urlname: xm232

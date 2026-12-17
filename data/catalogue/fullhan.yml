@@ -18,6 +18,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-fh8626v100-nor.bin
+  nor_split: true
   linux_filename: openipc.fh8626v100-nor-lite.tgz
   notes: ''
   urlname: fh8626v100
@@ -44,6 +45,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-fh8833v100-nor.bin
+  nor_split: true
   linux_filename: openipc.fh8833v100-nor-lite.tgz
   notes: ''
   urlname: fh8632v100
@@ -70,6 +72,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-fh8833v100-nor.bin
+  nor_split: true
   linux_filename: openipc.fh8833v100-nor-lite.tgz
   notes: ''
   urlname: fh8833v100
@@ -83,6 +86,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-fh8852v100-nor.bin
+  nor_split: true
   linux_filename: openipc.fh8852v100-nor-lite.tgz
   notes: ''
   urlname: fh8852v100
@@ -96,6 +100,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-fh8852v200-nor.bin
+  nor_split: true
   linux_filename: openipc.fh8852v200-nor-lite.tgz
   notes: ''
   urlname: fh8852v200
@@ -109,6 +114,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-fh8852v210-nor.bin
+  nor_split: true
   linux_filename: openipc.fh8852v210-nor-lite.tgz
   notes: ''
   urlname: fh8852v210
@@ -122,6 +128,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-fh8856v100-nor.bin
+  nor_split: true
   linux_filename: openipc.fh8856v100-nor-lite.tgz
   notes: ''
   urlname: fh8856v100
@@ -135,6 +142,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-fh8856v200-nor.bin
+  nor_split: true
   linux_filename: openipc.fh8856v200-nor-lite.tgz
   notes: ''
   urlname: fh8856v200
@@ -148,6 +156,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-fh8856v210-nor.bin
+  nor_split: true
   linux_filename: openipc.fh8856v210-nor-lite.tgz
   notes: ''
   urlname: fh8856v210
@@ -161,6 +170,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-fh8858v200-nor.bin
+  nor_split: true
   linux_filename: openipc.fh8858v200-nor-lite.tgz
   notes: ''
   urlname: fh8858v200
@@ -174,6 +184,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-fh8858v210-nor.bin
+  nor_split: true
   linux_filename: openipc.fh8858v210-nor-lite.tgz
   notes: ''
   urlname: fh8858v210
