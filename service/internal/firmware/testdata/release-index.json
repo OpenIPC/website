@@ -807,12 +807,6 @@
       "updated_at": "2026-10-17T17:29:46Z",
       "release": "latest"
     },
-    "u-boot-gk7202v300-universal.bin": {
-      "size": 249483,
-      "digest": "sha256:b34886828dd1f91f08ffe6ff531e775727594f69826cf9aaf54ba21afea3a7e0",
-      "updated_at": "2026-09-16T11:52:45Z",
-      "release": "latest"
-    },
     "u-boot-gk7205v200-nand.bin": {
       "size": 325529,
       "digest": "sha256:e32ae464dfda75926b6ab05ca265f563ac905f2af9a2bce11f89902476bb006c",
@@ -825,12 +819,6 @@
       "updated_at": "2026-10-17T17:29:50Z",
       "release": "latest"
     },
-    "u-boot-gk7205v200-universal.bin": {
-      "size": 253915,
-      "digest": "sha256:b075d4da346be94c22673fa0e8b0119c5541294831023a3b4e2fb210490d80c0",
-      "updated_at": "2026-09-16T11:52:47Z",
-      "release": "latest"
-    },
     "u-boot-gk7205v300-nand.bin": {
       "size": 326213,
       "digest": "sha256:66f278812aac69a8f945f9f4f79f04eea7072282c48fd34261afa2f2c17af9b0",
@@ -841,12 +829,6 @@
       "size": 222885,
       "digest": "sha256:32ea1a426127a05b3f9c32ce67b926bd62030f8f05638cd2f5b823c375347fbd",
       "updated_at": "2026-10-17T17:29:53Z",
-      "release": "latest"
-    },
-    "u-boot-gk7205v300-universal.bin": {
-      "size": 257243,
-      "digest": "sha256:87ab3ad1208ca9676455dfff383fc553290b361d62807df220fbe9dbdd9c3180",
-      "updated_at": "2026-09-16T11:52:49Z",
       "release": "latest"
     },
     "u-boot-gk7205v500-nand.bin": {
@@ -909,46 +891,16 @@
       "updated_at": "2026-10-17T17:30:08Z",
       "release": "latest"
     },
-    "u-boot-gk7605v100-universal.bin": {
-      "size": 253611,
-      "digest": "sha256:a881114e9e6882030551854b742a6c3d963f25fecd66b60f12215e200fa1d5c7",
-      "updated_at": "2026-09-16T11:52:51Z",
-      "release": "latest"
-    },
-    "u-boot-hi3516av100-universal.bin": {
-      "size": 123168,
-      "digest": "sha256:a5d8e3728002a14517d76aedf59eb78a5d90670576766cb4a98215af8cf218d4",
-      "updated_at": "2026-05-08T12:00:23Z",
-      "release": "latest"
-    },
-    "u-boot-hi3516av200-universal.bin": {
-      "size": 199288,
-      "digest": "sha256:aba6e775eb415c33b9ac7a79064ff7eb0531e0e3a927d926d670f812721cac97",
-      "updated_at": "2026-05-08T12:05:10Z",
-      "release": "latest"
-    },
     "u-boot-hi3516av300-emmc.bin": {
       "size": 209579,
       "digest": "sha256:64ef9edeb0ad65a63395cd041dc58a1865c0cb095ec3bc755539f816c8ff15b1",
       "updated_at": "2026-05-16T17:32:41Z",
       "release": "latest"
     },
-    "u-boot-hi3516av300-universal.bin": {
-      "size": 248759,
-      "digest": "sha256:dcf7fc49fab08dfb85b8321158262f36c3d46b3a1a7c0fb36ef529d912c1966d",
-      "updated_at": "2026-05-16T17:32:40Z",
-      "release": "latest"
-    },
     "u-boot-hi3516cv100-nor.bin": {
       "size": 140000,
       "digest": "sha256:2ac5b95b76d7805e4ed5b44b25d8e5fa965d894166a3ca75f6597f4aea15d5df",
       "updated_at": "2026-11-17T08:26:21Z",
-      "release": "latest"
-    },
-    "u-boot-hi3516cv100-universal.bin": {
-      "size": 232920,
-      "digest": "sha256:fdc84421ab631a076faa32f06f78ec896a958a59dcda178261ed7f213baa3dca",
-      "updated_at": "2026-05-08T12:00:43Z",
       "release": "latest"
     },
     "u-boot-hi3516cv200-recovery.bin": {
@@ -963,12 +915,6 @@
       "updated_at": "2026-11-17T08:26:21Z",
       "release": "latest"
     },
-    "u-boot-hi3516cv200-universal.bin": {
-      "size": 133407,
-      "digest": "sha256:81abfd7b9fbf7794b33a83daa3a0a53e338af624c18244af24ca8081b91805e9",
-      "updated_at": "2026-08-27T10:55:39Z",
-      "release": "latest"
-    },
     "u-boot-hi3516cv300-nand.bin": {
       "size": 228688,
       "digest": null,
@@ -979,24 +925,6 @@
       "size": 141888,
       "digest": null,
       "updated_at": "2026-10-21T15:06:15Z",
-      "release": "latest"
-    },
-    "u-boot-hi3516cv300-universal.bin": {
-      "size": 131852,
-      "digest": "sha256:5b482f91e6095ede8b6ab082844c714180e63cb5c55dab3ebcf4a404f2e86a80",
-      "updated_at": "2026-05-08T12:05:12Z",
-      "release": "latest"
-    },
-    "u-boot-hi3516cv500-universal.bin": {
-      "size": 248759,
-      "digest": "sha256:3292e33219c93fa4b911f5f50c49044ef8acdd89499eb85313127dfe49ee859b",
-      "updated_at": "2026-05-16T17:32:38Z",
-      "release": "latest"
-    },
-    "u-boot-hi3516dv100-universal.bin": {
-      "size": 123140,
-      "digest": "sha256:8a9a13b98fd15b1b8b6273cb7aca3d9074c2a96fb94473ca990f0f455ad8a23b",
-      "updated_at": "2026-05-08T12:00:24Z",
       "release": "latest"
     },
     "u-boot-hi3516dv200-nand.bin": {
@@ -1011,28 +939,10 @@
       "updated_at": "2026-09-24T00:00:00Z",
       "release": "latest"
     },
-    "u-boot-hi3516dv200-universal.bin": {
-      "size": 234627,
-      "digest": null,
-      "updated_at": "2023-03-22T13:30:40Z",
-      "release": "latest"
-    },
-    "u-boot-hi3516dv300-universal.bin": {
-      "size": 248759,
-      "digest": "sha256:f71b1e34033e71b4a58c243f669678fd5e868cbeb0e2dfbb86ef9ddfec4457eb",
-      "updated_at": "2026-05-16T17:32:39Z",
-      "release": "latest"
-    },
     "u-boot-hi3516ev100-nor.bin": {
       "size": 141772,
       "digest": null,
       "updated_at": "2026-10-21T05:38:13Z",
-      "release": "latest"
-    },
-    "u-boot-hi3516ev100-universal.bin": {
-      "size": 131856,
-      "digest": "sha256:9bc6d8080e9a451bc2d20dd212df4ed7884080bc237aac4027b952cc2d52b3fd",
-      "updated_at": "2026-05-08T12:05:13Z",
       "release": "latest"
     },
     "u-boot-hi3516ev200-nand.bin": {
@@ -1047,12 +957,6 @@
       "updated_at": "2026-09-24T00:00:00Z",
       "release": "latest"
     },
-    "u-boot-hi3516ev200-universal.bin": {
-      "size": 234599,
-      "digest": "sha256:da7c54c1b8aa3295507637844a539f877d4860d4f387c9203e7f2bf1209ceccf",
-      "updated_at": "2026-05-08T12:00:45Z",
-      "release": "latest"
-    },
     "u-boot-hi3516ev300-nand.bin": {
       "size": 301631,
       "digest": null,
@@ -1065,13 +969,7 @@
       "updated_at": "2026-09-24T00:00:00Z",
       "release": "latest"
     },
-    "u-boot-hi3516ev300-universal.bin": {
-      "size": 236195,
-      "digest": "sha256:6a54ad5a2b5ab5a604679f7711b3aee223dd52df2a008c6d9dbae9554583dcfd",
-      "updated_at": "2026-05-08T12:00:47Z",
-      "release": "latest"
-    },
-    "u-boot-hi3518av100-universal.bin": {
+    "u-boot-hi3518av100-nor.bin": {
       "size": 232920,
       "digest": "sha256:365feb833458e053707f10a5974b2f55f3640b44b56e2decf3529815248a4b68",
       "updated_at": "2026-05-08T12:00:44Z",
@@ -1083,25 +981,13 @@
       "updated_at": "2026-11-17T08:26:21Z",
       "release": "latest"
     },
-    "u-boot-hi3518cv100-universal.bin": {
-      "size": 182500,
-      "digest": "sha256:8a853f7cfcec72f50417dce35c8b3e85efb2f0248f7a4443616d9de6a419172a",
-      "updated_at": "2026-05-08T12:00:46Z",
-      "release": "latest"
-    },
-    "u-boot-hi3518ev100-universal.bin": {
-      "size": 182580,
-      "digest": "sha256:2fb33fd53449a6c57365bba4a7cec07cc2963f7941c341040cc28972fe67e9db",
-      "updated_at": "2026-05-08T12:00:48Z",
-      "release": "latest"
-    },
     "u-boot-hi3518ev200-ddr3-recovery.bin": {
       "size": 127299,
       "digest": "sha256:069f001dd4c0f106bb50a8673d5f10fd024c40b3de2cf971bd8675b27e54bf73",
       "updated_at": "2026-08-27T10:55:37Z",
       "release": "latest"
     },
-    "u-boot-hi3518ev200-ddr3-universal.bin": {
+    "u-boot-hi3518ev200-ddr3-nor.bin": {
       "size": 133443,
       "digest": "sha256:7078b022956ed0eb35b4edf0b4c384220de2ad83a3a9c2087d98bcdb83196219",
       "updated_at": "2026-08-27T10:55:36Z",
@@ -1111,12 +997,6 @@
       "size": 127291,
       "digest": "sha256:1e5af89edd8a9214814dc2ffd743a1079d8816fa1a76eca1208712345b470882",
       "updated_at": "2026-08-27T10:55:34Z",
-      "release": "latest"
-    },
-    "u-boot-hi3518ev200-universal.bin": {
-      "size": 133435,
-      "digest": "sha256:cd6e9afcb9696f766f2a0ab023e7d693642919e89eb447e9f15f6b6c11f3665e",
-      "updated_at": "2026-08-27T10:55:33Z",
       "release": "latest"
     },
     "u-boot-hi3518ev300-nand.bin": {
@@ -1129,36 +1009,6 @@
       "size": 236099,
       "digest": null,
       "updated_at": "2026-09-24T00:00:00Z",
-      "release": "latest"
-    },
-    "u-boot-hi3518ev300-universal.bin": {
-      "size": 236099,
-      "digest": "sha256:1ccbbebe2b1214b24d6386a1e795a26e74d233cfe64b351987b3f909d8dad2b1",
-      "updated_at": "2026-05-08T12:00:48Z",
-      "release": "latest"
-    },
-    "u-boot-hi3519v101-universal.bin": {
-      "size": 199272,
-      "digest": "sha256:92976e7d68eae100636ba4e82bacf8f8007128d74ec19d8e60c860110dd52576",
-      "updated_at": "2026-05-08T12:05:11Z",
-      "release": "latest"
-    },
-    "u-boot-hi3520dv200-universal.bin": {
-      "size": 154104,
-      "digest": "sha256:fd8fb8bf32053566bf4ec56a91c0aff2a98db671bbab545c900971e8ff163f3e",
-      "updated_at": "2026-05-17T13:35:24Z",
-      "release": "latest"
-    },
-    "u-boot-hi3536cv100-universal.bin": {
-      "size": 244728,
-      "digest": "sha256:310ad9e7d8a50d117276bb36196cfe4118219c11566e1647d54598bb6b7cd7e6",
-      "updated_at": "2026-05-09T11:04:08Z",
-      "release": "latest"
-    },
-    "u-boot-hi3536dv100-universal.bin": {
-      "size": 245136,
-      "digest": "sha256:ec857859a38079a7eb9b696b6f5b8bfcffbbff0c9b4454ee84b2ea5955ec3c9c",
-      "updated_at": "2026-05-09T16:08:09Z",
       "release": "latest"
     },
     "u-boot-ssc30kd-nor.bin": {
@@ -1383,19 +1233,19 @@
       "updated_at": "2024-10-27T17:01:30Z",
       "release": "latest"
     },
-    "u-boot-t40a-universal.bin": {
+    "u-boot-t40a-nor.bin": {
       "size": 235792,
       "digest": null,
       "updated_at": "2023-04-18T17:01:58Z",
       "release": "latest"
     },
-    "u-boot-t40n-universal.bin": {
+    "u-boot-t40n-nor.bin": {
       "size": 235808,
       "digest": null,
       "updated_at": "2023-04-18T17:01:56Z",
       "release": "latest"
     },
-    "u-boot-t40xp-universal.bin": {
+    "u-boot-t40xp-nor.bin": {
       "size": 235808,
       "digest": null,
       "updated_at": "2023-04-18T17:01:54Z",
@@ -1813,6 +1663,30 @@
       "size": 201288,
       "digest": "sha256:5109dfbc58d17d8644891cda53529c6b6aed2536504aa67fe11c5d4b219e4178",
       "updated_at": "2026-12-01T03:14:50Z",
+      "release": "latest"
+    },
+    "u-boot-hi3516av100-nand.bin": {
+      "size": 200000,
+      "digest": "sha256:1bf0d23173539dc897a46f3aabb3505567caeefdf264ad0ee14dcd470865fe54",
+      "updated_at": "2026-11-17T08:26:21Z",
+      "release": "latest"
+    },
+    "u-boot-hi3516av200-nand.bin": {
+      "size": 200000,
+      "digest": "sha256:2a3b6047fa6cd257450d8c73429ed5ed2f969d70a6e43e36454073e3795dfd9b",
+      "updated_at": "2026-11-17T08:26:21Z",
+      "release": "latest"
+    },
+    "u-boot-hi3516dv100-nand.bin": {
+      "size": 200000,
+      "digest": "sha256:6553d0ddb41c3746c0874cfb31ee6d7b3451af4f1755b084d5e4b312a6af9192",
+      "updated_at": "2026-11-17T08:26:21Z",
+      "release": "latest"
+    },
+    "u-boot-hi3518ev200-nand.bin": {
+      "size": 200000,
+      "digest": "sha256:d20df78fbc4441f71cade3c4a72f31e770b490df1f47aacf43257564c03c7776",
+      "updated_at": "2026-11-17T08:26:21Z",
       "release": "latest"
     }
   },
