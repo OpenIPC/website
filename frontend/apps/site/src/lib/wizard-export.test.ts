@@ -9,8 +9,8 @@ import { describe, expect, test } from 'vitest';
 import { bootloaderFor } from './wizard-export';
 
 const split = {
-  uboot_filename: 'u-boot-hi3516av100-universal.bin',
-  bl_url: 'https://example.invalid/u-boot-hi3516av100-universal.bin',
+  uboot_filename: 'u-boot-ssc338q-nor.bin',
+  bl_url: 'https://example.invalid/u-boot-ssc338q-nor.bin',
   bootloader_published: true,
 };
 const ubi = {

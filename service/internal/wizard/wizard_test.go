@@ -324,7 +324,7 @@ func TestHandler(t *testing.T) {
 // SoCs): the NAND bootloader into a 768 KiB boot partition, then its `run
 // fwupd`, which writes rootfs.ubifs into the rootfs volume; the full image
 // with write.trimffs; and no uknand/urnand/setnand -- OpenIPC's NAND U-Boot
-// defines none. A SoC still on the split layout keeps those.
+// defines none.
 func TestUBINandLines(t *testing.T) {
 	cat, idx := inputs(t)
 	d := decode(t, Document(cat.SoC("hi3516ev300"), idx))
@@ -381,29 +381,28 @@ func TestUBINandLines(t *testing.T) {
 		t.Fatal("hi3516ev300 offers no NAND combination")
 	}
 
-	// hi3516av100's NAND is still on the older layout (boot, env, kernel,
-	// ubi), installed with its -universal U-Boot while NOR moved to the
-	// -nor.bin one: the page names that one for NAND.
 	d = decode(t, Document(cat.SoC("hi3516av100"), idx))
-	if d["uboot_nand_filename"] != "u-boot-hi3516av100-universal.bin" || d["uboot_filename"] != "u-boot-hi3516av100-nor.bin" {
+	if d["uboot_nand_filename"] != "u-boot-hi3516av100-nand.bin" || d["uboot_filename"] != "u-boot-hi3516av100-nor.bin" {
 		t.Errorf("hi3516av100 bootloaders: NOR %v, NAND %v", d["uboot_filename"], d["uboot_nand_filename"])
 	}
 	pool = d["blocks"].(map[string]any)
+	seen = 0
 	for _, raw := range d["combinations"].([]any) {
 		c := raw.(map[string]any)
 		if c["flash_type"] != "nand" {
 			continue
 		}
-		if linux := block(c, "flashing_linux"); !strings.Contains(linux, "run uknand; run urnand") {
-			t.Errorf("split-layout Linux block:\n%s", linux)
+		seen++
+		if linux := block(c, "flashing_linux"); strings.Contains(linux, "uknand") || !strings.Contains(linux, "rootfs.ubifs.hi3516av100") {
+			t.Errorf("hi3516av100 NAND Linux block:\n%s", linux)
 		}
-		if full := block(c, "flashing_everything"); strings.Contains(full, "trimffs") {
-			t.Errorf("split-layout full image block:\n%s", full)
-		}
-		if ub := block(c, "flashing_uboot"); !strings.Contains(ub, "u-boot-hi3516av100-universal.bin") {
-			t.Errorf("legacy NAND writes another bootloader:\n%s", ub)
+		if ub := block(c, "flashing_uboot"); !strings.Contains(ub, "u-boot-hi3516av100-nand.bin") {
+			t.Errorf("hi3516av100 NAND writes another bootloader:\n%s", ub)
 		}
 		break
+	}
+	if seen == 0 {
+		t.Fatal("hi3516av100 offers no NAND combination")
 	}
 }
 
@@ -630,7 +629,7 @@ func TestBuilderEditionWithoutAReportIsNotEightMegabytes(t *testing.T) {
 // image at its offset itself: those bootloaders find the layout at boot and
 // carry none of the uknor8m/urnor8m/setnor16m macros. The overlay is
 // cleared from the earliest place rootfs_data can start, before the writes.
-// SoCs still on a -universal bootloader keep the macros.
+// Ingenic's -nor.bin, its vendor's tree, keeps the macros.
 func TestScanningBootloaderNORInstall(t *testing.T) {
 	cat, _ := inputs(t)
 	cam := func(soc, ft, layout string) *camera {
@@ -687,7 +686,7 @@ func TestScanningBootloaderNORInstall(t *testing.T) {
 
 	old := cam("t40a", "nor8m", "nor8m")
 	if old.scansLayout() || !strings.Contains(strings.Join(old.flashingLinux(), "\n"), "run uknor; run urnor") {
-		t.Errorf("a -universal bootloader lost its macros: %s\n%s", old.bootloader(), strings.Join(old.flashingLinux(), "\n"))
+		t.Errorf("Ingenic's -nor.bin lost its macros: %s\n%s", old.bootloader(), strings.Join(old.flashingLinux(), "\n"))
 	}
 }
 
