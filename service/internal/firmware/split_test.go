@@ -277,6 +277,11 @@ func TestNANDNeedsANANDBootloader(t *testing.T) {
 	if !NANDInstallable(cat.SoC("ssc337de")) {
 		t.Error("SigmaStar's own -nor.bin lost its NAND install")
 	}
+	for _, slug := range []string{"t31x", "t40n"} {
+		if NANDInstallable(cat.SoC(slug)) {
+			t.Errorf("%s: openipc-ingenic's -nor.bin offered for NAND", slug)
+		}
+	}
 }
 
 // A split image is the same whatever partition layout was asked for, so it
