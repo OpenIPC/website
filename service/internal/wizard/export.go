@@ -63,10 +63,9 @@ func Document(soc *catalogue.SoC, idx *firmware.Index) []byte {
 	d.set("kernel_file", "uImage."+e.board)
 	d.set("rootfs_file", "rootfs.squashfs."+e.board)
 	d.set("bl_url", e.url(soc.UBootFilename))
-	// Only where the SoC has a NAND bootloader of its own -- the UBI-only
-	// one, or the -universal one a legacy NAND install keeps -- so every
-	// other document stays byte for byte what it was. The page offers this
-	// one for NAND and uboot_filename for NOR.
+	// Only where the SoC has a NAND bootloader of its own, the UBI-only one,
+	// so every other document stays byte for byte what it was. The page
+	// offers this one for NAND and uboot_filename for NOR.
 	if nand := soc.Bootloader("nand"); nand != soc.UBootFilename {
 		d.set("uboot_nand_filename", nand)
 		d.set("bl_nand_url", e.url(nand))

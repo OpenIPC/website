@@ -109,7 +109,7 @@ func TestParseAssetName(t *testing.T) {
 			t.Errorf("%s: %v %v", name, [3]string{b, s, e}, ok)
 		}
 	}
-	for _, name := range []string{"u-boot-gk7205v200-universal.bin", "openipc.gk7205v200-spi-lite.tgz", "sizes.gk7205v200-lite.json"} {
+	for _, name := range []string{"u-boot-gk7205v200-nor.bin", "openipc.gk7205v200-spi-lite.tgz", "sizes.gk7205v200-lite.json"} {
 		if _, _, _, ok := ParseAssetName(name); ok {
 			t.Errorf("%s parsed as a firmware tarball", name)
 		}

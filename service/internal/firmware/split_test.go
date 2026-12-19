@@ -260,8 +260,8 @@ func TestSplitEditionOfASplitSoC(t *testing.T) {
 }
 
 // A NOR-only bootloader cannot install NAND: no NAND image is made for a SoC
-// whose one U-Boot is an OpenIPC/u-boot -nor.bin, while one that keeps its
-// -universal U-Boot for NAND (uboot_nand_legacy_filename) still gets it.
+// whose one U-Boot is an OpenIPC/u-boot -nor.bin, while one with a -nand.bin
+// beside it still gets it.
 func TestNANDNeedsANANDBootloader(t *testing.T) {
 	cat := loadCatalogue(t)
 	if _, err := NewSpec(cat.SoC("hi3516cv100"), "nand", "lite", 0, 0); err == nil {
@@ -271,11 +271,16 @@ func TestNANDNeedsANANDBootloader(t *testing.T) {
 	if _, err := NewSpec(soc, "nand", "ultimate", 0, 0); err != nil {
 		t.Errorf("hi3516av100 NAND: %v", err)
 	}
-	if got := soc.Bootloader("nand"); got != "u-boot-hi3516av100-universal.bin" {
+	if got := soc.Bootloader("nand"); got != "u-boot-hi3516av100-nand.bin" {
 		t.Errorf("hi3516av100 NAND bootloader %q", got)
 	}
 	if !NANDInstallable(cat.SoC("ssc337de")) {
 		t.Error("SigmaStar's own -nor.bin lost its NAND install")
+	}
+	for _, slug := range []string{"t31x", "t40n"} {
+		if NANDInstallable(cat.SoC(slug)) {
+			t.Errorf("%s: openipc-ingenic's -nor.bin offered for NAND", slug)
+		}
 	}
 }
 
