@@ -567,6 +567,15 @@
     "nand_lite": "openipc.gm8136-nand-lite.tgz"
   },
   {
+    "urlname": "gm8138",
+    "vendor": "GrainMedia",
+    "model": "GM8138",
+    "board": "gm8138",
+    "uboot": "u-boot-gm8138-nor.bin",
+    "nor_lite": "openipc.gm8138-nor-lite.tgz",
+    "nand_lite": "openipc.gm8138-nand-lite.tgz"
+  },
+  {
     "urlname": "hi3515av100",
     "vendor": "HiSilicon",
     "model": "HI3515AV100",
@@ -768,10 +777,10 @@
     "urlname": "hi3518av100",
     "vendor": "HiSilicon",
     "model": "HI3518AV100",
-    "board": "hi3518av100",
+    "board": "hi3518cv100",
     "uboot": "u-boot-hi3518av100-nor.bin",
-    "nor_lite": "openipc.hi3518av100-nor-lite.tgz",
-    "nand_lite": "openipc.hi3518av100-nand-lite.tgz"
+    "nor_lite": "openipc.hi3518cv100-nor-lite.tgz",
+    "nand_lite": "openipc.hi3518cv100-nand-lite.tgz"
   },
   {
     "urlname": "hi3518cv100",

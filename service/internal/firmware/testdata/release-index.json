@@ -2120,6 +2120,12 @@
       "digest": "sha256:3daef6fde3207ddb98de2528d3a917a175ea9b7f36fe1d265973bb77d5f111cc",
       "updated_at": "2026-12-19T19:27:10Z",
       "release": "latest"
+    },
+    "u-boot-gm8138-nor.bin": {
+      "size": 259536,
+      "digest": "sha256:385187e5eb47ae7829da17554405ab33f99fc91663c0185e2599c1df5f33b6ea",
+      "updated_at": "2026-12-20T15:53:18Z",
+      "release": "latest"
     }
   },
   "fits": {
