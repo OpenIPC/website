@@ -5,11 +5,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -324,7 +326,7 @@ func TestHandler(t *testing.T) {
 // SoCs): the NAND bootloader into a 768 KiB boot partition, then its `run
 // fwupd`, which writes rootfs.ubifs into the rootfs volume; the full image
 // with write.trimffs; and no uknand/urnand/setnand -- OpenIPC's NAND U-Boot
-// defines none. A SoC still on the split layout keeps those.
+// defines none.
 func TestUBINandLines(t *testing.T) {
 	cat, idx := inputs(t)
 	d := decode(t, Document(cat.SoC("hi3516ev300"), idx))
@@ -381,29 +383,12 @@ func TestUBINandLines(t *testing.T) {
 		t.Fatal("hi3516ev300 offers no NAND combination")
 	}
 
-	// hi3516av100's NAND is still on the older layout (boot, env, kernel,
-	// ubi), installed with its -universal U-Boot while NOR moved to the
-	// -nor.bin one: the page names that one for NAND.
+	// hi3516av100's NAND packages carry rootfs.ubi, not the rootfs.ubifs the
+	// UBI-only install writes, so it names no -nand.bin: its NAND owners get
+	// the stock backup and restore, as NT98566's do, and no OpenIPC install.
 	d = decode(t, Document(cat.SoC("hi3516av100"), idx))
-	if d["uboot_nand_filename"] != "u-boot-hi3516av100-universal.bin" || d["uboot_filename"] != "u-boot-hi3516av100-nor.bin" {
-		t.Errorf("hi3516av100 bootloaders: NOR %v, NAND %v", d["uboot_filename"], d["uboot_nand_filename"])
-	}
-	pool = d["blocks"].(map[string]any)
-	for _, raw := range d["combinations"].([]any) {
-		c := raw.(map[string]any)
-		if c["flash_type"] != "nand" {
-			continue
-		}
-		if linux := block(c, "flashing_linux"); !strings.Contains(linux, "run uknand; run urnand") {
-			t.Errorf("split-layout Linux block:\n%s", linux)
-		}
-		if full := block(c, "flashing_everything"); strings.Contains(full, "trimffs") {
-			t.Errorf("split-layout full image block:\n%s", full)
-		}
-		if ub := block(c, "flashing_uboot"); !strings.Contains(ub, "u-boot-hi3516av100-universal.bin") {
-			t.Errorf("legacy NAND writes another bootloader:\n%s", ub)
-		}
-		break
+	if _, ok := d["uboot_nand_filename"]; ok || d["nand_stock_only"] != true {
+		t.Errorf("hi3516av100: NAND bootloader %v, nand_stock_only %v", d["uboot_nand_filename"], d["nand_stock_only"])
 	}
 }
 
@@ -495,7 +480,11 @@ func TestNANDBackupInPieces(t *testing.T) {
 		w := c.writeCmd()
 		piece0 := "${filesize}\n"
 		if w == "write.trimffs" {
-			piece0 = "0x100000 && nand write.trimffs 0x42100000 0x100000 0x700000\n" +
+			base, err := strconv.ParseUint(la, 0, 32)
+			if err != nil {
+				t.Fatalf("%s load address %q: %v", soc, la, err)
+			}
+			piece0 = "0x100000 && nand write.trimffs " + fmt.Sprintf("0x%x", base+0x100000) + " 0x100000 0x700000\n" +
 				"# if `nand bad` lists a block below 0x100000, write piece 0 like this instead:\n" +
 				"# tftpboot " + la + " " + name + "-00.bin && nand erase 0x0 0x1000000 && nand write " + la + " 0x0 ${filesize}\n"
 		}
@@ -630,9 +619,10 @@ func TestBuilderEditionWithoutAReportIsNotEightMegabytes(t *testing.T) {
 // image at its offset itself: those bootloaders find the layout at boot and
 // carry none of the uknor8m/urnor8m/setnor16m macros. The overlay is
 // cleared from the earliest place rootfs_data can start, before the writes.
-// SoCs still on a -universal bootloader keep the macros.
+// Ingenic's -nor.bin is OpenIPC/u-boot's openipc-ingenic and installs the
+// same way: no uknor/urnor, the scanned layout's offsets.
 func TestScanningBootloaderNORInstall(t *testing.T) {
-	cat, _ := inputs(t)
+	cat, idx := inputs(t)
 	cam := func(soc, ft, layout string) *camera {
 		return &camera{soc: cat.SoC(soc), board: soc, flashType: ft, layout: layout, edition: "ultimate",
 			iface: "eth", sd: "nosd", ip: ipaddr, server: serverip}
@@ -649,13 +639,30 @@ func TestScanningBootloaderNORInstall(t *testing.T) {
 			"uImage.hi3516ev300 && sf erase 0x50000 0x300000 && sf write 0x42000000 0x50000 ${filesize}",
 			"rootfs.squashfs.hi3516ev300 && sf erase 0x850000 0x7b0000 && sf erase 0x350000 0xA00000 && sf write 0x42000000 0x350000 ${filesize}",
 			"sf erase 0x850000 0x7b0000"},
+		{cam("t31x", "nor8m", "nor8m"),
+			"uImage.t31x && sf erase 0x50000 0x200000 && sf write 0x80600000 0x50000 ${filesize}",
+			"rootfs.squashfs.t31x && sf erase 0x750000 0xb0000 && sf erase 0x250000 0x500000 && sf write 0x80600000 0x250000 ${filesize}",
+			"sf erase 0x750000 0xb0000"},
+		{cam("t31x", "nor16m", "nor16m"),
+			"uImage.t31x && sf erase 0x50000 0x300000 && sf write 0x80600000 0x50000 ${filesize}",
+			"rootfs.squashfs.t31x && sf erase 0x850000 0x7b0000 && sf erase 0x350000 0xA00000 && sf write 0x80600000 0x350000 ${filesize}",
+			"sf erase 0x850000 0x7b0000"},
+		{cam("t40n", "nor8m", "nor8m"),
+			"uImage.t40n && sf erase 0x50000 0x200000 && sf write 0x80600000 0x50000 ${filesize}",
+			"rootfs.squashfs.t40n && sf erase 0x750000 0xb0000 && sf erase 0x250000 0x500000 && sf write 0x80600000 0x250000 ${filesize}",
+			"sf erase 0x750000 0xb0000"},
+		{cam("t40n", "nor16m", "nor16m"),
+			"uImage.t40n && sf erase 0x50000 0x300000 && sf write 0x80600000 0x50000 ${filesize}",
+			"rootfs.squashfs.t40n && sf erase 0x850000 0x7b0000 && sf erase 0x350000 0xA00000 && sf write 0x80600000 0x350000 ${filesize}",
+			"sf erase 0x850000 0x7b0000"},
 	} {
 		c := tc.c
+		la := c.soc.LoadAddress
 		if !c.scansLayout() {
 			t.Fatalf("%s %s: not a scanning bootloader (%s)", c.soc.Model, c.flashType, c.bootloader())
 		}
 		linux := strings.Join(c.flashingLinux(), "\n")
-		for _, want := range []string{"tftpboot 0x42000000 " + tc.kernel, "tftpboot 0x42000000 " + tc.rootfs, tc.overlayErase} {
+		for _, want := range []string{"tftpboot " + la + " " + tc.kernel, "tftpboot " + la + " " + tc.rootfs, tc.overlayErase} {
 			if !strings.Contains(strings.ToLower(linux), strings.ToLower(want)) {
 				t.Errorf("%s %s lacks %q:\n%s", c.soc.Model, c.flashType, want, linux)
 			}
@@ -663,7 +670,7 @@ func TestScanningBootloaderNORInstall(t *testing.T) {
 		// The overlay is cleared only once the rootfs download worked: on
 		// its line, after the transfer, before the rootfs is written.
 		for _, l := range strings.Split(linux, "\n") {
-			if strings.Contains(l, tc.overlayErase) && !strings.HasPrefix(l, "tftpboot 0x42000000 rootfs.squashfs.") {
+			if strings.Contains(l, tc.overlayErase) && !strings.HasPrefix(l, "tftpboot "+la+" rootfs.squashfs.") {
 				t.Errorf("%s %s clears the overlay outside the guarded rootfs line: %s", c.soc.Model, c.flashType, l)
 			}
 		}
@@ -671,7 +678,7 @@ func TestScanningBootloaderNORInstall(t *testing.T) {
 		c.iface, c.sd = "wifi", "sd"
 		sd := strings.Join(c.flashingLinux(), "\n")
 		c.iface, c.sd = "eth", "nosd"
-		if !strings.Contains(sd, "fatload mmc 0:1 0x42000000 rootfs.squashfs.hi3516ev300 && "+tc.overlayErase+" && ") {
+		if !strings.Contains(sd, "fatload mmc 0:1 "+la+" rootfs.squashfs."+c.board+" && "+tc.overlayErase+" && ") {
 			t.Errorf("%s %s SD path does not clear the overlay in the rootfs line:\n%s", c.soc.Model, c.flashType, sd)
 		}
 		all := linux + strings.Join(c.postFlashCommands(), "\n") + strings.Join(c.layoutCommands(), "\n")
@@ -685,9 +692,42 @@ func TestScanningBootloaderNORInstall(t *testing.T) {
 		}
 	}
 
-	old := cam("t40a", "nor8m", "nor8m")
-	if old.scansLayout() || !strings.Contains(strings.Join(old.flashingLinux(), "\n"), "run uknor; run urnor") {
-		t.Errorf("a -universal bootloader lost its macros: %s\n%s", old.bootloader(), strings.Join(old.flashingLinux(), "\n"))
+	// What the index publishes for Ingenic is the split package: firmware.bin
+	// at 0x50000, under the same scanning bootloader.
+	for _, tc := range []struct {
+		soc, board, ft, edition, erase string
+	}{
+		{"t31x", "t31", "nor8m", "lite", "0x7b0000"},
+		{"t31x", "t31", "nor16m", "ultimate", "0xfb0000"},
+		{"t40n", "t40", "nor8m", "lite", "0x7b0000"},
+		{"t40n", "t40", "nor16m", "ultimate", "0xfb0000"},
+	} {
+		s := cat.SoC(tc.soc)
+		e := &exporter{soc: s, idx: idx, board: firmware.Board(s, idx),
+			poolIDs: map[string]string{}, varIDs: map[string]string{}}
+		layout := tc.ft
+		c := e.camera(tc.ft, &layout, tc.edition, "eth", "nosd", ethaddr)
+		if !c.split || !c.scansLayout() || c.fixedMtdparts() {
+			t.Fatalf("%s %s %s: split %v, scans %v, fixed mtdparts %v", tc.soc, tc.ft, tc.edition, c.split, c.scansLayout(), c.fixedMtdparts())
+		}
+		if got, want := c.firmwareFilename(), "openipc."+tc.board+"-nor-"+tc.edition+"-split.tgz"; got != want {
+			t.Errorf("%s: firmware %s, want %s", tc.soc, got, want)
+		}
+		linux := strings.Join(c.flashingLinux(), "\n")
+		want := "tftpboot 0x80600000 firmware.bin." + tc.board + " && sf erase 0x50000 " + tc.erase +
+			" && sf write 0x80600000 0x50000 ${filesize}"
+		if !strings.Contains(linux, want) || !strings.Contains(linux, "sf probe 0") {
+			t.Errorf("%s %s lacks %q:\n%s", tc.soc, tc.ft, want, linux)
+		}
+		all := linux + strings.Join(c.postFlashCommands(), "\n") + strings.Join(c.layoutCommands(), "\n")
+		for _, gone := range []string{"uknor", "urnor", "setnor", "run uk", "run ur", "sf lock", "rootmtd"} {
+			if strings.Contains(all, gone) {
+				t.Errorf("%s %s still runs %q:\n%s", tc.soc, tc.ft, gone, all)
+			}
+		}
+		if v := c.bootloaderVariables(); len(v) != 0 {
+			t.Errorf("%s %s advertises bootloader macros %v", tc.soc, tc.ft, v)
+		}
 	}
 }
 

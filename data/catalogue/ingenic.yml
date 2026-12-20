@@ -213,7 +213,7 @@ socs:
   load_address: '0x80600000'
   sdk: null
   kernel: null
-  uboot_filename: u-boot-t40a-universal.bin
+  uboot_filename: u-boot-t40a-nor.bin
   nor_split: true
   linux_filename: openipc.t40-nor-lite.tgz
   notes: ''
@@ -227,7 +227,7 @@ socs:
   load_address: '0x80600000'
   sdk: null
   kernel: null
-  uboot_filename: u-boot-t40n-universal.bin
+  uboot_filename: u-boot-t40n-nor.bin
   nor_split: true
   linux_filename: openipc.t40-nor-lite.tgz
   notes: ''
@@ -241,7 +241,7 @@ socs:
   load_address: '0x80600000'
   sdk: null
   kernel: null
-  uboot_filename: u-boot-t40n-universal.bin
+  uboot_filename: u-boot-t40n-nor.bin
   nor_split: true
   linux_filename: openipc.t40-nor-lite.tgz
   notes: ''
@@ -255,7 +255,7 @@ socs:
   load_address: '0x80600000'
   sdk: null
   kernel: null
-  uboot_filename: u-boot-t40xp-universal.bin
+  uboot_filename: u-boot-t40xp-nor.bin
   nor_split: true
   linux_filename: openipc.t40-nor-lite.tgz
   notes: ''

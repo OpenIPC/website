@@ -188,22 +188,6 @@
   {
     "urlname": "hi3516av100",
     "vendor": "HiSilicon",
-    "flash_type": "nand",
-    "release": "lite",
-    "size": null,
-    "layout": null,
-    "filename": "openipc-hi3516av100-nand-lite.bin",
-    "bytes": 7194624,
-    "sha256": "625175516786173b5d68fa1df2bd1138362f0c5015a4918254f4a116b2c4f8ab",
-    "offsets": {
-      "u-boot": 0,
-      "kernel": 1048576,
-      "rootfs": 4194304
-    }
-  },
-  {
-    "urlname": "hi3516av100",
-    "vendor": "HiSilicon",
     "flash_type": "nor",
     "release": "big",
     "size": 8,
@@ -252,11 +236,11 @@
     "layout": null,
     "filename": "openipc-t10-nor-lite-16mb.bin",
     "bytes": 16777216,
-    "sha256": "dc4f61847f490d5aaea5b4c9a67de43487b0d79ee19e8b196684d573c9a1e211",
+    "sha256": "ba093d3b3771ce5f9d7c33e703e2813cb88b5be02e694be31013e495047eea0c",
     "offsets": {
       "u-boot": 0,
       "kernel": 327680,
-      "rootfs": 2424832
+      "rootfs": 3473408
     }
   },
   {
@@ -284,11 +268,11 @@
     "layout": null,
     "filename": "openipc-t10-nor-lite-32mb.bin",
     "bytes": 33554432,
-    "sha256": "89462fa23719bb8627bbb3ba997bd1ff57e8b34936c7586ef8a500c9ea5b815b",
+    "sha256": "a9ddd0ce636d5d599159b096cfccff879b7ea9fdb13bc10e7d6abf5de267b82c",
     "offsets": {
       "u-boot": 0,
       "kernel": 327680,
-      "rootfs": 2424832
+      "rootfs": 3473408
     }
   },
   {
@@ -310,22 +294,6 @@
   {
     "urlname": "t10",
     "vendor": "Ingenic",
-    "flash_type": "nand",
-    "release": "lite",
-    "size": null,
-    "layout": null,
-    "filename": "openipc-t10-nand-lite.bin",
-    "bytes": 7194624,
-    "sha256": "4f6395fec9ddb60e8a0b4bb805a581fe912fdf986975a14364084565140196f8",
-    "offsets": {
-      "u-boot": 0,
-      "kernel": 1048576,
-      "rootfs": 4194304
-    }
-  },
-  {
-    "urlname": "t10",
-    "vendor": "Ingenic",
     "flash_type": "nor",
     "release": "big",
     "size": 8,
@@ -342,11 +310,11 @@
     "layout": null,
     "filename": "openipc-t10-nor-big-16mb.bin",
     "bytes": 16777216,
-    "sha256": "075e4fbb22f27697ffdc75e8dcbe8142ce03822c674921664b57d0a07871b1a7",
+    "sha256": "bd4e2bd4deaa35fcab3636f8b4472311f5eae461dadde32c26dbb57969772b34",
     "offsets": {
       "u-boot": 0,
       "kernel": 327680,
-      "rootfs": 2424832
+      "rootfs": 3473408
     }
   },
   {

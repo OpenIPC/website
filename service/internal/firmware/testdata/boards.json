@@ -861,7 +861,7 @@
     "vendor": "Ingenic",
     "model": "T40A",
     "board": "t40",
-    "uboot": "u-boot-t40a-universal.bin",
+    "uboot": "u-boot-t40a-nor.bin",
     "nor_lite": "openipc.t40-nor-lite.tgz",
     "nand_lite": "openipc.t40-nand-lite.tgz"
   },
@@ -870,7 +870,7 @@
     "vendor": "Ingenic",
     "model": "T40N",
     "board": "t40",
-    "uboot": "u-boot-t40n-universal.bin",
+    "uboot": "u-boot-t40n-nor.bin",
     "nor_lite": "openipc.t40-nor-lite.tgz",
     "nand_lite": "openipc.t40-nand-lite.tgz"
   },
@@ -879,7 +879,7 @@
     "vendor": "Ingenic",
     "model": "T40NN",
     "board": "t40",
-    "uboot": "u-boot-t40n-universal.bin",
+    "uboot": "u-boot-t40n-nor.bin",
     "nor_lite": "openipc.t40-nor-lite.tgz",
     "nand_lite": "openipc.t40-nand-lite.tgz"
   },
@@ -888,7 +888,7 @@
     "vendor": "Ingenic",
     "model": "T40XP",
     "board": "t40",
-    "uboot": "u-boot-t40xp-universal.bin",
+    "uboot": "u-boot-t40xp-nor.bin",
     "nor_lite": "openipc.t40-nor-lite.tgz",
     "nand_lite": "openipc.t40-nand-lite.tgz"
   },
