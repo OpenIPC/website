@@ -5,11 +5,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -494,7 +496,11 @@ func TestNANDBackupInPieces(t *testing.T) {
 		w := c.writeCmd()
 		piece0 := "${filesize}\n"
 		if w == "write.trimffs" {
-			piece0 = "0x100000 && nand write.trimffs 0x42100000 0x100000 0x700000\n" +
+			base, err := strconv.ParseUint(la, 0, 32)
+			if err != nil {
+				t.Fatalf("%s load address %q: %v", soc, la, err)
+			}
+			piece0 = "0x100000 && nand write.trimffs " + fmt.Sprintf("0x%x", base+0x100000) + " 0x100000 0x700000\n" +
 				"# if `nand bad` lists a block below 0x100000, write piece 0 like this instead:\n" +
 				"# tftpboot " + la + " " + name + "-00.bin && nand erase 0x0 0x1000000 && nand write " + la + " 0x0 ${filesize}\n"
 		}

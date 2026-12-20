@@ -188,22 +188,6 @@
   {
     "urlname": "hi3516av100",
     "vendor": "HiSilicon",
-    "flash_type": "nand",
-    "release": "lite",
-    "size": null,
-    "layout": null,
-    "filename": "openipc-hi3516av100-nand-lite.bin",
-    "bytes": 7194624,
-    "sha256": "625175516786173b5d68fa1df2bd1138362f0c5015a4918254f4a116b2c4f8ab",
-    "offsets": {
-      "u-boot": 0,
-      "kernel": 1048576,
-      "rootfs": 4194304
-    }
-  },
-  {
-    "urlname": "hi3516av100",
-    "vendor": "HiSilicon",
     "flash_type": "nor",
     "release": "big",
     "size": 8,
