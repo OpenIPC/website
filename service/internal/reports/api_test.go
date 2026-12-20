@@ -900,10 +900,10 @@ func TestAPublishedReportsDumpIsLinkedOrCounted(t *testing.T) {
 }
 
 // A vendor's stock firmware as downloaded (#600) -- an update archive, or
-// the images it unpacks to -- is kept for the maintainers: private whatever
-// the consent, never served once the report is published, and no reviewer
-// can publish it. A picture sent as firmware was picked in the wrong place.
-func TestStockFirmwareIsKeptForTheMaintainersOnly(t *testing.T) {
+// the images it unpacks to -- is served as sent once the report is
+// published, and to nobody before. It is not a photo a reviewer decides on.
+// A picture sent as firmware was picked in the wrong place.
+func TestStockFirmwareIsServedOncePublished(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	zip := append([]byte("PK\x03\x04"), bytes.Repeat([]byte{0}, 600)...)
@@ -919,7 +919,7 @@ func TestStockFirmwareIsKeptForTheMaintainersOnly(t *testing.T) {
 		t.Fatalf("files: %v", files)
 	}
 	for _, f := range files {
-		if f := f.(map[string]any); f["kind"] != "firmware" || f["private"] != true {
+		if f := f.(map[string]any); f["kind"] != "firmware" || f["private"] == true {
 			t.Errorf("a firmware file: %v", f)
 		}
 	}
@@ -934,12 +934,16 @@ func TestStockFirmwareIsKeptForTheMaintainersOnly(t *testing.T) {
 	if strings.Join(mimes, ",") != "application/octet-stream,application/zip" {
 		t.Errorf("mimes: %v", mimes)
 	}
+	if rec, _ := e.get(t, "/api/v1/reports/"+id+"/files/1"); rec.Code != 404 {
+		t.Errorf("unpublished firmware answered %d", rec.Code)
+	}
 	if err := (&Store{DB: e.pool}).Review(ctx, id, "publish", "test", ""); err != nil {
 		t.Fatal(err)
 	}
 	for _, pos := range []string{"1", "2"} {
-		if rec, _ := e.get(t, "/api/v1/reports/"+id+"/files/"+pos); rec.Code != 404 {
-			t.Errorf("published firmware %s answered %d", pos, rec.Code)
+		rec, _ := e.get(t, "/api/v1/reports/"+id+"/files/"+pos)
+		if rec.Code != 200 || !strings.HasPrefix(rec.Header().Get("Content-Disposition"), "attachment;") {
+			t.Errorf("published firmware %s answered %d %v", pos, rec.Code, rec.Header())
 		}
 	}
 	if err := e.api.DecidePhoto(ctx, id, 1, PhotoAsSent, nil, "test"); !errors.Is(err, ErrNotPhoto) {

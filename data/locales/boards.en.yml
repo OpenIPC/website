@@ -598,7 +598,7 @@ en:
       send_photos: 'Photos: the front, the back, the UART pins'
       send_dump: 'The whole chip, as a programmer read it or as an ipctool backup'
       send_firmware: 'The vendor''s firmware as downloaded: the update archive, or each file in it'
-      send_hint_firmware: 'The update file from the vendor''s site or support, as it came, even when it is an archive of several images (u-boot.bin, uImage, rootfs, program.bin…). It shows how the vendor packs its firmware, which is what OpenIPC''s images for flashing a camera without opening it are made from. Only OpenIPC''s maintainers see it.'
+      send_hint_firmware: 'The update file from the vendor''s site or support, as it came, even when it is an archive of several images (u-boot.bin, uImage, rootfs, program.bin…). It shows how the vendor packs its firmware, which is what OpenIPC''s images for flashing a camera without opening it are made from. Once the report is published, anyone can download it from the board''s page.'
       send_public: 'Publish the dump with the report. It holds Wi-Fi keys and passwords: leave this off to keep it private.'
       send_note: 'Anything else: where you bought it, what it is sold as'
       send_button: 'Send to the catalogue'

@@ -74,7 +74,7 @@ describe('the send form', () => {
     const sent = capture();
     const { container, getByRole, getByText, queryByText } = render(<SendForm model="anjoy-ms-j10" kind="photo" locale="en" t={t} />);
     fireEvent.click(getByRole('button', { name: /Stock firmware/ }));
-    expect(queryByText(/Only OpenIPC's maintainers see it/)).not.toBeNull();
+    expect(queryByText(/anyone can download it from the board's page/)).not.toBeNull();
     const input = container.querySelector('input[type=file]') as HTMLInputElement;
     expect(input.multiple).toBe(true);
     const files = [new File([new Uint8Array(64)], 'u-boot.bin'), new File([new Uint8Array(64)], 'program.bin')];
