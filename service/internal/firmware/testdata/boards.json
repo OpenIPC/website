@@ -713,6 +713,69 @@
     "nand_lite": "openipc.hi3520dv200-nand-lite.tgz"
   },
   {
+    "urlname": "hi3520dv300",
+    "vendor": "HiSilicon",
+    "model": "HI3520DV300",
+    "board": "hi3520dv300",
+    "uboot": "u-boot-hi3520dv300-nor.bin",
+    "nor_lite": "openipc.hi3520dv300-nor-lite.tgz",
+    "nand_lite": "openipc.hi3520dv300-nand-lite.tgz"
+  },
+  {
+    "urlname": "hi3520dv400",
+    "vendor": "HiSilicon",
+    "model": "HI3520DV400",
+    "board": "hi3520dv400",
+    "uboot": "u-boot-hi3520dv400-nor.bin",
+    "nor_lite": "openipc.hi3520dv400-nor-lite.tgz",
+    "nand_lite": "openipc.hi3520dv400-nand-lite.tgz"
+  },
+  {
+    "urlname": "hi3521a",
+    "vendor": "HiSilicon",
+    "model": "HI3521A",
+    "board": "hi3521a",
+    "uboot": "u-boot-hi3521a-nor.bin",
+    "nor_lite": "openipc.hi3521a-nor-lite.tgz",
+    "nand_lite": "openipc.hi3521a-nand-lite.tgz"
+  },
+  {
+    "urlname": "hi3521dv100",
+    "vendor": "HiSilicon",
+    "model": "HI3521DV100",
+    "board": "hi3521dv100",
+    "uboot": "u-boot-hi3521dv100-nor.bin",
+    "nor_lite": "openipc.hi3521dv100-nor-lite.tgz",
+    "nand_lite": "openipc.hi3521dv100-nand-lite.tgz"
+  },
+  {
+    "urlname": "hi3521v100",
+    "vendor": "HiSilicon",
+    "model": "HI3521V100",
+    "board": "hi3521v100",
+    "uboot": "u-boot-hi3521v100-nor.bin",
+    "nor_lite": "openipc.hi3521v100-nor-lite.tgz",
+    "nand_lite": "openipc.hi3521v100-nand-lite.tgz"
+  },
+  {
+    "urlname": "hi3531a",
+    "vendor": "HiSilicon",
+    "model": "HI3531A",
+    "board": "hi3531a",
+    "uboot": "u-boot-hi3531a-nor.bin",
+    "nor_lite": "openipc.hi3531a-nor-lite.tgz",
+    "nand_lite": "openipc.hi3531a-nand-lite.tgz"
+  },
+  {
+    "urlname": "hi3535",
+    "vendor": "HiSilicon",
+    "model": "HI3535",
+    "board": "hi3535",
+    "uboot": "u-boot-hi3535-nor.bin",
+    "nor_lite": "openipc.hi3535-nor-lite.tgz",
+    "nand_lite": "openipc.hi3535-nand-lite.tgz"
+  },
+  {
     "urlname": "hi3536cv100",
     "vendor": "HiSilicon",
     "model": "HI3536CV100",
@@ -729,6 +792,24 @@
     "uboot": "u-boot-hi3536dv100-nor.bin",
     "nor_lite": "openipc.hi3536dv100-nor-lite.tgz",
     "nand_lite": "openipc.hi3536dv100-nand-lite.tgz"
+  },
+  {
+    "urlname": "hi3536ev100",
+    "vendor": "HiSilicon",
+    "model": "HI3536EV100",
+    "board": "hi3536dv100",
+    "uboot": "u-boot-hi3536dv100-nor.bin",
+    "nor_lite": "openipc.hi3536dv100-nor-lite.tgz",
+    "nand_lite": "openipc.hi3536dv100-nand-lite.tgz"
+  },
+  {
+    "urlname": "hi3536v100",
+    "vendor": "HiSilicon",
+    "model": "HI3536V100",
+    "board": "hi3536v100",
+    "uboot": "u-boot-hi3536v100-nor.bin",
+    "nor_lite": "openipc.hi3536v100-nor-lite.tgz",
+    "nand_lite": "openipc.hi3536v100-nand-lite.tgz"
   },
   {
     "urlname": "t10",
@@ -1010,6 +1091,42 @@
     "nand_lite": "openipc.msc316dm-nand-lite.tgz"
   },
   {
+    "urlname": "nt98321",
+    "vendor": "Novatek",
+    "model": "NT98321",
+    "board": "nt98321",
+    "uboot": "u-boot-nt98321-nor.bin",
+    "nor_lite": "openipc.nt98321-nor-lite.tgz",
+    "nand_lite": "openipc.nt98321-nand-lite.tgz"
+  },
+  {
+    "urlname": "nt98323",
+    "vendor": "Novatek",
+    "model": "NT98323",
+    "board": "nt98323",
+    "uboot": "u-boot-nt98323-nor.bin",
+    "nor_lite": "openipc.nt98323-nor-lite.tgz",
+    "nand_lite": "openipc.nt98323-nand-lite.tgz"
+  },
+  {
+    "urlname": "nt98331",
+    "vendor": "Novatek",
+    "model": "NT98331",
+    "board": "nt98331",
+    "uboot": "u-boot-nt98331-nor.bin",
+    "nor_lite": "openipc.nt98331-nor-lite.tgz",
+    "nand_lite": "openipc.nt98331-nand-lite.tgz"
+  },
+  {
+    "urlname": "nt98332",
+    "vendor": "Novatek",
+    "model": "NT98332",
+    "board": "nt98332",
+    "uboot": "u-boot-nt98332-nor.bin",
+    "nor_lite": "openipc.nt98332-nor-lite.tgz",
+    "nand_lite": "openipc.nt98332-nand-lite.tgz"
+  },
+  {
     "urlname": "nt98533",
     "vendor": "Novatek",
     "model": "NT98533",
@@ -1053,6 +1170,15 @@
     "uboot": "u-boot-nt98566-nor.bin",
     "nor_lite": "openipc.nt98566-nor-lite.tgz",
     "nand_lite": "openipc.nt98566-nand-lite.tgz"
+  },
+  {
+    "urlname": "nt98633",
+    "vendor": "Novatek",
+    "model": "NT98633",
+    "board": "nt98633",
+    "uboot": "",
+    "nor_lite": "openipc.nt98633-nor-lite.tgz",
+    "nand_lite": "openipc.nt98633-nand-lite.tgz"
   },
   {
     "urlname": "nt98523",
@@ -1476,6 +1602,42 @@
     "uboot": "u-boot-xm550-nor.bin",
     "nor_lite": "openipc.xm530-nor-lite.tgz",
     "nand_lite": "openipc.xm530-nand-lite.tgz"
+  },
+  {
+    "urlname": "xm8520d",
+    "vendor": "Xiongmai",
+    "model": "XM8520D",
+    "board": "xm8520d",
+    "uboot": "u-boot-xm8520d-nor.bin",
+    "nor_lite": "openipc.xm8520d-nor-lite.tgz",
+    "nand_lite": "openipc.xm8520d-nand-lite.tgz"
+  },
+  {
+    "urlname": "xm8521dv200",
+    "vendor": "Xiongmai",
+    "model": "XM8521DV200",
+    "board": "xm8521dv200",
+    "uboot": "u-boot-xm8521dv200-nor.bin",
+    "nor_lite": "openipc.xm8521dv200-nor-lite.tgz",
+    "nand_lite": "openipc.xm8521dv200-nand-lite.tgz"
+  },
+  {
+    "urlname": "xm8536d",
+    "vendor": "Xiongmai",
+    "model": "XM8536D",
+    "board": "xm8536d",
+    "uboot": "u-boot-xm8536d-nor.bin",
+    "nor_lite": "openipc.xm8536d-nor-lite.tgz",
+    "nand_lite": "openipc.xm8536d-nand-lite.tgz"
+  },
+  {
+    "urlname": "xm8536e",
+    "vendor": "Xiongmai",
+    "model": "XM8536E",
+    "board": "xm8536e",
+    "uboot": "u-boot-xm8536e-nor.bin",
+    "nor_lite": "openipc.xm8536e-nor-lite.tgz",
+    "nand_lite": "openipc.xm8536e-nand-lite.tgz"
   },
   {
     "urlname": "xm530v200",

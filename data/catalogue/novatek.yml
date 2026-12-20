@@ -1,4 +1,4 @@
-# Novatek — 6 SoC(s).
+# Novatek — 11 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -90,3 +90,72 @@ socs:
   urlname: nt98523
   featured: false
   segment: null
+- family: NT9832X
+  model: NT98321
+  version: ''
+  status: done
+  load_address: '0x01000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-nt98321-nor.bin
+  nor_split: true
+  linux_filename: openipc.nt98321-nor-lite.tgz
+  notes: 'NA51068, Xiongmai DVR/NVR'
+  urlname: nt98321
+  featured: false
+  segment: cctv
+- family: NT9832X
+  model: NT98323
+  version: ''
+  status: wip
+  load_address: '0x01000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-nt98323-nor.bin
+  nor_split: true
+  linux_filename: openipc.nt98323-nor-lite.tgz
+  notes: 'NA51068, Xiongmai DVR/NVR'
+  urlname: nt98323
+  featured: false
+  segment: cctv
+- family: NT9833X
+  model: NT98331
+  version: ''
+  status: done
+  load_address: '0x02000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-nt98331-nor.bin
+  nor_split: true
+  linux_filename: openipc.nt98331-nor-lite.tgz
+  notes: 'NA51103 in AArch32, Xiongmai DVR (AHB80N04R-MH-V3)'
+  urlname: nt98331
+  featured: false
+  segment: cctv
+- family: NT9833X
+  model: NT98332
+  version: ''
+  status: done
+  load_address: '0x02000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-nt98332-nor.bin
+  nor_split: true
+  linux_filename: openipc.nt98332-nor-lite.tgz
+  notes: 'NA51103 in AArch64, Xiongmai NVR (NBD80N36RA-KL-V3)'
+  urlname: nt98332
+  featured: false
+  segment: cctv
+- family: NT9863X
+  model: NT98633
+  version: ''
+  status: wip
+  load_address: ''
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: 'NA51090 NVR: a NAND U-Boot so far (u-boot-nt98633-nand.bin), no firmware yet'
+  urlname: nt98633
+  featured: false
+  segment: cctv

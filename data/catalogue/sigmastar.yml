@@ -1416,7 +1416,7 @@ socs:
 - family: INFINITY2M
   model: SSR621Q
   version: ''
-  status: wip
+  status: done
   load_address: '0x21000000'
   sdk: ''
   kernel: ''
@@ -1427,4 +1427,4 @@ socs:
   notes: 'Infinity2M (I2m in the IPL tag), an NVR SoC: firmware with the vigil NVR app (decode, display, recording); ipctool names it by its bond strap (0x1B)'
   urlname: ssr621q
   featured: false
-  segment: null
+  segment: cctv

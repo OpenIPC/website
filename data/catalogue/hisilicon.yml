@@ -1,4 +1,4 @@
-# HiSilicon — 29 SoC(s).
+# HiSilicon — 38 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -404,7 +404,7 @@ socs:
 - family: ''
   model: HI3520DV200
   version: ''
-  status: wip
+  status: done
   load_address: '0x82000000'
   sdk: ''
   kernel: ''
@@ -418,7 +418,7 @@ socs:
 - family: HI3536CV100
   model: HI3536CV100
   version: ''
-  status: twin
+  status: done
   load_address: '0x82000000'
   sdk: ''
   kernel: ''
@@ -432,7 +432,7 @@ socs:
 - family: HI3536DV100
   model: HI3536DV100
   version: ''
-  status: mvp
+  status: done
   load_address: '0x82000000'
   sdk: ''
   kernel: ''
@@ -441,5 +441,131 @@ socs:
   linux_filename: openipc.hi3536dv100-nor-ultimate-split.tgz
   notes: ''
   urlname: hi3536dv100
+  featured: false
+  segment: cctv
+- family: ''
+  model: HI3520DV300
+  version: ''
+  status: done
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3520dv300-nor.bin
+  nor_split: true
+  linux_filename: openipc.hi3520dv300-nor-lite.tgz
+  notes: ''
+  urlname: hi3520dv300
+  featured: false
+  segment: cctv
+- family: ''
+  model: HI3520DV400
+  version: ''
+  status: done
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3520dv400-nor.bin
+  nor_split: true
+  linux_filename: openipc.hi3520dv400-nor-lite.tgz
+  notes: ''
+  urlname: hi3520dv400
+  featured: false
+  segment: cctv
+- family: ''
+  model: HI3521A
+  version: ''
+  status: done
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3521a-nor.bin
+  nor_split: true
+  linux_filename: openipc.hi3521a-nor-lite.tgz
+  notes: ''
+  urlname: hi3521a
+  featured: false
+  segment: cctv
+- family: ''
+  model: HI3521DV100
+  version: ''
+  status: wip
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3521dv100-nor.bin
+  nor_split: true
+  linux_filename: openipc.hi3521dv100-nor-lite.tgz
+  notes: ''
+  urlname: hi3521dv100
+  featured: false
+  segment: cctv
+- family: ''
+  model: HI3521V100
+  version: ''
+  status: wip
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3521v100-nor.bin
+  nor_split: true
+  linux_filename: openipc.hi3521v100-nor-lite.tgz
+  notes: ''
+  urlname: hi3521v100
+  featured: false
+  segment: cctv
+- family: ''
+  model: HI3531A
+  version: ''
+  status: wip
+  load_address: '0x42000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3531a-nor.bin
+  nor_split: true
+  linux_filename: openipc.hi3531a-nor-lite.tgz
+  notes: ''
+  urlname: hi3531a
+  featured: false
+  segment: cctv
+- family: ''
+  model: HI3535
+  version: ''
+  status: wip
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3535-nor.bin
+  nor_split: true
+  linux_filename: openipc.hi3535-nor-lite.tgz
+  notes: ''
+  urlname: hi3535
+  featured: false
+  segment: cctv
+- family: HI3536DV100
+  model: HI3536EV100
+  version: ''
+  status: done
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3536dv100-nor.bin
+  nor_split: true
+  linux_filename: openipc.hi3536dv100-nor-ultimate-split.tgz
+  notes: 'HI3536DV100 with its DDR in the package: it installs the HI3536DV100''s U-Boot and firmware'
+  urlname: hi3536ev100
+  featured: false
+  segment: cctv
+- family: HI3536V100
+  model: HI3536V100
+  version: ''
+  status: wip
+  load_address: '0x42000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3536v100-nor.bin
+  nor_split: true
+  linux_filename: openipc.hi3536v100-nor-lite.tgz
+  notes: ''
+  urlname: hi3536v100
   featured: false
   segment: cctv

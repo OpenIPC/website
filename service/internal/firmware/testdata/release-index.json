@@ -1688,6 +1688,222 @@
       "digest": "sha256:d20df78fbc4441f71cade3c4a72f31e770b490df1f47aacf43257564c03c7776",
       "updated_at": "2026-11-17T08:26:21Z",
       "release": "latest"
+    },
+    "u-boot-hi3520dv400-nor.bin": {
+      "size": 170000,
+      "digest": "sha256:28374d6605038c882aaddf2e0117cdb1b37e703c1d3323f5dae52778980e5b7a",
+      "updated_at": "2026-12-19T19:32:21Z",
+      "release": "latest"
+    },
+    "openipc.nt98331-nor-lite-split.tgz": {
+      "size": 9470020,
+      "digest": "sha256:72ae9ccf18e39d95249138c447e70c13de0cf86ec79a3913a127c12c76850b96",
+      "updated_at": "2026-12-19T19:30:11Z",
+      "release": "latest"
+    },
+    "u-boot-nt98331-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:3512743072c083c5d591143a3cbb04217d87acaab5c9412c676de85350f5a991",
+      "updated_at": "2026-12-16T16:51:32Z",
+      "release": "latest"
+    },
+    "u-boot-xm8521dv200-nor.bin": {
+      "size": 211608,
+      "digest": "sha256:3fdec3feeeb92edf73372d426877155ccab717f749bc3df0941813fbb914640e",
+      "updated_at": "2026-12-20T06:07:22Z",
+      "release": "latest"
+    },
+    "openipc.hi3520dv400-nor-lite-split.tgz": {
+      "size": 10011841,
+      "digest": "sha256:fc5ac7e13a61d2999cc316de6e5815b54a06d7ea54383a7456b5a86d501bd7d7",
+      "updated_at": "2026-12-19T19:29:19Z",
+      "release": "latest"
+    },
+    "u-boot-hi3531a-nor.bin": {
+      "size": 163928,
+      "digest": "sha256:a6acc068548ad6802530debfb8e948085587a30d135d7b005b9fb36c79a98966",
+      "updated_at": "2026-12-19T19:32:34Z",
+      "release": "latest"
+    },
+    "u-boot-hi3520dv300-nor.bin": {
+      "size": 159488,
+      "digest": "sha256:de2b4b5ce965e2c11892da55472ec989f74e6a80f78f249852c57158453a3a2d",
+      "updated_at": "2026-12-19T19:32:18Z",
+      "release": "latest"
+    },
+    "openipc.hi3536v100-nor-ultimate-split.tgz": {
+      "size": 8027580,
+      "digest": "sha256:fff71a84da16071cd8174a1358833f9cf163696fd6e046fc771c6edde4edeb72",
+      "updated_at": "2026-12-19T19:29:48Z",
+      "release": "latest"
+    },
+    "openipc.hi3521a-nor-lite-split.tgz": {
+      "size": 10254954,
+      "digest": "sha256:53f3e19112d76b47a5f8139a8cae9764c04f716bad022767ecb6d3e2f2346bd9",
+      "updated_at": "2026-12-12T20:41:14Z",
+      "release": "latest"
+    },
+    "openipc.hi3531a-nor-lite-split.tgz": {
+      "size": 6938164,
+      "digest": "sha256:55c8751abe96bb32f0293ce11b2f47b7d5d6450b5b2479e73b563ad66520c48c",
+      "updated_at": "2026-12-12T20:41:24Z",
+      "release": "latest"
+    },
+    "openipc.nt98321-nor-lite-split.tgz": {
+      "size": 8993851,
+      "digest": "sha256:b98f9f93170d3a757efb7be3c91b398faf73f63aafff7a6da459df56b681a757",
+      "updated_at": "2026-12-19T19:30:03Z",
+      "release": "latest"
+    },
+    "u-boot-xm8536d-nor.bin": {
+      "size": 210192,
+      "digest": "sha256:0826839abe6dc76f7bc03e62ccbf87cb23c78d7034663bacf88ea8e211e44915",
+      "updated_at": "2026-12-20T06:07:24Z",
+      "release": "latest"
+    },
+    "u-boot-hi3521dv100-nor.bin": {
+      "size": 169992,
+      "digest": "sha256:3756e417794db624ec4ba17fc8de1628e2fdbce1feb2b025cdd2df660a9f174b",
+      "updated_at": "2026-12-19T19:32:29Z",
+      "release": "latest"
+    },
+    "u-boot-hi3536v100-nor.bin": {
+      "size": 166096,
+      "digest": "sha256:8eb469f709ed3db1490071f21ee71dce600c14bd8807e27cd106459c4b1d9b26",
+      "updated_at": "2026-12-19T19:32:41Z",
+      "release": "latest"
+    },
+    "u-boot-hi3521a-nor.bin": {
+      "size": 159580,
+      "digest": "sha256:f366cbed5729a5d266a8a2e003ff9d4213fd8a997d2dcaf2a5a63adce00c098f",
+      "updated_at": "2026-12-19T19:32:25Z",
+      "release": "latest"
+    },
+    "openipc.nt98332-nor-lite-split.tgz": {
+      "size": 14392012,
+      "digest": "sha256:27902472618c38b14c6f82bd264bd508510c97f33295303137a86404761253db",
+      "updated_at": "2026-12-19T19:30:14Z",
+      "release": "latest"
+    },
+    "u-boot-nt98323-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:6bc46c9fbee78965bb6accf29555972abf595bdaa435679f5b51fa1f55a81f27",
+      "updated_at": "2026-12-16T16:51:30Z",
+      "release": "latest"
+    },
+    "openipc.xm8520d-nor-lite-split.tgz": {
+      "size": 5091803,
+      "digest": "sha256:117ff7d88f379229c2d56142e24c915a15a54598ba39c890b370782c0181a0f3",
+      "updated_at": "2026-12-14T06:52:23Z",
+      "release": "latest"
+    },
+    "u-boot-xm8520d-nor.bin": {
+      "size": 210192,
+      "digest": "sha256:3e16b8f76e354355c9d6898bc81093b988bf38c415c3ee83936a04c17450135a",
+      "updated_at": "2026-12-20T06:07:21Z",
+      "release": "latest"
+    },
+    "openipc.hi3520dv300-nor-lite-split.tgz": {
+      "size": 10251747,
+      "digest": "sha256:981992c58a4148313cc7f79c394e41caa7ce8b098bcdd6ccbee8b69708e2214c",
+      "updated_at": "2026-12-12T20:41:08Z",
+      "release": "latest"
+    },
+    "openipc.hi3535-nor-lite-split.tgz": {
+      "size": 6752096,
+      "digest": "sha256:aa3e66cece89d341182e009529b92ee54dedcabbb59e214aafafcd78a0ec24f2",
+      "updated_at": "2026-12-19T19:29:37Z",
+      "release": "latest"
+    },
+    "u-boot-xm8536e-nor.bin": {
+      "size": 211512,
+      "digest": "sha256:c0f42304868ac872b5e4f8f9d5f6a9640205b058d1c5ce4c6fb0d227ab74c322",
+      "updated_at": "2026-12-20T06:07:26Z",
+      "release": "latest"
+    },
+    "openipc.xm8536e-nor-lite-split.tgz": {
+      "size": 5090187,
+      "digest": "sha256:98a9bceb08d6f20aba2593cce7b0fad6abdfb4b3f7cd427a08df42339e4148d6",
+      "updated_at": "2026-12-14T06:52:33Z",
+      "release": "latest"
+    },
+    "openipc.hi3521dv100-nor-lite-split.tgz": {
+      "size": 10012695,
+      "digest": "sha256:41764cd1d1d552a20c2d212d4e505b796f165ff6701787b219c96411a3e6bb54",
+      "updated_at": "2026-12-19T19:29:26Z",
+      "release": "latest"
+    },
+    "openipc.xm8521dv200-nor-lite-split.tgz": {
+      "size": 5100931,
+      "digest": "sha256:f25fdf748a1a8fb573c5604a503219aeca221350cb6419b0913607be8f95a9e8",
+      "updated_at": "2026-12-14T06:52:26Z",
+      "release": "latest"
+    },
+    "openipc.hi3521v100-nor-lite-split.tgz": {
+      "size": 6857854,
+      "digest": "sha256:3f1e09220e3902247264a724325f57b63e80c6ecf71c29741fce473638b13be1",
+      "updated_at": "2026-12-19T19:29:30Z",
+      "release": "latest"
+    },
+    "u-boot-nt98321-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:80295f05fd4f12319c279fd490470ab574c3704bb0bbe5d7649d038925fbc16c",
+      "updated_at": "2026-12-16T16:51:28Z",
+      "release": "latest"
+    },
+    "openipc.hi3521a-nor-ultimate-split.tgz": {
+      "size": 10375365,
+      "digest": "sha256:5301eacecef47e405450caa5ed7a17ebe825d390f50667708ca4080e0b5f0b75",
+      "updated_at": "2026-12-19T19:29:23Z",
+      "release": "latest"
+    },
+    "u-boot-hi3521v100-nor.bin": {
+      "size": 135024,
+      "digest": "sha256:ab545530e09e2f42c99172f861e1c74d08642621ad11e0876334d8ed1d278a3a",
+      "updated_at": "2026-12-19T19:32:31Z",
+      "release": "latest"
+    },
+    "u-boot-nt98332-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:7f32ec39643eb9a47a82bb192999449ef594d07252a708c03f733139ddc5f64b",
+      "updated_at": "2026-12-16T16:51:35Z",
+      "release": "latest"
+    },
+    "openipc.xm8536d-nor-lite-split.tgz": {
+      "size": 6410236,
+      "digest": "sha256:1a9ddc10c398c5060d30873f3b4745a673df21b5aa4b8505a43abcfe3612ae1d",
+      "updated_at": "2026-12-14T06:52:30Z",
+      "release": "latest"
+    },
+    "u-boot-hi3535-nor.bin": {
+      "size": 142785,
+      "digest": "sha256:fc3537a235969b5aaf8028d29ad2eaa4a3d50769a486864b32961c609c495317",
+      "updated_at": "2026-12-19T19:32:36Z",
+      "release": "latest"
+    },
+    "openipc.nt98323-nor-lite-split.tgz": {
+      "size": 8993988,
+      "digest": "sha256:d0b169a720adde59f58a1c175b0118df1461afc40f583c1c1128c293b87d96ec",
+      "updated_at": "2026-12-19T19:30:07Z",
+      "release": "latest"
+    },
+    "openipc.hi3531a-nor-ultimate-split.tgz": {
+      "size": 6978744,
+      "digest": "sha256:00ceba10b146b58375a903242ac6b6b5e9f05a04a57e78a723dc77a72ee9c39b",
+      "updated_at": "2026-12-19T19:29:33Z",
+      "release": "latest"
+    },
+    "openipc.hi3520dv300-nor-ultimate-split.tgz": {
+      "size": 10371627,
+      "digest": "sha256:a9612da279b868c72ff4280fc8b330165439e7a3d91bb80eaa7409ee504a80ea",
+      "updated_at": "2026-12-19T19:29:15Z",
+      "release": "latest"
+    },
+    "openipc.hi3536v100-nor-lite-split.tgz": {
+      "size": 7985165,
+      "digest": "sha256:65589c5c21fc7e3bb4c48851edadf81628b641e0921c97b166437360ce7a3484",
+      "updated_at": "2026-12-12T20:41:37Z",
+      "release": "latest"
     }
   },
   "fits": {
