@@ -1611,7 +1611,7 @@
     "uboot": "",
     "nor_lite": "openipc.ssc325de-nor-lite.tgz",
     "nand_lite": "openipc.ssc325de-nand-lite.tgz",
-    "uboot_nand": "u-boot-ssc325de-nand.bin"
+    "uboot_nand": ""
   },
   {
     "urlname": "ssc326d",

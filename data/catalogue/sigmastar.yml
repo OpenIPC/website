@@ -503,7 +503,6 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: ''
-  uboot_nand_filename: u-boot-ssc325de-nand.bin
   nor_split: true
   linux_filename: openipc.ssc325de-nor-lite.tgz
   notes: 'Infinity6 (SSC32X) with 128 MB of DDR in the package; OpenIPC builds it (nor and nand lite, a NAND U-Boot), untested by the team. The Dahua IPC-HDW2230TP-AS boots it from SPI NAND'
