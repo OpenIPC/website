@@ -1,4 +1,4 @@
-# Xiongmai — 9 SoC(s).
+# Xiongmai — 13 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -138,3 +138,59 @@ socs:
   urlname: xm232
   featured: false
   segment: null
+- family: XM8520
+  model: XM8520D
+  version: ''
+  status: done
+  load_address: '0x81000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-xm8520d-nor.bin
+  nor_split: true
+  linux_filename: openipc.xm8520d-nor-lite.tgz
+  notes: ''
+  urlname: xm8520d
+  featured: false
+  segment: cctv
+- family: XM8520
+  model: XM8521DV200
+  version: ''
+  status: wip
+  load_address: '0x81000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-xm8521dv200-nor.bin
+  nor_split: true
+  linux_filename: openipc.xm8521dv200-nor-lite.tgz
+  notes: ''
+  urlname: xm8521dv200
+  featured: false
+  segment: cctv
+- family: XM8536
+  model: XM8536D
+  version: ''
+  status: done
+  load_address: '0x81000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-xm8536d-nor.bin
+  nor_split: true
+  linux_filename: openipc.xm8536d-nor-lite.tgz
+  notes: ''
+  urlname: xm8536d
+  featured: false
+  segment: cctv
+- family: XM8536
+  model: XM8536E
+  version: ''
+  status: done
+  load_address: '0x81000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-xm8536e-nor.bin
+  nor_split: true
+  linux_filename: openipc.xm8536e-nor-lite.tgz
+  notes: ''
+  urlname: xm8536e
+  featured: false
+  segment: cctv

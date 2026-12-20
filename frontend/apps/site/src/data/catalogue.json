@@ -822,7 +822,7 @@
           "family": "",
           "version": "",
           "urlname": "hi3520dv200",
-          "status": "wip",
+          "status": "done",
           "load_address": "0x82000000",
           "featured": false,
           "segment": "cctv"
@@ -832,7 +832,7 @@
           "family": "HI3536CV100",
           "version": "",
           "urlname": "hi3536cv100",
-          "status": "twin",
+          "status": "done",
           "load_address": "0x82000000",
           "featured": false,
           "segment": "cctv"
@@ -842,8 +842,98 @@
           "family": "HI3536DV100",
           "version": "",
           "urlname": "hi3536dv100",
-          "status": "mvp",
+          "status": "done",
           "load_address": "0x82000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "HI3520DV300",
+          "family": "",
+          "version": "",
+          "urlname": "hi3520dv300",
+          "status": "done",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "HI3520DV400",
+          "family": "",
+          "version": "",
+          "urlname": "hi3520dv400",
+          "status": "done",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "HI3521A",
+          "family": "",
+          "version": "",
+          "urlname": "hi3521a",
+          "status": "done",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "HI3521DV100",
+          "family": "",
+          "version": "",
+          "urlname": "hi3521dv100",
+          "status": "wip",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "HI3521V100",
+          "family": "",
+          "version": "",
+          "urlname": "hi3521v100",
+          "status": "wip",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "HI3531A",
+          "family": "",
+          "version": "",
+          "urlname": "hi3531a",
+          "status": "wip",
+          "load_address": "0x42000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "HI3535",
+          "family": "",
+          "version": "",
+          "urlname": "hi3535",
+          "status": "wip",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "HI3536EV100",
+          "family": "HI3536DV100",
+          "version": "",
+          "urlname": "hi3536ev100",
+          "status": "done",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "HI3536V100",
+          "family": "HI3536V100",
+          "version": "",
+          "urlname": "hi3536v100",
+          "status": "wip",
+          "load_address": "0x42000000",
           "featured": false,
           "segment": "cctv"
         }
@@ -1241,6 +1331,56 @@
           "load_address": "",
           "featured": false,
           "segment": null
+        },
+        {
+          "model": "NT98321",
+          "family": "NT9832X",
+          "version": "",
+          "urlname": "nt98321",
+          "status": "done",
+          "load_address": "0x01000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "NT98323",
+          "family": "NT9832X",
+          "version": "",
+          "urlname": "nt98323",
+          "status": "wip",
+          "load_address": "0x01000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "NT98331",
+          "family": "NT9833X",
+          "version": "",
+          "urlname": "nt98331",
+          "status": "done",
+          "load_address": "0x02000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "NT98332",
+          "family": "NT9833X",
+          "version": "",
+          "urlname": "nt98332",
+          "status": "done",
+          "load_address": "0x02000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "NT98633",
+          "family": "NT9863X",
+          "version": "",
+          "urlname": "nt98633",
+          "status": "wip",
+          "load_address": "",
+          "featured": false,
+          "segment": "cctv"
         }
       ]
     },
@@ -5982,10 +6122,10 @@
           "family": "INFINITY2M",
           "version": "",
           "urlname": "ssr621q",
-          "status": "wip",
+          "status": "done",
           "load_address": "0x21000000",
           "featured": false,
-          "segment": null
+          "segment": "cctv"
         }
       ]
     },
@@ -6105,6 +6245,46 @@
           "load_address": "0x81000000",
           "featured": false,
           "segment": null
+        },
+        {
+          "model": "XM8520D",
+          "family": "XM8520",
+          "version": "",
+          "urlname": "xm8520d",
+          "status": "done",
+          "load_address": "0x81000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "XM8521DV200",
+          "family": "XM8520",
+          "version": "",
+          "urlname": "xm8521dv200",
+          "status": "wip",
+          "load_address": "0x81000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "XM8536D",
+          "family": "XM8536",
+          "version": "",
+          "urlname": "xm8536d",
+          "status": "done",
+          "load_address": "0x81000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "XM8536E",
+          "family": "XM8536",
+          "version": "",
+          "urlname": "xm8536e",
+          "status": "done",
+          "load_address": "0x81000000",
+          "featured": false,
+          "segment": "cctv"
         }
       ]
     }
