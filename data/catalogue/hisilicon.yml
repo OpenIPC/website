@@ -1,4 +1,4 @@
-# HiSilicon — 38 SoC(s).
+# HiSilicon — 42 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -51,6 +51,19 @@ socs:
   notes: ''
   nor_split: true
   urlname: hi3516av300
+  featured: false
+  segment: cctv
+- family: ''
+  model: HI3515AV100
+  version: ''
+  status: wip
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3515av100-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: hi3515av100
   featured: false
   segment: cctv
 - family: HI3516CV100
@@ -161,6 +174,36 @@ socs:
   urlname: hi3516cv610-20s
   formerly:
   - hi3516cv610-ddr3-128m
+  featured: false
+  segment: cctv
+- family: HI3516CV610
+  model: HI3516CV610-00G
+  version: ''
+  status: wip
+  load_address: '0x42000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: boot-hi3516cv610-00g-nor.bin
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
+  notes: ''
+  urlname: hi3516cv610-00g
+  featured: false
+  segment: cctv
+- family: HI3516CV610
+  model: HI3516CV610-20G
+  version: ''
+  status: wip
+  load_address: '0x42000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: boot-hi3516cv610-20g-nor.bin
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
+  notes: ''
+  urlname: hi3516cv610-20g
   featured: false
   segment: cctv
 - family: HI3516CV610
@@ -296,6 +339,19 @@ socs:
   notes: ''
   nor_split: true
   urlname: hi3518cv100
+  featured: false
+  segment: cctv
+- family: HI3516CV100
+  model: HI3518AV100
+  version: ''
+  status: wip
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3518av100-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: hi3518av100
   featured: false
   segment: cctv
 - family: HI3516CV100

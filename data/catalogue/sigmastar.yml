@@ -1,4 +1,4 @@
-# SigmaStar — 40 SoC(s).
+# SigmaStar — 45 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -503,8 +503,9 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: ''
+  uboot_nand_filename: u-boot-ssc325de-nand.bin
   nor_split: true
-  linux_filename: ''
+  linux_filename: openipc.ssc325de-nor-lite.tgz
   notes: 'Infinity6 (SSC32X) with 128 MB of DDR in the package; OpenIPC builds it (nor and nand lite, a NAND U-Boot), untested by the team. The Dahua IPC-HDW2230TP-AS boots it from SPI NAND'
   urlname: ssc325de
   featured: false
@@ -1428,3 +1429,68 @@ socs:
   urlname: ssr621q
   featured: false
   segment: cctv
+- family: ''
+  model: SSC029A
+  version: ''
+  status: wip
+  load_address: ''
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: ''
+  urlname: ssc029a
+  featured: false
+  segment: null
+- family: ''
+  model: SSC029B
+  version: ''
+  status: wip
+  load_address: ''
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: ''
+  urlname: ssc029b
+  featured: false
+  segment: null
+- family: ''
+  model: SSC029C
+  version: ''
+  status: wip
+  load_address: ''
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: ''
+  urlname: ssc029c
+  featured: false
+  segment: null
+- family: ''
+  model: SSC034A
+  version: ''
+  status: wip
+  load_address: ''
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: ''
+  urlname: ssc034a
+  featured: false
+  segment: null
+- family: ''
+  model: SSC034B
+  version: ''
+  status: wip
+  load_address: ''
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: ''
+  urlname: ssc034b
+  featured: false
+  segment: null

@@ -1,4 +1,4 @@
-# Novatek — 11 SoC(s).
+# Novatek — 17 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -14,23 +14,36 @@ socs:
   model: NT98533
   version: ''
   status: neq
-  load_address: ''
+  load_address: '0x01000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-nt98533-nor.bin
   linux_filename: ''
   notes: ''
   urlname: nt98533
+  featured: false
+  segment: null
+- family: NT9853X
+  model: NT98532
+  version: ''
+  status: wip
+  load_address: '0x01000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-nt98532-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: nt98532
   featured: false
   segment: null
 - family: NT9856X
   model: NT98560
   version: ''
   status: neq
-  load_address: ''
+  load_address: '0x01000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-nt98560-nor.bin
   linux_filename: ''
   notes: ''
   urlname: nt98560
@@ -40,10 +53,10 @@ socs:
   model: NT98561
   version: ''
   status: neq
-  load_address: ''
+  load_address: '0x01000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-nt98561-nor.bin
   linux_filename: ''
   notes: ''
   urlname: nt98561
@@ -81,13 +94,78 @@ socs:
   model: NT98523
   version: ''
   status: neq
-  load_address: ''
+  load_address: '0x01000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-nt98523-nor.bin
   linux_filename: ''
-  notes: 'NA51055 to the kernel and to ipctool; no OpenIPC build yet'
+  notes: 'NA51055 to the kernel and to ipctool; U-Boot only, no OpenIPC firmware yet'
   urlname: nt98523
+  featured: false
+  segment: null
+- family: NT9852X
+  model: NT98520
+  version: ''
+  status: wip
+  load_address: '0x01000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-nt98520-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: nt98520
+  featured: false
+  segment: null
+- family: NT9852X
+  model: NT98522
+  version: ''
+  status: wip
+  load_address: '0x01000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-nt98522-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: nt98522
+  featured: false
+  segment: null
+- family: NT9852X
+  model: NT98525
+  version: ''
+  status: wip
+  load_address: '0x01000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-nt98525-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: nt98525
+  featured: false
+  segment: null
+- family: NT9852X
+  model: NT98528
+  version: ''
+  status: wip
+  load_address: '0x01000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-nt98528-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: nt98528
+  featured: false
+  segment: null
+- family: NT9852X
+  model: NT98529
+  version: ''
+  status: wip
+  load_address: '0x01000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-nt98529-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: nt98529
   featured: false
   segment: null
 - family: NT9832X

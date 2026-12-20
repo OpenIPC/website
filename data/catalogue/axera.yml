@@ -1,0 +1,50 @@
+# Axera — 3 SoC(s).
+#
+# Exported from the catalogue table (#161). This file is the source of
+# truth for the hardware pages: edit it in a pull request, not in the
+# admin, and the prerendered pages follow on the next build.
+name: Axera
+urlname: axera
+full_name: null
+website_url: https://www.axera-tech.com/
+notes: null
+socs:
+- family: AX620
+  model: AX620E
+  version: ''
+  status: wip
+  load_address: ''
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: openipc.ax620e-nor-lite.tgz
+  notes: ''
+  urlname: ax620e
+  featured: false
+  segment: null
+- family: AX620
+  model: AX620U
+  version: ''
+  status: wip
+  load_address: '0x42800000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: openipc.ax620u-nand-lite.tgz
+  notes: ''
+  urlname: ax620u
+  featured: false
+  segment: null
+- family: ''
+  model: AX630C
+  version: ''
+  status: wip
+  load_address: '0x48000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: ''
+  urlname: ax630c
+  featured: false
+  segment: null

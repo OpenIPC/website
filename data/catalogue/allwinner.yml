@@ -1,4 +1,4 @@
-# Allwinner — 1 SoC(s).
+# Allwinner — 4 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -21,5 +21,46 @@ socs:
   linux_filename: openipc.v83x-nor-lite.tgz
   notes: ''
   urlname: v831
+  featured: false
+  segment: null
+- family: V83X
+  model: V833
+  version: ''
+  status: wip
+  load_address: '0x41000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-v833-nor.bin
+  nor_split: true
+  linux_filename: openipc.v83x-nor-lite.tgz
+  notes: ''
+  urlname: v833
+  featured: false
+  segment: null
+- family: V3S
+  model: V3S
+  version: ''
+  status: wip
+  load_address: '0x41000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-v3s-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: v3s
+  featured: false
+  segment: null
+- family: V851S
+  model: V851S
+  version: ''
+  status: wip
+  load_address: '0x41000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-v851s-nor.bin
+  nor_split: true
+  linux_filename: openipc.v851s-nor-lite.tgz
+  notes: ''
+  urlname: v851s
   featured: false
   segment: null

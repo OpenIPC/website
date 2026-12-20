@@ -695,6 +695,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/anyka"/>
   </url>
   <url>
+    <loc>https://openipc.org/cameras/vendors/axera</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/axera</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/axera</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera"/>
+  </url>
+  <url>
     <loc>https://openipc.org/cameras/vendors/fullhan</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/fullhan"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan"/>
@@ -947,6 +968,69 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/allwinner/socs/v831"/>
   </url>
   <url>
+    <loc>https://openipc.org/cameras/vendors/allwinner/socs/v833</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/allwinner/socs/v833"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/allwinner/socs/v833"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/allwinner/socs/v833"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/allwinner/socs/v833"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/allwinner/socs/v833</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/allwinner/socs/v833"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/allwinner/socs/v833"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/allwinner/socs/v833"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/allwinner/socs/v833"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/allwinner/socs/v833</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/allwinner/socs/v833"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/allwinner/socs/v833"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/allwinner/socs/v833"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/allwinner/socs/v833"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/allwinner/socs/v3s</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/allwinner/socs/v3s"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/allwinner/socs/v3s"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/allwinner/socs/v3s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/allwinner/socs/v3s"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/allwinner/socs/v3s</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/allwinner/socs/v3s"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/allwinner/socs/v3s"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/allwinner/socs/v3s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/allwinner/socs/v3s"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/allwinner/socs/v3s</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/allwinner/socs/v3s"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/allwinner/socs/v3s"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/allwinner/socs/v3s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/allwinner/socs/v3s"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/allwinner/socs/v851s</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/allwinner/socs/v851s"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/allwinner/socs/v851s"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/allwinner/socs/v851s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/allwinner/socs/v851s"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/allwinner/socs/v851s</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/allwinner/socs/v851s"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/allwinner/socs/v851s"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/allwinner/socs/v851s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/allwinner/socs/v851s"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/allwinner/socs/v851s</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/allwinner/socs/v851s"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/allwinner/socs/v851s"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/allwinner/socs/v851s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/allwinner/socs/v851s"/>
+  </url>
+  <url>
     <loc>https://openipc.org/cameras/vendors/ambarella/socs/s2l</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ambarella/socs/s2l"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ambarella/socs/s2l"/>
@@ -1157,6 +1241,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/anyka/socs/ak3918ev330"/>
   </url>
   <url>
+    <loc>https://openipc.org/cameras/vendors/anyka/socs/ak3918ev331</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/anyka/socs/ak3918ev331"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/anyka/socs/ak3918ev331"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/anyka/socs/ak3918ev331"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/anyka/socs/ak3918ev331"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/anyka/socs/ak3918ev331</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/anyka/socs/ak3918ev331"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/anyka/socs/ak3918ev331"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/anyka/socs/ak3918ev331"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/anyka/socs/ak3918ev331"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/anyka/socs/ak3918ev331</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/anyka/socs/ak3918ev331"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/anyka/socs/ak3918ev331"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/anyka/socs/ak3918ev331"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/anyka/socs/ak3918ev331"/>
+  </url>
+  <url>
     <loc>https://openipc.org/cameras/vendors/anyka/socs/ak3919ev300</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/anyka/socs/ak3919ev300"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/anyka/socs/ak3919ev300"/>
@@ -1197,6 +1302,69 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/anyka/socs/ak3919ev330"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/anyka/socs/ak3919ev330"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/anyka/socs/ak3919ev330"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/axera/socs/ax620e</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera/socs/ax620e"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera/socs/ax620e"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera/socs/ax620e"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera/socs/ax620e"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/axera/socs/ax620e</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera/socs/ax620e"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera/socs/ax620e"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera/socs/ax620e"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera/socs/ax620e"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/axera/socs/ax620e</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera/socs/ax620e"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera/socs/ax620e"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera/socs/ax620e"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera/socs/ax620e"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/axera/socs/ax620u</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera/socs/ax620u"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera/socs/ax620u"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera/socs/ax620u"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera/socs/ax620u"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/axera/socs/ax620u</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera/socs/ax620u"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera/socs/ax620u"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera/socs/ax620u"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera/socs/ax620u"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/axera/socs/ax620u</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera/socs/ax620u"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera/socs/ax620u"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera/socs/ax620u"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera/socs/ax620u"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/axera/socs/ax630c</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera/socs/ax630c"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera/socs/ax630c"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera/socs/ax630c"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera/socs/ax630c"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/axera/socs/ax630c</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera/socs/ax630c"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera/socs/ax630c"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera/socs/ax630c"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera/socs/ax630c"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/axera/socs/ax630c</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/axera/socs/ax630c"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/axera/socs/ax630c"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/axera/socs/ax630c"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/axera/socs/ax630c"/>
   </url>
   <url>
     <loc>https://openipc.org/cameras/vendors/fullhan/socs/fh8626v100</loc>
@@ -1281,6 +1449,48 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8652v100"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8652v100"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8652v100"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/fullhan/socs/fh8656</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8656"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8656"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8656"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8656"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8656</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8656"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8656"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8656"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8656"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8656</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8656"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8656"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8656"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8656"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/fullhan/socs/fh8658</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8658"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8658"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8658"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8658"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8658</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8658"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8658"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8658"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8658"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8658</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8658"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8658"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8658"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8658"/>
   </url>
   <url>
     <loc>https://openipc.org/cameras/vendors/fullhan/socs/fh8833v100</loc>
@@ -1470,6 +1680,48 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8858v210"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8858v210"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8858v210"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/goke/socs/gk7101</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/goke/socs/gk7101"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/goke/socs/gk7101"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/goke/socs/gk7101"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/goke/socs/gk7101"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/goke/socs/gk7101</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/goke/socs/gk7101"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/goke/socs/gk7101"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/goke/socs/gk7101"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/goke/socs/gk7101"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/goke/socs/gk7101</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/goke/socs/gk7101"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/goke/socs/gk7101"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/goke/socs/gk7101"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/goke/socs/gk7101"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/goke/socs/gk7101s</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/goke/socs/gk7101s"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/goke/socs/gk7101s"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/goke/socs/gk7101s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/goke/socs/gk7101s"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/goke/socs/gk7101s</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/goke/socs/gk7101s"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/goke/socs/gk7101s"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/goke/socs/gk7101s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/goke/socs/gk7101s"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/goke/socs/gk7101s</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/goke/socs/gk7101s"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/goke/socs/gk7101s"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/goke/socs/gk7101s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/goke/socs/gk7101s"/>
   </url>
   <url>
     <loc>https://openipc.org/cameras/vendors/goke/socs/gk7102</loc>
@@ -1934,6 +2186,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/goke/socs/gk7605v100"/>
   </url>
   <url>
+    <loc>https://openipc.org/cameras/vendors/grainmedia/socs/gm8126</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8126"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/grainmedia/socs/gm8126"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/grainmedia/socs/gm8126"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8126"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/grainmedia/socs/gm8126</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8126"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/grainmedia/socs/gm8126"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/grainmedia/socs/gm8126"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8126"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/grainmedia/socs/gm8126</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8126"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/grainmedia/socs/gm8126"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/grainmedia/socs/gm8126"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8126"/>
+  </url>
+  <url>
     <loc>https://openipc.org/cameras/vendors/grainmedia/socs/gm8135</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8135"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/grainmedia/socs/gm8135"/>
@@ -2037,6 +2310,27 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3516av300"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3516av300"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516av300"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/hisilicon/socs/hi3515av100</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3515av100"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3515av100"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3515av100"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3515av100"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3515av100</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3515av100"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3515av100"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3515av100"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3515av100"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3515av100</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3515av100"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3515av100"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3515av100"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3515av100"/>
   </url>
   <url>
     <loc>https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv100</loc>
@@ -2184,6 +2478,48 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3516cv610-20s"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3516cv610-20s"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-20s"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-00g</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3516cv610-00g</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3516cv610-00g</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-00g"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-20g</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3516cv610-20g</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3516cv610-20g</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-20g"/>
   </url>
   <url>
     <loc>https://openipc.org/cameras/vendors/hisilicon/socs/hi3516cv610-00s</loc>
@@ -2373,6 +2709,27 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3518cv100"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3518cv100"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3518cv100"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/hisilicon/socs/hi3518av100</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3518av100"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3518av100"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3518av100"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3518av100"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3518av100</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3518av100"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3518av100"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3518av100"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3518av100"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3518av100</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3518av100"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3518av100"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/hisilicon/socs/hi3518av100"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3518av100"/>
   </url>
   <url>
     <loc>https://openipc.org/cameras/vendors/hisilicon/socs/hi3518ev100</loc>
@@ -2795,6 +3152,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t10"/>
   </url>
   <url>
+    <loc>https://openipc.org/cameras/vendors/ingenic/socs/t10l</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t10l"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t10l"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t10l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t10l"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/ingenic/socs/t10l</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t10l"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t10l"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t10l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t10l"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/ingenic/socs/t10l</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t10l"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t10l"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t10l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t10l"/>
+  </url>
+  <url>
     <loc>https://openipc.org/cameras/vendors/ingenic/socs/t20</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t20"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t20"/>
@@ -2814,6 +3192,48 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t20"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t20"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t20"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/ingenic/socs/t20l</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t20l"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t20l"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t20l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t20l"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/ingenic/socs/t20l</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t20l"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t20l"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t20l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t20l"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/ingenic/socs/t20l</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t20l"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t20l"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t20l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t20l"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/ingenic/socs/t20x</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t20x"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t20x"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t20x"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t20x"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/ingenic/socs/t20x</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t20x"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t20x"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t20x"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t20x"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/ingenic/socs/t20x</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t20x"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t20x"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t20x"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t20x"/>
   </url>
   <url>
     <loc>https://openipc.org/cameras/vendors/ingenic/socs/t21</loc>
@@ -2858,6 +3278,48 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t23n"/>
   </url>
   <url>
+    <loc>https://openipc.org/cameras/vendors/ingenic/socs/t23x</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t23x"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t23x"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t23x"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t23x"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/ingenic/socs/t23x</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t23x"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t23x"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t23x"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t23x"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/ingenic/socs/t23x</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t23x"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t23x"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t23x"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t23x"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/ingenic/socs/t23zn</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t23zn"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t23zn"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t23zn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t23zn"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/ingenic/socs/t23zn</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t23zn"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t23zn"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t23zn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t23zn"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/ingenic/socs/t23zn</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t23zn"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t23zn"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t23zn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t23zn"/>
+  </url>
+  <url>
     <loc>https://openipc.org/cameras/vendors/ingenic/socs/t30l</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30l"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30l"/>
@@ -2877,6 +3339,90 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30l"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30l"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30l"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/ingenic/socs/t30a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30a"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/ingenic/socs/t30a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30a"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/ingenic/socs/t30a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30a"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/ingenic/socs/t30a1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a1"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30a1"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30a1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a1"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/ingenic/socs/t30a1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a1"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30a1"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30a1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a1"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/ingenic/socs/t30a1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a1"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30a1"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30a1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30a1"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/ingenic/socs/t30n</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30n"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30n"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30n"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30n"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/ingenic/socs/t30n</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30n"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30n"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30n"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30n"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/ingenic/socs/t30n</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30n"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30n"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30n"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30n"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/ingenic/socs/t30x</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30x"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30x"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30x"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30x"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/ingenic/socs/t30x</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30x"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30x"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30x"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30x"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/ingenic/socs/t30x</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/ingenic/socs/t30x"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/ingenic/socs/t30x"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/ingenic/socs/t30x"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/ingenic/socs/t30x"/>
   </url>
   <url>
     <loc>https://openipc.org/cameras/vendors/ingenic/socs/t31a</loc>
@@ -3446,6 +3992,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98533"/>
   </url>
   <url>
+    <loc>https://openipc.org/cameras/vendors/novatek/socs/nt98532</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98532"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98532"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98532"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98532"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/novatek/socs/nt98532</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98532"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98532"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98532"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98532"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/novatek/socs/nt98532</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98532"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98532"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98532"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98532"/>
+  </url>
+  <url>
     <loc>https://openipc.org/cameras/vendors/novatek/socs/nt98560</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98560"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98560"/>
@@ -3549,6 +4116,111 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98523"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98523"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98523"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/novatek/socs/nt98520</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98520"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98520"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98520"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98520"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/novatek/socs/nt98520</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98520"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98520"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98520"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98520"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/novatek/socs/nt98520</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98520"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98520"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98520"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98520"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/novatek/socs/nt98522</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98522"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98522"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98522"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98522"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/novatek/socs/nt98522</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98522"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98522"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98522"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98522"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/novatek/socs/nt98522</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98522"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98522"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98522"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98522"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/novatek/socs/nt98525</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98525"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98525"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98525"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98525"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/novatek/socs/nt98525</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98525"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98525"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98525"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98525"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/novatek/socs/nt98525</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98525"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98525"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98525"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98525"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/novatek/socs/nt98528</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98528"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98528"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98528"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98528"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/novatek/socs/nt98528</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98528"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98528"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98528"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98528"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/novatek/socs/nt98528</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98528"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98528"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98528"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98528"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/novatek/socs/nt98529</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98529"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98529"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98529"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98529"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/novatek/socs/nt98529</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98529"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98529"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98529"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98529"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/novatek/socs/nt98529</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/novatek/socs/nt98529"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/novatek/socs/nt98529"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/novatek/socs/nt98529"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/novatek/socs/nt98529"/>
   </url>
   <url>
     <loc>https://openipc.org/cameras/vendors/novatek/socs/nt98321</loc>
@@ -3696,6 +4368,69 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1126"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1126"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1126"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/rockchip/socs/rv1103</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1103"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1103"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1103</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1103"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1103"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1103</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1103"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1103"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/rockchip/socs/rv1103b</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103b"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1103b"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1103b"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103b"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1103b</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103b"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1103b"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1103b"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103b"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1103b</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103b"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1103b"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1103b"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1103b"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/rockchip/socs/rv1106</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1106"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1106"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1106"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1106"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1106</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1106"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1106"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1106"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1106"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1106</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1106"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/rockchip/socs/rv1106"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/rockchip/socs/rv1106"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/rockchip/socs/rv1106"/>
   </url>
   <url>
     <loc>https://openipc.org/cameras/vendors/sigmastar/socs/ssc30kd</loc>
@@ -4536,6 +5271,111 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssr621q"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssr621q"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssr621q"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/sigmastar/socs/ssc029a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029a"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029a"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029a"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029a"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029a"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029a"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029a"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029a"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029a"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/sigmastar/socs/ssc029b</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029b"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029b"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029b"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029b"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029b</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029b"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029b"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029b"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029b"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029b</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029b"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029b"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029b"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029b"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/sigmastar/socs/ssc029c</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029c"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029c"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029c"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029c"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029c</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029c"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029c"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029c"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029c"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029c</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029c"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc029c"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc029c"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc029c"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/sigmastar/socs/ssc034a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034a"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc034a"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc034a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034a"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc034a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034a"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc034a"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc034a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034a"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc034a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034a"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc034a"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc034a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034a"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/cameras/vendors/sigmastar/socs/ssc034b</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034b"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc034b"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc034b"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034b"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc034b</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034b"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc034b"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc034b"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034b"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc034b</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034b"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/sigmastar/socs/ssc034b"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/sigmastar/socs/ssc034b"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/sigmastar/socs/ssc034b"/>
   </url>
   <url>
     <loc>https://openipc.org/cameras/vendors/ti/socs/dm365</loc>

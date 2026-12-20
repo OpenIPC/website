@@ -1,4 +1,4 @@
-# Goke — 16 SoC(s).
+# Goke — 24 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -10,6 +10,32 @@ website_url: null
 install_guide: https://github.com/OpenIPC/wiki/blob/master/en/install-goke.md
 notes: null
 socs:
+- family: GK710X
+  model: GK7101
+  version: ''
+  status: wip
+  load_address: '0xC1000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-gk7101-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: gk7101
+  featured: false
+  segment: cctv
+- family: GK710X
+  model: GK7101S
+  version: ''
+  status: wip
+  load_address: '0xC1000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-gk7101s-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: gk7101s
+  featured: false
+  segment: cctv
 - family: GK710X
   model: GK7102
   version: null

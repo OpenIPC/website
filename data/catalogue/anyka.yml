@@ -1,4 +1,4 @@
-# Anyka — 10 SoC(s).
+# Anyka — 11 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -119,6 +119,20 @@ socs:
   linux_filename: openipc.ak3918ev330-nor-lite.tgz
   notes: ''
   urlname: ak3918ev330
+  featured: false
+  segment: null
+- family: ''
+  model: AK3918EV331
+  version: ''
+  status: wip
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-ak3918ev331-nor.bin
+  nor_split: true
+  linux_filename: openipc.ak3918ev331-nor-lite.tgz
+  notes: ''
+  urlname: ak3918ev331
   featured: false
   segment: null
 - family: AK3918EV300

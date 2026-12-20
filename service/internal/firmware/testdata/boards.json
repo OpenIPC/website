@@ -1,5 +1,14 @@
 [
   {
+    "urlname": "v3s",
+    "vendor": "Allwinner",
+    "model": "V3S",
+    "board": "v3s",
+    "uboot": "u-boot-v3s-nor.bin",
+    "nor_lite": "openipc.v3s-nor-lite.tgz",
+    "nand_lite": "openipc.v3s-nand-lite.tgz"
+  },
+  {
     "urlname": "v831",
     "vendor": "Allwinner",
     "model": "V831",
@@ -7,6 +16,24 @@
     "uboot": "u-boot-v831-nor.bin",
     "nor_lite": "openipc.v83x-nor-lite.tgz",
     "nand_lite": "openipc.v83x-nand-lite.tgz"
+  },
+  {
+    "urlname": "v833",
+    "vendor": "Allwinner",
+    "model": "V833",
+    "board": "v83x",
+    "uboot": "u-boot-v833-nor.bin",
+    "nor_lite": "openipc.v83x-nor-lite.tgz",
+    "nand_lite": "openipc.v83x-nand-lite.tgz"
+  },
+  {
+    "urlname": "v851s",
+    "vendor": "Allwinner",
+    "model": "V851S",
+    "board": "v851s",
+    "uboot": "u-boot-v851s-nor.bin",
+    "nor_lite": "openipc.v851s-nor-lite.tgz",
+    "nand_lite": "openipc.v851s-nand-lite.tgz"
   },
   {
     "urlname": "s2l",
@@ -99,6 +126,15 @@
     "nand_lite": "openipc.ak3918ev330-nand-lite.tgz"
   },
   {
+    "urlname": "ak3918ev331",
+    "vendor": "Anyka",
+    "model": "AK3918EV331",
+    "board": "ak3918ev331",
+    "uboot": "u-boot-ak3918ev331-nor.bin",
+    "nor_lite": "openipc.ak3918ev331-nor-lite.tgz",
+    "nand_lite": "openipc.ak3918ev331-nand-lite.tgz"
+  },
+  {
     "urlname": "ak3919ev300",
     "vendor": "Anyka",
     "model": "AK3919EV300",
@@ -115,6 +151,33 @@
     "uboot": "u-boot-ak3919ev330-nor.bin",
     "nor_lite": "openipc.ak3918ev331-nor-lite.tgz",
     "nand_lite": "openipc.ak3918ev331-nand-lite.tgz"
+  },
+  {
+    "urlname": "ax620e",
+    "vendor": "Axera",
+    "model": "AX620E",
+    "board": "ax620e",
+    "uboot": "",
+    "nor_lite": "openipc.ax620e-nor-lite.tgz",
+    "nand_lite": "openipc.ax620e-nand-lite.tgz"
+  },
+  {
+    "urlname": "ax620u",
+    "vendor": "Axera",
+    "model": "AX620U",
+    "board": "ax620u",
+    "uboot": "",
+    "nor_lite": "openipc.ax620u-nor-lite.tgz",
+    "nand_lite": "openipc.ax620u-nand-lite.tgz"
+  },
+  {
+    "urlname": "ax630c",
+    "vendor": "Axera",
+    "model": "AX630C",
+    "board": "ax630c",
+    "uboot": "",
+    "nor_lite": "openipc.ax630c-nor-lite.tgz",
+    "nand_lite": "openipc.ax630c-nand-lite.tgz"
   },
   {
     "urlname": "fh8626v100",
@@ -147,10 +210,28 @@
     "urlname": "fh8652v100",
     "vendor": "Fullhan",
     "model": "FH8652V100",
-    "board": "fh8652v100",
-    "uboot": "",
-    "nor_lite": "openipc.fh8652v100-nor-lite.tgz",
-    "nand_lite": "openipc.fh8652v100-nand-lite.tgz"
+    "board": "fh8652",
+    "uboot": "u-boot-fh8652-nor.bin",
+    "nor_lite": "openipc.fh8652-nor-lite.tgz",
+    "nand_lite": "openipc.fh8652-nand-lite.tgz"
+  },
+  {
+    "urlname": "fh8656",
+    "vendor": "Fullhan",
+    "model": "FH8656",
+    "board": "fh8656",
+    "uboot": "u-boot-fh8656-nor.bin",
+    "nor_lite": "openipc.fh8656-nor-lite.tgz",
+    "nand_lite": "openipc.fh8656-nand-lite.tgz"
+  },
+  {
+    "urlname": "fh8658",
+    "vendor": "Fullhan",
+    "model": "FH8658",
+    "board": "fh8658",
+    "uboot": "u-boot-fh8658-nor.bin",
+    "nor_lite": "openipc.fh8658-nor-lite.tgz",
+    "nand_lite": "openipc.fh8658-nand-lite.tgz"
   },
   {
     "urlname": "fh8833v100",
@@ -232,6 +313,24 @@
     "uboot": "u-boot-fh8858v210-nor.bin",
     "nor_lite": "openipc.fh8858v210-nor-lite.tgz",
     "nand_lite": "openipc.fh8858v210-nand-lite.tgz"
+  },
+  {
+    "urlname": "gk7101",
+    "vendor": "Goke",
+    "model": "GK7101",
+    "board": "gk7101",
+    "uboot": "u-boot-gk7101-nor.bin",
+    "nor_lite": "openipc.gk7101-nor-lite.tgz",
+    "nand_lite": "openipc.gk7101-nand-lite.tgz"
+  },
+  {
+    "urlname": "gk7101s",
+    "vendor": "Goke",
+    "model": "GK7101S",
+    "board": "gk7101s",
+    "uboot": "u-boot-gk7101s-nor.bin",
+    "nor_lite": "openipc.gk7101s-nor-lite.tgz",
+    "nand_lite": "openipc.gk7101s-nand-lite.tgz"
   },
   {
     "urlname": "gk7102",
@@ -441,6 +540,15 @@
     "nand_lite": "openipc.gk7605v100-nand-lite.tgz"
   },
   {
+    "urlname": "gm8126",
+    "vendor": "GrainMedia",
+    "model": "GM8126",
+    "board": "gm8126",
+    "uboot": "u-boot-gm8126-nor.bin",
+    "nor_lite": "openipc.gm8126-nor-lite.tgz",
+    "nand_lite": "openipc.gm8126-nand-lite.tgz"
+  },
+  {
     "urlname": "gm8135",
     "vendor": "GrainMedia",
     "model": "GM8135",
@@ -457,6 +565,15 @@
     "uboot": "u-boot-gm8136-nor.bin",
     "nor_lite": "openipc.gm8136-nor-lite.tgz",
     "nand_lite": "openipc.gm8136-nand-lite.tgz"
+  },
+  {
+    "urlname": "hi3515av100",
+    "vendor": "HiSilicon",
+    "model": "HI3515AV100",
+    "board": "hi3515av100",
+    "uboot": "u-boot-hi3515av100-nor.bin",
+    "nor_lite": "openipc.hi3515av100-nor-lite.tgz",
+    "nand_lite": "openipc.hi3515av100-nand-lite.tgz"
   },
   {
     "urlname": "hi3516av100",
@@ -533,6 +650,15 @@
     "nand_lite": "openipc.hi3516cv6xx-nand-lite.tgz"
   },
   {
+    "urlname": "hi3516cv610-00g",
+    "vendor": "HiSilicon",
+    "model": "HI3516CV610-00G",
+    "board": "hi3516cv6xx",
+    "uboot": "boot-hi3516cv610-00g-nor.bin",
+    "nor_lite": "openipc.hi3516cv6xx-nor-lite.tgz",
+    "nand_lite": "openipc.hi3516cv6xx-nand-lite.tgz"
+  },
+  {
     "urlname": "hi3516cv610-00s",
     "vendor": "HiSilicon",
     "model": "HI3516CV610-00S",
@@ -549,6 +675,15 @@
     "board": "hi3516cv6xx",
     "uboot": "boot-hi3516cv610-10b-nor.bin",
     "uboot_nand": "",
+    "nor_lite": "openipc.hi3516cv6xx-nor-lite.tgz",
+    "nand_lite": "openipc.hi3516cv6xx-nand-lite.tgz"
+  },
+  {
+    "urlname": "hi3516cv610-20g",
+    "vendor": "HiSilicon",
+    "model": "HI3516CV610-20G",
+    "board": "hi3516cv6xx",
+    "uboot": "boot-hi3516cv610-20g-nor.bin",
     "nor_lite": "openipc.hi3516cv6xx-nor-lite.tgz",
     "nand_lite": "openipc.hi3516cv6xx-nand-lite.tgz"
   },
@@ -628,6 +763,15 @@
     "uboot_nand": "u-boot-hi3516ev300-nand.bin",
     "nor_lite": "openipc.hi3516ev300-nor-lite.tgz",
     "nand_lite": "openipc.hi3516ev300-nand-lite.tgz"
+  },
+  {
+    "urlname": "hi3518av100",
+    "vendor": "HiSilicon",
+    "model": "HI3518AV100",
+    "board": "hi3518av100",
+    "uboot": "u-boot-hi3518av100-nor.bin",
+    "nor_lite": "openipc.hi3518av100-nor-lite.tgz",
+    "nand_lite": "openipc.hi3518av100-nand-lite.tgz"
   },
   {
     "urlname": "hi3518cv100",
@@ -821,11 +965,38 @@
     "nand_lite": "openipc.t10-nand-lite.tgz"
   },
   {
+    "urlname": "t10l",
+    "vendor": "Ingenic",
+    "model": "T10L",
+    "board": "t10",
+    "uboot": "u-boot-t10l-nor.bin",
+    "nor_lite": "openipc.t10-nor-lite.tgz",
+    "nand_lite": "openipc.t10-nand-lite.tgz"
+  },
+  {
     "urlname": "t20",
     "vendor": "Ingenic",
     "model": "T20",
     "board": "t20",
     "uboot": "u-boot-t20-nor.bin",
+    "nor_lite": "openipc.t20-nor-lite.tgz",
+    "nand_lite": "openipc.t20-nand-lite.tgz"
+  },
+  {
+    "urlname": "t20l",
+    "vendor": "Ingenic",
+    "model": "T20L",
+    "board": "t20",
+    "uboot": "u-boot-t20l-nor.bin",
+    "nor_lite": "openipc.t20-nor-lite.tgz",
+    "nand_lite": "openipc.t20-nand-lite.tgz"
+  },
+  {
+    "urlname": "t20x",
+    "vendor": "Ingenic",
+    "model": "T20X",
+    "board": "t20",
+    "uboot": "u-boot-t20x-nor.bin",
     "nor_lite": "openipc.t20-nor-lite.tgz",
     "nand_lite": "openipc.t20-nand-lite.tgz"
   },
@@ -848,11 +1019,65 @@
     "nand_lite": "openipc.t23-nand-lite.tgz"
   },
   {
+    "urlname": "t23x",
+    "vendor": "Ingenic",
+    "model": "T23X",
+    "board": "t23",
+    "uboot": "u-boot-t23x-nor.bin",
+    "nor_lite": "openipc.t23-nor-lite.tgz",
+    "nand_lite": "openipc.t23-nand-lite.tgz"
+  },
+  {
+    "urlname": "t23zn",
+    "vendor": "Ingenic",
+    "model": "T23ZN",
+    "board": "t23",
+    "uboot": "u-boot-t23zn-nor.bin",
+    "nor_lite": "openipc.t23-nor-lite.tgz",
+    "nand_lite": "openipc.t23-nand-lite.tgz"
+  },
+  {
+    "urlname": "t30a",
+    "vendor": "Ingenic",
+    "model": "T30A",
+    "board": "t30",
+    "uboot": "u-boot-t30a-nor.bin",
+    "nor_lite": "openipc.t30-nor-lite.tgz",
+    "nand_lite": "openipc.t30-nand-lite.tgz"
+  },
+  {
+    "urlname": "t30a1",
+    "vendor": "Ingenic",
+    "model": "T30A1",
+    "board": "t30",
+    "uboot": "u-boot-t30a1-nor.bin",
+    "nor_lite": "openipc.t30-nor-lite.tgz",
+    "nand_lite": "openipc.t30-nand-lite.tgz"
+  },
+  {
     "urlname": "t30l",
     "vendor": "Ingenic",
     "model": "T30L",
     "board": "t30",
     "uboot": "u-boot-t30l-nor.bin",
+    "nor_lite": "openipc.t30-nor-lite.tgz",
+    "nand_lite": "openipc.t30-nand-lite.tgz"
+  },
+  {
+    "urlname": "t30n",
+    "vendor": "Ingenic",
+    "model": "T30N",
+    "board": "t30",
+    "uboot": "u-boot-t30n-nor.bin",
+    "nor_lite": "openipc.t30-nor-lite.tgz",
+    "nand_lite": "openipc.t30-nand-lite.tgz"
+  },
+  {
+    "urlname": "t30x",
+    "vendor": "Ingenic",
+    "model": "T30X",
+    "board": "t30",
+    "uboot": "u-boot-t30x-nor.bin",
     "nor_lite": "openipc.t30-nor-lite.tgz",
     "nand_lite": "openipc.t30-nand-lite.tgz"
   },
@@ -1127,11 +1352,29 @@
     "nand_lite": "openipc.nt98332-nand-lite.tgz"
   },
   {
+    "urlname": "nt98520",
+    "vendor": "Novatek",
+    "model": "NT98520",
+    "board": "nt98520",
+    "uboot": "u-boot-nt98520-nor.bin",
+    "nor_lite": "openipc.nt98520-nor-lite.tgz",
+    "nand_lite": "openipc.nt98520-nand-lite.tgz"
+  },
+  {
+    "urlname": "nt98522",
+    "vendor": "Novatek",
+    "model": "NT98522",
+    "board": "nt98522",
+    "uboot": "u-boot-nt98522-nor.bin",
+    "nor_lite": "openipc.nt98522-nor-lite.tgz",
+    "nand_lite": "openipc.nt98522-nand-lite.tgz"
+  },
+  {
     "urlname": "nt98533",
     "vendor": "Novatek",
     "model": "NT98533",
     "board": "nt98533",
-    "uboot": "",
+    "uboot": "u-boot-nt98533-nor.bin",
     "nor_lite": "openipc.nt98533-nor-lite.tgz",
     "nand_lite": "openipc.nt98533-nand-lite.tgz"
   },
@@ -1140,7 +1383,7 @@
     "vendor": "Novatek",
     "model": "NT98560",
     "board": "nt98560",
-    "uboot": "",
+    "uboot": "u-boot-nt98560-nor.bin",
     "nor_lite": "openipc.nt98560-nor-lite.tgz",
     "nand_lite": "openipc.nt98560-nand-lite.tgz"
   },
@@ -1149,7 +1392,7 @@
     "vendor": "Novatek",
     "model": "NT98561",
     "board": "nt98561",
-    "uboot": "",
+    "uboot": "u-boot-nt98561-nor.bin",
     "nor_lite": "openipc.nt98561-nor-lite.tgz",
     "nand_lite": "openipc.nt98561-nand-lite.tgz"
   },
@@ -1181,13 +1424,76 @@
     "nand_lite": "openipc.nt98633-nand-lite.tgz"
   },
   {
+    "urlname": "rv1103",
+    "vendor": "Rockchip",
+    "model": "RV1103",
+    "board": "rv1103",
+    "uboot": "",
+    "nor_lite": "openipc.rv1103-nor-lite.tgz",
+    "nand_lite": "openipc.rv1103-nand-lite.tgz"
+  },
+  {
+    "urlname": "rv1103b",
+    "vendor": "Rockchip",
+    "model": "RV1103B",
+    "board": "rv1103b",
+    "uboot": "",
+    "nor_lite": "openipc.rv1103b-nor-lite.tgz",
+    "nand_lite": "openipc.rv1103b-nand-lite.tgz"
+  },
+  {
+    "urlname": "rv1106",
+    "vendor": "Rockchip",
+    "model": "RV1106",
+    "board": "rv1106",
+    "uboot": "",
+    "nor_lite": "openipc.rv1106-nor-lite.tgz",
+    "nand_lite": "openipc.rv1106-nand-lite.tgz"
+  },
+  {
     "urlname": "nt98523",
     "vendor": "Novatek",
     "model": "NT98523",
     "board": "nt98523",
-    "uboot": "",
+    "uboot": "u-boot-nt98523-nor.bin",
     "nor_lite": "openipc.nt98523-nor-lite.tgz",
     "nand_lite": "openipc.nt98523-nand-lite.tgz"
+  },
+  {
+    "urlname": "nt98525",
+    "vendor": "Novatek",
+    "model": "NT98525",
+    "board": "nt98525",
+    "uboot": "u-boot-nt98525-nor.bin",
+    "nor_lite": "openipc.nt98525-nor-lite.tgz",
+    "nand_lite": "openipc.nt98525-nand-lite.tgz"
+  },
+  {
+    "urlname": "nt98528",
+    "vendor": "Novatek",
+    "model": "NT98528",
+    "board": "nt98528",
+    "uboot": "u-boot-nt98528-nor.bin",
+    "nor_lite": "openipc.nt98528-nor-lite.tgz",
+    "nand_lite": "openipc.nt98528-nand-lite.tgz"
+  },
+  {
+    "urlname": "nt98529",
+    "vendor": "Novatek",
+    "model": "NT98529",
+    "board": "nt98529",
+    "uboot": "u-boot-nt98529-nor.bin",
+    "nor_lite": "openipc.nt98529-nor-lite.tgz",
+    "nand_lite": "openipc.nt98529-nand-lite.tgz"
+  },
+  {
+    "urlname": "nt98532",
+    "vendor": "Novatek",
+    "model": "NT98532",
+    "board": "nt98532",
+    "uboot": "u-boot-nt98532-nor.bin",
+    "nor_lite": "openipc.nt98532-nor-lite.tgz",
+    "nand_lite": "openipc.nt98532-nand-lite.tgz"
   },
   {
     "urlname": "rv1109",
@@ -1206,6 +1512,51 @@
     "uboot": "",
     "nor_lite": "openipc.rv1126-nor-lite.tgz",
     "nand_lite": "openipc.rv1126-nand-lite.tgz"
+  },
+  {
+    "urlname": "ssc029a",
+    "vendor": "SigmaStar",
+    "model": "SSC029A",
+    "board": "ssc029a",
+    "uboot": "",
+    "nor_lite": "openipc.ssc029a-nor-lite.tgz",
+    "nand_lite": "openipc.ssc029a-nand-lite.tgz"
+  },
+  {
+    "urlname": "ssc029b",
+    "vendor": "SigmaStar",
+    "model": "SSC029B",
+    "board": "ssc029b",
+    "uboot": "",
+    "nor_lite": "openipc.ssc029b-nor-lite.tgz",
+    "nand_lite": "openipc.ssc029b-nand-lite.tgz"
+  },
+  {
+    "urlname": "ssc029c",
+    "vendor": "SigmaStar",
+    "model": "SSC029C",
+    "board": "ssc029c",
+    "uboot": "",
+    "nor_lite": "openipc.ssc029c-nor-lite.tgz",
+    "nand_lite": "openipc.ssc029c-nand-lite.tgz"
+  },
+  {
+    "urlname": "ssc034a",
+    "vendor": "SigmaStar",
+    "model": "SSC034A",
+    "board": "ssc034a",
+    "uboot": "",
+    "nor_lite": "openipc.ssc034a-nor-lite.tgz",
+    "nand_lite": "openipc.ssc034a-nand-lite.tgz"
+  },
+  {
+    "urlname": "ssc034b",
+    "vendor": "SigmaStar",
+    "model": "SSC034B",
+    "board": "ssc034b",
+    "uboot": "",
+    "nor_lite": "openipc.ssc034b-nor-lite.tgz",
+    "nand_lite": "openipc.ssc034b-nand-lite.tgz"
   },
   {
     "urlname": "ssc30kd",
@@ -1259,7 +1610,8 @@
     "board": "ssc325de",
     "uboot": "",
     "nor_lite": "openipc.ssc325de-nor-lite.tgz",
-    "nand_lite": "openipc.ssc325de-nand-lite.tgz"
+    "nand_lite": "openipc.ssc325de-nand-lite.tgz",
+    "uboot_nand": "u-boot-ssc325de-nand.bin"
   },
   {
     "urlname": "ssc326d",
