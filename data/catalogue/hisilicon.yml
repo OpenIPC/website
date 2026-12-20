@@ -18,7 +18,6 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-hi3516av100-nor.bin
-  uboot_nand_filename: u-boot-hi3516av100-nand.bin
   linux_filename: openipc.hi3516av100-nor-lite.tgz
   notes: ar0230 ar0237 ar0330 imx122 imx123 imx178 imx185 imx224 imx225 imx290 imx291 imx385 os05a10 ov2718
     ov4689 ov5658 sc2310 sc5235
@@ -34,7 +33,6 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-hi3516av200-nor.bin
-  uboot_nand_filename: u-boot-hi3516av200-nand.bin
   linux_filename: openipc.hi3516av200-nor-lite.tgz
   notes: ''
   nor_split: true
@@ -190,7 +188,6 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-hi3516dv100-nor.bin
-  uboot_nand_filename: u-boot-hi3516dv100-nand.bin
   linux_filename: openipc.hi3516dv100-nor-lite.tgz
   notes: ''
   nor_split: true
@@ -323,7 +320,6 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-hi3518ev200-nor.bin
-  uboot_nand_filename: u-boot-hi3518ev200-nand.bin
   linux_filename: openipc.hi3518ev200-nor-lite.tgz
   notes: ''
   nor_split: true

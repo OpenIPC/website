@@ -383,28 +383,12 @@ func TestUBINandLines(t *testing.T) {
 		t.Fatal("hi3516ev300 offers no NAND combination")
 	}
 
+	// hi3516av100's NAND packages carry rootfs.ubi, not the rootfs.ubifs the
+	// UBI-only install writes, so it names no -nand.bin: its NAND owners get
+	// the stock backup and restore, as NT98566's do, and no OpenIPC install.
 	d = decode(t, Document(cat.SoC("hi3516av100"), idx))
-	if d["uboot_nand_filename"] != "u-boot-hi3516av100-nand.bin" || d["uboot_filename"] != "u-boot-hi3516av100-nor.bin" {
-		t.Errorf("hi3516av100 bootloaders: NOR %v, NAND %v", d["uboot_filename"], d["uboot_nand_filename"])
-	}
-	pool = d["blocks"].(map[string]any)
-	seen = 0
-	for _, raw := range d["combinations"].([]any) {
-		c := raw.(map[string]any)
-		if c["flash_type"] != "nand" {
-			continue
-		}
-		seen++
-		if linux := block(c, "flashing_linux"); strings.Contains(linux, "uknand") || !strings.Contains(linux, "rootfs.ubifs.hi3516av100") {
-			t.Errorf("hi3516av100 NAND Linux block:\n%s", linux)
-		}
-		if ub := block(c, "flashing_uboot"); !strings.Contains(ub, "u-boot-hi3516av100-nand.bin") {
-			t.Errorf("hi3516av100 NAND writes another bootloader:\n%s", ub)
-		}
-		break
-	}
-	if seen == 0 {
-		t.Fatal("hi3516av100 offers no NAND combination")
+	if _, ok := d["uboot_nand_filename"]; ok || d["nand_stock_only"] != true {
+		t.Errorf("hi3516av100: NAND bootloader %v, nand_stock_only %v", d["uboot_nand_filename"], d["nand_stock_only"])
 	}
 }
 

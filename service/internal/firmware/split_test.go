@@ -261,18 +261,21 @@ func TestSplitEditionOfASplitSoC(t *testing.T) {
 
 // A NOR-only bootloader cannot install NAND: no NAND image is made for a SoC
 // whose one U-Boot is an OpenIPC/u-boot -nor.bin, while one with a -nand.bin
-// beside it still gets it.
+// beside it still gets it. hi3516av100 names no -nand.bin: its NAND packages
+// carry rootfs.ubi, not the rootfs.ubifs the UBI-only install writes.
 func TestNANDNeedsANANDBootloader(t *testing.T) {
 	cat := loadCatalogue(t)
-	if _, err := NewSpec(cat.SoC("hi3516cv100"), "nand", "lite", 0, 0); err == nil {
-		t.Error("hi3516cv100 (u-boot -nor.bin only) accepted a NAND image")
+	for _, slug := range []string{"hi3516cv100", "hi3516av100"} {
+		if _, err := NewSpec(cat.SoC(slug), "nand", "lite", 0, 0); err == nil {
+			t.Errorf("%s (u-boot -nor.bin only) accepted a NAND image", slug)
+		}
 	}
-	soc := cat.SoC("hi3516av100")
+	soc := cat.SoC("hi3516ev300")
 	if _, err := NewSpec(soc, "nand", "ultimate", 0, 0); err != nil {
-		t.Errorf("hi3516av100 NAND: %v", err)
+		t.Errorf("hi3516ev300 NAND: %v", err)
 	}
-	if got := soc.Bootloader("nand"); got != "u-boot-hi3516av100-nand.bin" {
-		t.Errorf("hi3516av100 NAND bootloader %q", got)
+	if got := soc.Bootloader("nand"); got != "u-boot-hi3516ev300-nand.bin" {
+		t.Errorf("hi3516ev300 NAND bootloader %q", got)
 	}
 	if !NANDInstallable(cat.SoC("ssc337de")) {
 		t.Error("SigmaStar's own -nor.bin lost its NAND install")

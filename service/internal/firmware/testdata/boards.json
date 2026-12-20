@@ -464,7 +464,6 @@
     "model": "HI3516AV100",
     "board": "hi3516av100",
     "uboot": "u-boot-hi3516av100-nor.bin",
-    "uboot_nand": "u-boot-hi3516av100-nand.bin",
     "nor_lite": "openipc.hi3516av100-nor-lite.tgz",
     "nand_lite": "openipc.hi3516av100-nand-lite.tgz"
   },
@@ -474,7 +473,6 @@
     "model": "HI3516AV200",
     "board": "hi3516av200",
     "uboot": "u-boot-hi3516av200-nor.bin",
-    "uboot_nand": "u-boot-hi3516av200-nand.bin",
     "nor_lite": "openipc.hi3516av200-nor-lite.tgz",
     "nand_lite": "openipc.hi3516av200-nand-lite.tgz"
   },
@@ -570,7 +568,6 @@
     "model": "HI3516DV100",
     "board": "hi3516dv100",
     "uboot": "u-boot-hi3516dv100-nor.bin",
-    "uboot_nand": "u-boot-hi3516dv100-nand.bin",
     "nor_lite": "openipc.hi3516dv100-nor-lite.tgz",
     "nand_lite": "openipc.hi3516dv100-nand-lite.tgz"
   },
@@ -656,7 +653,6 @@
     "model": "HI3518EV200",
     "board": "hi3518ev200",
     "uboot": "u-boot-hi3518ev200-nor.bin",
-    "uboot_nand": "u-boot-hi3518ev200-nand.bin",
     "nor_lite": "openipc.hi3518ev200-nor-lite.tgz",
     "nand_lite": "openipc.hi3518ev200-nand-lite.tgz"
   },
