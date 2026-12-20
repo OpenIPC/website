@@ -892,18 +892,18 @@ func TestSplitOnlySoCs(t *testing.T) {
 	// camera's); with the DMEB demo board's boot image firmware publishes,
 	// it is the case of a bootloader of 512K plus 256K of environment.
 	demo := *cat.SoC("hi3519dv500")
-	demo.UBootFilename = "boot-hi3519dv500-dmeb-nor.bin"
+	demo.UBootFilename = "u-boot-hi3519dv500-dmeb-nor.bin"
 	for _, tc := range []struct {
 		soc, ft, edition, board, uboot, off, erase string
 		editions                                   []string
 	}{
-		{"hi3516cv610-20s", "nor8m", "lite", "hi3516cv6xx", "boot-hi3516cv610-20s-nor.bin",
+		{"hi3516cv610-20s", "nor8m", "lite", "hi3516cv6xx", "u-boot-hi3516cv610-20s-nor.bin",
 			"0x50000", "0x7b0000", []string{"lite", "ultimate"}},
-		{"hi3516cv608", "nor16m", "ultimate", "hi3516cv6xx", "boot-hi3516cv608-nor.bin",
+		{"hi3516cv608", "nor16m", "ultimate", "hi3516cv6xx", "u-boot-hi3516cv608-nor.bin",
 			"0x50000", "0xfb0000", []string{"lite", "ultimate"}},
-		{"demo", "nor16m", "ultimate", "hi3519dv500", "boot-hi3519dv500-dmeb-nor.bin",
+		{"demo", "nor16m", "ultimate", "hi3519dv500", "u-boot-hi3519dv500-dmeb-nor.bin",
 			"0xC0000", "0xf40000", []string{"ultimate"}},
-		{"demo", "nor32m", "ultimate", "hi3519dv500", "boot-hi3519dv500-dmeb-nor.bin",
+		{"demo", "nor32m", "ultimate", "hi3519dv500", "u-boot-hi3519dv500-dmeb-nor.bin",
 			"0xC0000", "0x1f40000", []string{"ultimate"}},
 	} {
 		s := cat.SoC(tc.soc)

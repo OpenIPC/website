@@ -143,7 +143,7 @@ socs:
   load_address: '0x42000000'
   sdk: ''
   kernel: ''
-  uboot_filename: boot-hi3516cv608-nor.bin
+  uboot_filename: u-boot-hi3516cv608-nor.bin
   nor_split: true
   nor_split_only: true
   linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
@@ -158,7 +158,7 @@ socs:
   load_address: '0x42000000'
   sdk: ''
   kernel: ''
-  uboot_filename: boot-hi3516cv610-10b-nor.bin
+  uboot_filename: u-boot-hi3516cv610-10b-nor.bin
   nor_split: true
   nor_split_only: true
   linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
@@ -175,7 +175,7 @@ socs:
   load_address: '0x42000000'
   sdk: ''
   kernel: ''
-  uboot_filename: boot-hi3516cv610-20s-nor.bin
+  uboot_filename: u-boot-hi3516cv610-20s-nor.bin
   nor_split: true
   nor_split_only: true
   linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
@@ -192,7 +192,7 @@ socs:
   load_address: '0x42000000'
   sdk: ''
   kernel: ''
-  uboot_filename: boot-hi3516cv610-00g-nor.bin
+  uboot_filename: u-boot-hi3516cv610-00g-nor.bin
   nor_split: true
   nor_split_only: true
   linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
@@ -207,7 +207,7 @@ socs:
   load_address: '0x42000000'
   sdk: ''
   kernel: ''
-  uboot_filename: boot-hi3516cv610-20g-nor.bin
+  uboot_filename: u-boot-hi3516cv610-20g-nor.bin
   nor_split: true
   nor_split_only: true
   linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
@@ -222,7 +222,7 @@ socs:
   load_address: '0x42000000'
   sdk: ''
   kernel: ''
-  uboot_filename: boot-hi3516cv610-00s-nor.bin
+  uboot_filename: u-boot-hi3516cv610-00s-nor.bin
   nor_split: true
   nor_split_only: true
   linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
@@ -235,7 +235,7 @@ socs:
   community_notes:
     by: OpenIPC
     points:
-    - text: "An -00S board with 128 MB of DDR3, the H5SVX-50PSD-V2, trains its DDR and reaches the U-Boot prompt with a boot image built from its own factory table, boot-hi3516cv610-00s-qfn128-nor.bin; Linux has not been booted with it yet."
+    - text: "An -00S board with 128 MB of DDR3, the H5SVX-50PSD-V2, trains its DDR and reaches the U-Boot prompt with a boot image built from its own factory table, u-boot-hi3516cv610-00s-128m-nor.bin; Linux has not been booted with it yet."
       sources:
       - https://github.com/OpenIPC/u-boot/pull/302
       - https://github.com/OpenIPC/defib/issues/148
