@@ -129,7 +129,7 @@ board (`model`, or `maker` and `board` with a photo), or answers another
 | `own_photos` | `yes` only when the owner tells you the photos are of their own camera and that they took them (not a picture found elsewhere, nor a screen showing one); the reviewer sees whether it was said | |
 | `boot_log`, `uboot_env`, `note` (file, repeatable) | text | 4 MB each |
 | `document` (file) | PDF | 20 MB |
-| `firmware` (file, repeatable) | the vendor's stock firmware as downloaded: its update archive, or each file in it. Kept for OpenIPC's maintainers, never published. | 128 MB each |
+| `firmware` (file, repeatable) | the vendor's stock firmware as downloaded: its update archive, or each file in it. Served as sent once the report is published. | 128 MB each |
 | `channel` | `agent` | |
 | `tool` | your name and version, e.g. `claude-code 2.x` | 200 chars |
 | `club` | the owner's one-time OpenIPC Club code, `club-XXXX-XXXX`, when they give you one (from https://openipc.org/club/): the report is then theirs in the Club | |

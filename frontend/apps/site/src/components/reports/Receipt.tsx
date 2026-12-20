@@ -2,7 +2,8 @@
  * A report's receipt, at /cameras/report/?id=r-xxxxxxxx: the address ipctool
  * prints. It shows what arrived and who may see it; the report's content
  * appears only once a maintainer has published it, and then on the board.
- * With no ?id= it is the lookup form.
+ * With no ?id= it is the lookup form. A maintainer signed in to the Club
+ * gets every file as a download, a private backup too.
  *
  * It is also the one way to reach whoever sent a report signed out: a
  * reviewer's question shows here, and so does the plea for a photo of the
@@ -17,6 +18,7 @@ import { boardPath } from '../../lib/boards/shell';
 import LinkCertainty from './LinkCertainty';
 import { NotFound, RECEIPT_ID, fetchReport, size, summary, waiting, type Report } from '../../lib/reports';
 import SendForm from '../club/SendForm';
+import { storedFileUrl, useMaintainer } from './maintainer';
 
 type Load = { state: 'none' } | { state: 'loading' } | { state: 'ok'; value: Report } | { state: 'missing' } | { state: 'error' };
 
@@ -33,6 +35,7 @@ export default function Receipt({ locale }: { locale: Locale }) {
   const t = useBoardsTranslations(locale);
   const [id, setId] = useState('');
   const [load, setLoad] = useState<Load>({ state: 'none' });
+  const maintainer = useMaintainer();
 
   useEffect(() => {
     const q = new URLSearchParams(location.search).get('id')?.trim().toLowerCase() ?? '';
@@ -70,6 +73,8 @@ export default function Receipt({ locale }: { locale: Locale }) {
   const when = new Date(r.received_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
   const kind = (k: string) => t(`report.kind_${k}`);
   const published = r.status === 'published';
+  // What everyone may download, or, for a maintainer, every file as it was sent.
+  const href = (f: Report['files'][number]) => f.url ?? (maintainer && f.position ? storedFileUrl(r.id, f.position) : undefined);
   return (
     <section class="mt-6 rounded-xl border border-hairline p-6" aria-labelledby="receipt-id-title">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -124,7 +129,7 @@ export default function Receipt({ locale }: { locale: Locale }) {
             {r.files.map((f) => (
               <tr key={`${f.kind}-${f.name}`}>
                 <td class="border-b border-hairline py-2.5 pe-3">
-                  {f.url ? <a href={f.url}>{kind(f.kind)}</a> : kind(f.kind)}
+                  {href(f) ? <a href={href(f)}>{kind(f.kind)}</a> : kind(f.kind)}
                   <span class="ms-1.5 font-mono text-xs text-body-secondary">{f.name}</span>
                 </td>
                 <td class="border-b border-hairline py-2.5 pe-3 whitespace-nowrap tabular-nums">{size(f.bytes)}</td>

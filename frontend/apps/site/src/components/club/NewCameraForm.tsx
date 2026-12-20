@@ -4,7 +4,7 @@
  * board and soc instead of a board's model). A whole-flash dump -- read
  * with a programmer when ipctool cannot run, or ipctool's backup -- is
  * private unless the sender ticks the box, as on the board pages; the
- * vendor's stock firmware as downloaded (#600) stays the maintainers'; ipctool's
+ * vendor's stock firmware as downloaded (#600) is served once published; ipctool's
  * output and a boot log help the reviewer. All of them are optional. A maintainer who publishes the report
  * adds the board to the catalogue, and the photos become its first unit.
  *

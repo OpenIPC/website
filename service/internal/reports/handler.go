@@ -457,11 +457,6 @@ func (a *API) prepare(p part, consent string, facts Facts, key string, places *[
 	switch {
 	case p.kind == "backup" && consent != "public":
 		// stored for the maintainers, never served
-	case p.kind == "firmware":
-		// The vendor's firmware as it is distributed, for the maintainers
-		// (coupler's images are made from it): never served, whatever the
-		// consent. What the sender packed into it -- partitions read from
-		// their own camera, its configuration with them -- nothing reads.
 	case textKinds[p.kind]:
 		rd, err := p.in.Open()
 		if err != nil {

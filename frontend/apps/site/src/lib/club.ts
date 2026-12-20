@@ -153,7 +153,7 @@ export interface Queued {
 export interface Sibling { id: string; status: ReportState; boards?: BoardRef[] }
 
 const BASE = '/api/v1/club';
-const FLAG = 'openipc.club';
+export const FLAG = 'openipc.club';
 
 export class ClubError extends Error {
   constructor(public status: number, message: string) { super(message); }

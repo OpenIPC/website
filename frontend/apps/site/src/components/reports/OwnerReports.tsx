@@ -2,7 +2,8 @@
  * "Reports from owners" in a board's panel: the published reports filed
  * under this board (service/internal/reports), each with what ipctool found,
  * its files, and its YAML with the board's identifiers already replaced by
- * keyed hashes. A private backup shows that it exists, never a download.
+ * keyed hashes. A private backup shows that it exists, and is a download
+ * only for a maintainer signed in to the Club.
  * Nothing is rendered for a board nobody has reported, beyond the ask.
  */
 import { useEffect, useState } from 'preact/hooks';
@@ -11,12 +12,14 @@ import { pathFor, type Locale } from '../../lib/i18n';
 import { fetchBoardReports, size, summary, type Report } from '../../lib/reports';
 import ConsoleView from '../boards/ConsoleView';
 import LinkCertainty from './LinkCertainty';
+import { storedFileUrl, useMaintainer } from './maintainer';
 
 /** What a report sent as text: opened in place in the console viewer, not saved. */
 const TEXT = new Set(['boot_log', 'uboot_env', 'note']);
 
 export default function OwnerReports({ model, locale, t }: { model: string; locale: Locale; t: BoardsT }) {
   const [reports, setReports] = useState<Report[] | null>(null);
+  const maintainer = useMaintainer();
 
   useEffect(() => {
     let live = true;
@@ -65,7 +68,9 @@ export default function OwnerReports({ model, locale, t }: { model: string; loca
                     const label = `${t(`report.kind_${f.kind}`)} · ${size(f.bytes)}`;
                     return f.url
                       ? <a key={f.name} href={f.url} class="rounded-md border border-hairline px-2 py-px text-[12.5px] text-body no-underline">{label}</a>
-                      : <span key={f.name} class="rounded-md border border-[#dccbef] bg-[#f2ecfa] px-2 py-px text-[12.5px] text-[#6b3fa0]">{t(`report.kind_${f.kind}`)} · {t('report.who_private')}</span>;
+                      : maintainer && f.position
+                        ? <a key={f.name} href={storedFileUrl(r.id, f.position)} class="rounded-md border border-[#dccbef] bg-[#f2ecfa] px-2 py-px text-[12.5px] text-[#6b3fa0] no-underline">{label} · {t('report.who_private')}</a>
+                        : <span key={f.name} class="rounded-md border border-[#dccbef] bg-[#f2ecfa] px-2 py-px text-[12.5px] text-[#6b3fa0]">{t(`report.kind_${f.kind}`)} · {t('report.who_private')}</span>;
                   })}
                 </div>
               )}

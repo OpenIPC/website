@@ -10,6 +10,8 @@ export type ReportState = 'pending' | 'asked' | 'published' | 'rejected' | 'with
 export const waiting = (s: ReportState) => s === 'pending' || s === 'asked';
 
 export interface ReportFile {
+  /** Its place in the report, which its addresses carry. */
+  position?: number;
   kind: 'backup' | 'photo' | 'boot_log' | 'uboot_env' | 'note' | 'document' | 'firmware';
   name: string;
   bytes: number;
