@@ -1,4 +1,4 @@
-# HiSilicon — 38 SoC(s).
+# HiSilicon — 42 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -9,6 +9,15 @@ full_name: null
 website_url: null
 install_guide: https://github.com/OpenIPC/wiki/blob/master/en/install-hisi.md
 notes: null
+family_notes:
+  HI3516CV610:
+    label: Hi3516CV610
+    by: OpenIPC
+    points:
+    - text: "The -10B and -20B/-20S/-20G are QFN with their DDR in the package (64 MB DDR2, 128 MB DDR3), so one DDR table fits each. The -00B/-00S/-00G are TFBGA with their DDR on the board, up to 512 MB, so their boot image's DDR table is the board's: the published -00S/-00G image is for 512 MB of DDR3, as on HiSilicon's demo board, and another board may need the table from its own flash dump."
+      sources:
+      - https://docs.hisilicon.com/projects/Hi3516CV610/main/overall-architecture/Hi3516CV610%20%E8%B6%85%E9%AB%98%E6%B8%85%E6%99%BA%E6%85%A7%E8%A7%86%E8%A7%89%20SoC%20%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97/01-1%20%E4%BA%A7%E5%93%81%E6%A6%82%E8%BF%B0.html
+      - https://github.com/OpenIPC/u-boot/pull/302
 socs:
 - family: HI3516AV100
   model: HI3516AV100
@@ -51,6 +60,19 @@ socs:
   notes: ''
   nor_split: true
   urlname: hi3516av300
+  featured: false
+  segment: cctv
+- family: ''
+  model: HI3515AV100
+  version: ''
+  status: wip
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3515av100-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: hi3515av100
   featured: false
   segment: cctv
 - family: HI3516CV100
@@ -164,6 +186,36 @@ socs:
   featured: false
   segment: cctv
 - family: HI3516CV610
+  model: HI3516CV610-00G
+  version: ''
+  status: wip
+  load_address: '0x42000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: boot-hi3516cv610-00g-nor.bin
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
+  notes: ''
+  urlname: hi3516cv610-00g
+  featured: false
+  segment: cctv
+- family: HI3516CV610
+  model: HI3516CV610-20G
+  version: ''
+  status: wip
+  load_address: '0x42000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: boot-hi3516cv610-20g-nor.bin
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
+  notes: ''
+  urlname: hi3516cv610-20g
+  featured: false
+  segment: cctv
+- family: HI3516CV610
   model: HI3516CV610-00S
   version: ''
   status: mvp
@@ -180,6 +232,13 @@ socs:
   - hi3516cv610-ddr3-512m
   featured: false
   segment: cctv
+  community_notes:
+    by: OpenIPC
+    points:
+    - text: "An -00S board with 128 MB of DDR3, the H5SVX-50PSD-V2, trains its DDR and reaches the U-Boot prompt with a boot image built from its own factory table, boot-hi3516cv610-00s-qfn128-nor.bin; Linux has not been booted with it yet."
+      sources:
+      - https://github.com/OpenIPC/u-boot/pull/302
+      - https://github.com/OpenIPC/defib/issues/148
 - family: HI3516AV100
   model: HI3516DV100
   version: ''
@@ -296,6 +355,19 @@ socs:
   notes: ''
   nor_split: true
   urlname: hi3518cv100
+  featured: false
+  segment: cctv
+- family: HI3516CV100
+  model: HI3518AV100
+  version: ''
+  status: wip
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-hi3518av100-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: hi3518av100
   featured: false
   segment: cctv
 - family: HI3516CV100

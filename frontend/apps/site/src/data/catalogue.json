@@ -15,6 +15,36 @@
           "load_address": "0x41000000",
           "featured": false,
           "segment": null
+        },
+        {
+          "model": "V833",
+          "family": "V83X",
+          "version": "",
+          "urlname": "v833",
+          "status": "wip",
+          "load_address": "0x41000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "V3S",
+          "family": "V3S",
+          "version": "",
+          "urlname": "v3s",
+          "status": "wip",
+          "load_address": "0x41000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "V851S",
+          "family": "V851S",
+          "version": "",
+          "urlname": "v851s",
+          "status": "wip",
+          "load_address": "0x41000000",
+          "featured": false,
+          "segment": null
         }
       ]
     },
@@ -133,6 +163,16 @@
           "segment": null
         },
         {
+          "model": "AK3918EV331",
+          "family": "",
+          "version": "",
+          "urlname": "ak3918ev331",
+          "status": "wip",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": null
+        },
+        {
           "model": "AK3919EV300",
           "family": "AK3918EV300",
           "version": "",
@@ -149,6 +189,44 @@
           "urlname": "ak3919ev330",
           "status": "wip",
           "load_address": "0x82000000",
+          "featured": false,
+          "segment": null
+        }
+      ]
+    },
+    {
+      "name": "Axera",
+      "urlname": "axera",
+      "full_name": null,
+      "website_url": "https://www.axera-tech.com/",
+      "socs": [
+        {
+          "model": "AX620E",
+          "family": "AX620",
+          "version": "",
+          "urlname": "ax620e",
+          "status": "wip",
+          "load_address": "",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "AX620U",
+          "family": "AX620",
+          "version": "",
+          "urlname": "ax620u",
+          "status": "wip",
+          "load_address": "0x42800000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "AX630C",
+          "family": "",
+          "version": "",
+          "urlname": "ax630c",
+          "status": "wip",
+          "load_address": "0x48000000",
           "featured": false,
           "segment": null
         }
@@ -197,7 +275,27 @@
           "version": "",
           "urlname": "fh8652v100",
           "status": "hlp",
-          "load_address": "",
+          "load_address": "0xA1000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "FH8656",
+          "family": "FH865X",
+          "version": "",
+          "urlname": "fh8656",
+          "status": "wip",
+          "load_address": "0xA1000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "FH8658",
+          "family": "FH865X",
+          "version": "",
+          "urlname": "fh8658",
+          "status": "wip",
+          "load_address": "0xA1000000",
           "featured": false,
           "segment": null
         },
@@ -300,6 +398,26 @@
       "website_url": null,
       "install_guide": "https://github.com/OpenIPC/wiki/blob/master/en/install-goke.md",
       "socs": [
+        {
+          "model": "GK7101",
+          "family": "GK710X",
+          "version": "",
+          "urlname": "gk7101",
+          "status": "wip",
+          "load_address": "0xC1000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "GK7101S",
+          "family": "GK710X",
+          "version": "",
+          "urlname": "gk7101s",
+          "status": "wip",
+          "load_address": "0xC1000000",
+          "featured": false,
+          "segment": "cctv"
+        },
         {
           "model": "GK7102",
           "family": "GK710X",
@@ -529,6 +647,16 @@
       "website_url": null,
       "socs": [
         {
+          "model": "GM8126",
+          "family": "GM812X",
+          "version": "",
+          "urlname": "gm8126",
+          "status": "wip",
+          "load_address": "0x01000000",
+          "featured": false,
+          "segment": null
+        },
+        {
           "model": "GM8135",
           "family": "GM8136",
           "version": "",
@@ -588,6 +716,16 @@
           "segment": "cctv"
         },
         {
+          "model": "HI3515AV100",
+          "family": "",
+          "version": "",
+          "urlname": "hi3515av100",
+          "status": "wip",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
           "model": "HI3516CV100",
           "family": "HI3516CV100",
           "version": "",
@@ -635,7 +773,19 @@
           "status": "mvp",
           "load_address": "0x42000000",
           "featured": false,
-          "segment": "cctv"
+          "segment": "cctv",
+          "community_notes": {
+            "by": "OpenIPC",
+            "points": [
+              {
+                "text": "(Hi3516CV610 family) The -10B and -20B/-20S/-20G are QFN with their DDR in the package (64 MB DDR2, 128 MB DDR3), so one DDR table fits each. The -00B/-00S/-00G are TFBGA with their DDR on the board, up to 512 MB, so their boot image's DDR table is the board's: the published -00S/-00G image is for 512 MB of DDR3, as on HiSilicon's demo board, and another board may need the table from its own flash dump.",
+                "sources": [
+                  "https://docs.hisilicon.com/projects/Hi3516CV610/main/overall-architecture/Hi3516CV610%20%E8%B6%85%E9%AB%98%E6%B8%85%E6%99%BA%E6%85%A7%E8%A7%86%E8%A7%89%20SoC%20%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97/01-1%20%E4%BA%A7%E5%93%81%E6%A6%82%E8%BF%B0.html",
+                  "https://github.com/OpenIPC/u-boot/pull/302"
+                ]
+              }
+            ]
+          }
         },
         {
           "model": "HI3516CV610-10B",
@@ -645,7 +795,19 @@
           "status": "mvp",
           "load_address": "0x42000000",
           "featured": false,
-          "segment": "cctv"
+          "segment": "cctv",
+          "community_notes": {
+            "by": "OpenIPC",
+            "points": [
+              {
+                "text": "(Hi3516CV610 family) The -10B and -20B/-20S/-20G are QFN with their DDR in the package (64 MB DDR2, 128 MB DDR3), so one DDR table fits each. The -00B/-00S/-00G are TFBGA with their DDR on the board, up to 512 MB, so their boot image's DDR table is the board's: the published -00S/-00G image is for 512 MB of DDR3, as on HiSilicon's demo board, and another board may need the table from its own flash dump.",
+                "sources": [
+                  "https://docs.hisilicon.com/projects/Hi3516CV610/main/overall-architecture/Hi3516CV610%20%E8%B6%85%E9%AB%98%E6%B8%85%E6%99%BA%E6%85%A7%E8%A7%86%E8%A7%89%20SoC%20%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97/01-1%20%E4%BA%A7%E5%93%81%E6%A6%82%E8%BF%B0.html",
+                  "https://github.com/OpenIPC/u-boot/pull/302"
+                ]
+              }
+            ]
+          }
         },
         {
           "model": "HI3516CV610-20S",
@@ -655,7 +817,63 @@
           "status": "mvp",
           "load_address": "0x42000000",
           "featured": false,
-          "segment": "cctv"
+          "segment": "cctv",
+          "community_notes": {
+            "by": "OpenIPC",
+            "points": [
+              {
+                "text": "(Hi3516CV610 family) The -10B and -20B/-20S/-20G are QFN with their DDR in the package (64 MB DDR2, 128 MB DDR3), so one DDR table fits each. The -00B/-00S/-00G are TFBGA with their DDR on the board, up to 512 MB, so their boot image's DDR table is the board's: the published -00S/-00G image is for 512 MB of DDR3, as on HiSilicon's demo board, and another board may need the table from its own flash dump.",
+                "sources": [
+                  "https://docs.hisilicon.com/projects/Hi3516CV610/main/overall-architecture/Hi3516CV610%20%E8%B6%85%E9%AB%98%E6%B8%85%E6%99%BA%E6%85%A7%E8%A7%86%E8%A7%89%20SoC%20%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97/01-1%20%E4%BA%A7%E5%93%81%E6%A6%82%E8%BF%B0.html",
+                  "https://github.com/OpenIPC/u-boot/pull/302"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "model": "HI3516CV610-00G",
+          "family": "HI3516CV610",
+          "version": "",
+          "urlname": "hi3516cv610-00g",
+          "status": "wip",
+          "load_address": "0x42000000",
+          "featured": false,
+          "segment": "cctv",
+          "community_notes": {
+            "by": "OpenIPC",
+            "points": [
+              {
+                "text": "(Hi3516CV610 family) The -10B and -20B/-20S/-20G are QFN with their DDR in the package (64 MB DDR2, 128 MB DDR3), so one DDR table fits each. The -00B/-00S/-00G are TFBGA with their DDR on the board, up to 512 MB, so their boot image's DDR table is the board's: the published -00S/-00G image is for 512 MB of DDR3, as on HiSilicon's demo board, and another board may need the table from its own flash dump.",
+                "sources": [
+                  "https://docs.hisilicon.com/projects/Hi3516CV610/main/overall-architecture/Hi3516CV610%20%E8%B6%85%E9%AB%98%E6%B8%85%E6%99%BA%E6%85%A7%E8%A7%86%E8%A7%89%20SoC%20%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97/01-1%20%E4%BA%A7%E5%93%81%E6%A6%82%E8%BF%B0.html",
+                  "https://github.com/OpenIPC/u-boot/pull/302"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "model": "HI3516CV610-20G",
+          "family": "HI3516CV610",
+          "version": "",
+          "urlname": "hi3516cv610-20g",
+          "status": "wip",
+          "load_address": "0x42000000",
+          "featured": false,
+          "segment": "cctv",
+          "community_notes": {
+            "by": "OpenIPC",
+            "points": [
+              {
+                "text": "(Hi3516CV610 family) The -10B and -20B/-20S/-20G are QFN with their DDR in the package (64 MB DDR2, 128 MB DDR3), so one DDR table fits each. The -00B/-00S/-00G are TFBGA with their DDR on the board, up to 512 MB, so their boot image's DDR table is the board's: the published -00S/-00G image is for 512 MB of DDR3, as on HiSilicon's demo board, and another board may need the table from its own flash dump.",
+                "sources": [
+                  "https://docs.hisilicon.com/projects/Hi3516CV610/main/overall-architecture/Hi3516CV610%20%E8%B6%85%E9%AB%98%E6%B8%85%E6%99%BA%E6%85%A7%E8%A7%86%E8%A7%89%20SoC%20%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97/01-1%20%E4%BA%A7%E5%93%81%E6%A6%82%E8%BF%B0.html",
+                  "https://github.com/OpenIPC/u-boot/pull/302"
+                ]
+              }
+            ]
+          }
         },
         {
           "model": "HI3516CV610-00S",
@@ -665,7 +883,26 @@
           "status": "mvp",
           "load_address": "0x42000000",
           "featured": false,
-          "segment": "cctv"
+          "segment": "cctv",
+          "community_notes": {
+            "by": "OpenIPC",
+            "points": [
+              {
+                "text": "An -00S board with 128 MB of DDR3, the H5SVX-50PSD-V2, trains its DDR and reaches the U-Boot prompt with a boot image built from its own factory table, boot-hi3516cv610-00s-qfn128-nor.bin; Linux has not been booted with it yet.",
+                "sources": [
+                  "https://github.com/OpenIPC/u-boot/pull/302",
+                  "https://github.com/OpenIPC/defib/issues/148"
+                ]
+              },
+              {
+                "text": "(Hi3516CV610 family) The -10B and -20B/-20S/-20G are QFN with their DDR in the package (64 MB DDR2, 128 MB DDR3), so one DDR table fits each. The -00B/-00S/-00G are TFBGA with their DDR on the board, up to 512 MB, so their boot image's DDR table is the board's: the published -00S/-00G image is for 512 MB of DDR3, as on HiSilicon's demo board, and another board may need the table from its own flash dump.",
+                "sources": [
+                  "https://docs.hisilicon.com/projects/Hi3516CV610/main/overall-architecture/Hi3516CV610%20%E8%B6%85%E9%AB%98%E6%B8%85%E6%99%BA%E6%85%A7%E8%A7%86%E8%A7%89%20SoC%20%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97/01-1%20%E4%BA%A7%E5%93%81%E6%A6%82%E8%BF%B0.html",
+                  "https://github.com/OpenIPC/u-boot/pull/302"
+                ]
+              }
+            ]
+          }
         },
         {
           "model": "HI3516DV100",
@@ -743,6 +980,16 @@
           "version": "",
           "urlname": "hi3518cv100",
           "status": "done",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": "cctv"
+        },
+        {
+          "model": "HI3518AV100",
+          "family": "HI3516CV100",
+          "version": "",
+          "urlname": "hi3518av100",
+          "status": "wip",
           "load_address": "0x82000000",
           "featured": false,
           "segment": "cctv"
@@ -956,11 +1203,41 @@
           "segment": "consumer"
         },
         {
+          "model": "T10L",
+          "family": "T21",
+          "version": "",
+          "urlname": "t10l",
+          "status": "wip",
+          "load_address": "0x80600000",
+          "featured": false,
+          "segment": "consumer"
+        },
+        {
           "model": "T20",
           "family": "T21",
           "version": "",
           "urlname": "t20",
           "status": "done",
+          "load_address": "0x80600000",
+          "featured": false,
+          "segment": "consumer"
+        },
+        {
+          "model": "T20L",
+          "family": "T21",
+          "version": "",
+          "urlname": "t20l",
+          "status": "wip",
+          "load_address": "0x80600000",
+          "featured": false,
+          "segment": "consumer"
+        },
+        {
+          "model": "T20X",
+          "family": "T21",
+          "version": "",
+          "urlname": "t20x",
+          "status": "wip",
           "load_address": "0x80600000",
           "featured": false,
           "segment": "consumer"
@@ -986,11 +1263,71 @@
           "segment": "consumer"
         },
         {
+          "model": "T23X",
+          "family": "T23",
+          "version": "",
+          "urlname": "t23x",
+          "status": "wip",
+          "load_address": "0x80600000",
+          "featured": false,
+          "segment": "consumer"
+        },
+        {
+          "model": "T23ZN",
+          "family": "T23",
+          "version": "",
+          "urlname": "t23zn",
+          "status": "wip",
+          "load_address": "0x80600000",
+          "featured": false,
+          "segment": "consumer"
+        },
+        {
           "model": "T30L",
           "family": "T30",
           "version": null,
           "urlname": "t30l",
           "status": "mvp",
+          "load_address": "0x80600000",
+          "featured": false,
+          "segment": "consumer"
+        },
+        {
+          "model": "T30A",
+          "family": "T30",
+          "version": "",
+          "urlname": "t30a",
+          "status": "wip",
+          "load_address": "0x80600000",
+          "featured": false,
+          "segment": "consumer"
+        },
+        {
+          "model": "T30A1",
+          "family": "T30",
+          "version": "",
+          "urlname": "t30a1",
+          "status": "wip",
+          "load_address": "0x80600000",
+          "featured": false,
+          "segment": "consumer"
+        },
+        {
+          "model": "T30N",
+          "family": "T30",
+          "version": "",
+          "urlname": "t30n",
+          "status": "wip",
+          "load_address": "0x80600000",
+          "featured": false,
+          "segment": "consumer"
+        },
+        {
+          "model": "T30X",
+          "family": "T30",
+          "version": "",
+          "urlname": "t30x",
+          "status": "wip",
           "load_address": "0x80600000",
           "featured": false,
           "segment": "consumer"
@@ -1278,7 +1615,17 @@
           "version": "",
           "urlname": "nt98533",
           "status": "neq",
-          "load_address": "",
+          "load_address": "0x01000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "NT98532",
+          "family": "NT9853X",
+          "version": "",
+          "urlname": "nt98532",
+          "status": "wip",
+          "load_address": "0x01000000",
           "featured": false,
           "segment": null
         },
@@ -1288,7 +1635,7 @@
           "version": "",
           "urlname": "nt98560",
           "status": "neq",
-          "load_address": "",
+          "load_address": "0x01000000",
           "featured": false,
           "segment": null
         },
@@ -1298,7 +1645,7 @@
           "version": "",
           "urlname": "nt98561",
           "status": "neq",
-          "load_address": "",
+          "load_address": "0x01000000",
           "featured": false,
           "segment": null
         },
@@ -1328,7 +1675,57 @@
           "version": "",
           "urlname": "nt98523",
           "status": "neq",
-          "load_address": "",
+          "load_address": "0x01000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "NT98520",
+          "family": "NT9852X",
+          "version": "",
+          "urlname": "nt98520",
+          "status": "wip",
+          "load_address": "0x01000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "NT98522",
+          "family": "NT9852X",
+          "version": "",
+          "urlname": "nt98522",
+          "status": "wip",
+          "load_address": "0x01000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "NT98525",
+          "family": "NT9852X",
+          "version": "",
+          "urlname": "nt98525",
+          "status": "wip",
+          "load_address": "0x01000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "NT98528",
+          "family": "NT9852X",
+          "version": "",
+          "urlname": "nt98528",
+          "status": "wip",
+          "load_address": "0x01000000",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "NT98529",
+          "family": "NT9852X",
+          "version": "",
+          "urlname": "nt98529",
+          "status": "wip",
+          "load_address": "0x01000000",
           "featured": false,
           "segment": null
         },
@@ -1405,6 +1802,36 @@
           "family": "RV11XX",
           "version": null,
           "urlname": "rv1126",
+          "status": "wip",
+          "load_address": "",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "RV1103",
+          "family": "RV110X",
+          "version": "",
+          "urlname": "rv1103",
+          "status": "wip",
+          "load_address": "",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "RV1103B",
+          "family": "RV110X",
+          "version": "",
+          "urlname": "rv1103b",
+          "status": "wip",
+          "load_address": "",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "RV1106",
+          "family": "RV110X",
+          "version": "",
+          "urlname": "rv1106",
           "status": "wip",
           "load_address": "",
           "featured": false,
@@ -6126,6 +6553,56 @@
           "load_address": "0x21000000",
           "featured": false,
           "segment": "cctv"
+        },
+        {
+          "model": "SSC029A",
+          "family": "",
+          "version": "",
+          "urlname": "ssc029a",
+          "status": "wip",
+          "load_address": "",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "SSC029B",
+          "family": "",
+          "version": "",
+          "urlname": "ssc029b",
+          "status": "wip",
+          "load_address": "",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "SSC029C",
+          "family": "",
+          "version": "",
+          "urlname": "ssc029c",
+          "status": "wip",
+          "load_address": "",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "SSC034A",
+          "family": "",
+          "version": "",
+          "urlname": "ssc034a",
+          "status": "wip",
+          "load_address": "",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "SSC034B",
+          "family": "",
+          "version": "",
+          "urlname": "ssc034b",
+          "status": "wip",
+          "load_address": "",
+          "featured": false,
+          "segment": null
         }
       ]
     },

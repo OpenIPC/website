@@ -1904,6 +1904,222 @@
       "digest": "sha256:65589c5c21fc7e3bb4c48851edadf81628b641e0921c97b166437360ce7a3484",
       "updated_at": "2026-12-12T20:41:37Z",
       "release": "latest"
+    },
+    "openipc.ak3918ev331-nor-lite-split.tgz": {
+      "size": 6710235,
+      "digest": "sha256:6f3f0be38fad4c488cc896364116fbc017c0312bd0535d4700526a9b27d4c3c6",
+      "updated_at": "2026-12-19T19:24:36Z",
+      "release": "latest"
+    },
+    "openipc.ax620e-nor-lite.tgz": {
+      "size": 4891140,
+      "digest": "sha256:ee9c1412f0bea569b67a2690dc145fd344be3341fe3b3392802f03e80d598b33",
+      "updated_at": "2026-12-14T06:42:40Z",
+      "release": "latest"
+    },
+    "openipc.ax620u-nand-lite.tgz": {
+      "size": 30461285,
+      "digest": "sha256:9b270b311ae9e7643db2cf4a6daccbb5d8b010e9963c03590f9d23d9e4dc238b",
+      "updated_at": "2026-12-14T06:42:45Z",
+      "release": "latest"
+    },
+    "openipc.ax630c-sd-lite.tgz": {
+      "size": 6667030,
+      "digest": "sha256:ff90cc3ec8fb46b0fa30ed40c449b577ad37d49542f5e72396c50b42ff26fa2c",
+      "updated_at": "2026-12-14T06:42:48Z",
+      "release": "latest"
+    },
+    "openipc.fh8652-nor-lite-split.tgz": {
+      "size": 6461293,
+      "digest": "sha256:55794a4b90ea1cd4ee03c424f64eec036c37065de32bb36dc9cc73a6d480eef2",
+      "updated_at": "2026-12-19T19:24:43Z",
+      "release": "latest"
+    },
+    "openipc.fh8656-nor-lite-split.tgz": {
+      "size": 6461978,
+      "digest": "sha256:24ec8e8411b140b0d93ea784d0fbc2b13f3159e956d371e23e21c0ad92c9566a",
+      "updated_at": "2026-12-19T19:24:46Z",
+      "release": "latest"
+    },
+    "openipc.fh8658-nor-lite-split.tgz": {
+      "size": 6461951,
+      "digest": "sha256:768f6f436e12361b40ab718d25b007c17353cd693fd225ca243be57733a112ba",
+      "updated_at": "2026-12-19T19:24:50Z",
+      "release": "latest"
+    },
+    "openipc.rv1103-nand-ultimate.tgz": {
+      "size": 14391251,
+      "digest": "sha256:31ac48476ff64a2b7d5be995e7027ccc95448fa48fb5cdfe8f65a2b9cb86954c",
+      "updated_at": "2026-12-19T19:30:29Z",
+      "release": "latest"
+    },
+    "openipc.rv1103-nor-lite-split.tgz": {
+      "size": 8557783,
+      "digest": "sha256:99c85087d1742760bc37dee19b47d9b3d2f8112b6a09a03b502462855abed8ef",
+      "updated_at": "2026-12-12T20:42:16Z",
+      "release": "latest"
+    },
+    "openipc.rv1103-nor-ultimate-split.tgz": {
+      "size": 9013177,
+      "digest": "sha256:416b0d3e27914d776fdf8944074a2ca8405fbf2b3428036048258d0a7f3e7937",
+      "updated_at": "2026-12-19T19:30:33Z",
+      "release": "latest"
+    },
+    "openipc.rv1106-nand-ultimate.tgz": {
+      "size": 14391435,
+      "digest": "sha256:71627707afc475605a006f3958a244b495db2d6ec497c0a8beda5cf65d1a63b7",
+      "updated_at": "2026-12-19T19:30:37Z",
+      "release": "latest"
+    },
+    "openipc.rv1106-nor-lite-split.tgz": {
+      "size": 8557611,
+      "digest": "sha256:fc4d85bc19db6772d9bb88e9a1a11fbd8eb44cad6bdae18f7194930b422fbf6e",
+      "updated_at": "2026-12-12T20:42:23Z",
+      "release": "latest"
+    },
+    "openipc.rv1106-nor-ultimate-split.tgz": {
+      "size": 9013296,
+      "digest": "sha256:1e9be14d4b698468b7fb89c7a1475eb961f768a13772171b401bf09fc813cd3e",
+      "updated_at": "2026-12-19T19:30:41Z",
+      "release": "latest"
+    },
+    "openipc.v851s-nor-lite-split.tgz": {
+      "size": 7072406,
+      "digest": "sha256:6cf5188bedd38c01cc915174e9127dcd83e30972c94d0cf790a745f001f5824b",
+      "updated_at": "2026-12-19T19:33:34Z",
+      "release": "latest"
+    },
+    "u-boot-ak3918ev331-nor.bin": {
+      "size": 251340,
+      "digest": "sha256:454dcdad47cf0d0652a51c43245f3c4175ae9c4bf7f50ceec7ead92813360e9e",
+      "updated_at": "2026-12-20T06:05:57Z",
+      "release": "latest"
+    },
+    "u-boot-fh8652-nor.bin": {
+      "size": 254464,
+      "digest": "sha256:718c5e3110a6069a05f584f873da5907998bf65b8d5b878666f5fd7aff3ca226",
+      "updated_at": "2026-12-20T06:06:30Z",
+      "release": "latest"
+    },
+    "u-boot-fh8656-nor.bin": {
+      "size": 254464,
+      "digest": "sha256:98d541c3ad31028123258511a333e2e6af124ee45b4a363048774e4076e8569f",
+      "updated_at": "2026-12-20T06:06:32Z",
+      "release": "latest"
+    },
+    "u-boot-fh8658-nor.bin": {
+      "size": 254464,
+      "digest": "sha256:349b949d71a0626dabecc3268683dbd10a9c94b4a812e3b9732c37267ef19068",
+      "updated_at": "2026-12-20T06:06:34Z",
+      "release": "latest"
+    },
+    "u-boot-gk7101-nor.bin": {
+      "size": 243212,
+      "digest": "sha256:67e4c40ef24a01db54c2b5f3f5dd4c1f3d084710ce2d2ff059a3dc6c9b20290a",
+      "updated_at": "2026-12-17T05:36:24Z",
+      "release": "latest"
+    },
+    "u-boot-gk7101s-nor.bin": {
+      "size": 234252,
+      "digest": "sha256:5ff3efa3ccfe5bc65fe03fbd49b34ba26cebd545a4c918f719b0730ad6e1fa19",
+      "updated_at": "2026-12-17T05:36:26Z",
+      "release": "latest"
+    },
+    "u-boot-gm8126-nor.bin": {
+      "size": 241972,
+      "digest": "sha256:07ae42508f48904f81b41d1a8f5c1e2139b58cd7557e1319e103655e315430f0",
+      "updated_at": "2026-12-13T16:26:41Z",
+      "release": "latest"
+    },
+    "u-boot-hi3515av100-nor.bin": {
+      "size": 135456,
+      "digest": "sha256:0112de97fba54243421a179722d12ca5432846e8bc29645c7dbe3530a4e94e28",
+      "updated_at": "2026-12-20T10:50:57Z",
+      "release": "latest"
+    },
+    "u-boot-nt98520-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:fa99f8b639575816f9fe7182bafdb11f4474827e379c52d80746ba57395f0c99",
+      "updated_at": "2026-12-20T09:13:34Z",
+      "release": "latest"
+    },
+    "u-boot-nt98522-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:fad6543d6c6fa027c7dd93e7bee222747b93fbb50c7c4dfadac10e538fe2981d",
+      "updated_at": "2026-12-20T09:13:37Z",
+      "release": "latest"
+    },
+    "u-boot-nt98523-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:c62fed10ec9effc17c090e5e0258a645e1b644621af1de7ee0152a6cc2374d61",
+      "updated_at": "2026-12-20T09:13:39Z",
+      "release": "latest"
+    },
+    "u-boot-nt98525-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:e060a869817bd448cfe4ce15bdaeb175a950f048377abcae0b761524c7aa6b42",
+      "updated_at": "2026-12-20T09:13:44Z",
+      "release": "latest"
+    },
+    "u-boot-nt98528-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:b0ee97d8531e29aca85279d92a93962a1d998e6b612f4d4898e735cd675e9f7c",
+      "updated_at": "2026-12-20T09:13:46Z",
+      "release": "latest"
+    },
+    "u-boot-nt98529-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:123e3a6568d7838e46bdcea7619d45ae55a843ce36697929caf342d09a04b3c9",
+      "updated_at": "2026-12-20T09:13:48Z",
+      "release": "latest"
+    },
+    "u-boot-nt98532-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:af153ad2007b1b28343adfd9f07c8b442e4d3f668b3eeba3fad30df56e336702",
+      "updated_at": "2026-12-20T09:13:50Z",
+      "release": "latest"
+    },
+    "u-boot-nt98533-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:c4cc68429ddd70fedb00a08ff361d932a8250a73243bcf018ff2800f8ffdcba0",
+      "updated_at": "2026-12-20T09:13:53Z",
+      "release": "latest"
+    },
+    "u-boot-nt98560-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:18e3b7434fc64d8929bce1b0449271ae67fa93f26867979b7bf0856e4c9ae1d7",
+      "updated_at": "2026-12-20T09:13:57Z",
+      "release": "latest"
+    },
+    "u-boot-nt98561-nor.bin": {
+      "size": 262144,
+      "digest": "sha256:55b7a4ad100e5b03411a138a3cfb41903219fb3ed6dc30fcb9b4b86f962e8ade",
+      "updated_at": "2026-12-20T09:13:59Z",
+      "release": "latest"
+    },
+    "u-boot-t23x-nor.bin": {
+      "size": 169625,
+      "digest": "sha256:5452b79b9929bc1e952646214f338536b321006eeed2ce98239276f8da13b415",
+      "updated_at": "2026-12-19T19:24:29Z",
+      "release": "latest"
+    },
+    "u-boot-t23zn-nor.bin": {
+      "size": 169625,
+      "digest": "sha256:7e2c6a8e52ca337a51fdc9a2af8959955f745d0874134bcb84f7fdf557a397cd",
+      "updated_at": "2026-12-19T19:24:30Z",
+      "release": "latest"
+    },
+    "u-boot-v3s-nor.bin": {
+      "size": 167277,
+      "digest": "sha256:877968f90fe13419acda0f5d1e6b6b584b1c3027ba899ed26b14984119bfb8c2",
+      "updated_at": "2026-12-19T19:27:03Z",
+      "release": "latest"
+    },
+    "u-boot-v833-nor.bin": {
+      "size": 178215,
+      "digest": "sha256:3daef6fde3207ddb98de2528d3a917a175ea9b7f36fe1d265973bb77d5f111cc",
+      "updated_at": "2026-12-19T19:27:10Z",
+      "release": "latest"
     }
   },
   "fits": {

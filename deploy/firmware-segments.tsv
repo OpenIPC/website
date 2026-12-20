@@ -11,13 +11,19 @@ ak3918ev200	anyka	AK3918EV200
 ak3918ev300	anyka	AK3918EV300	
 ak3918ev300l	anyka	AK3918AV100	
 ak3918ev330	anyka		
+ak3918ev331	anyka		
 ak3919ev300	anyka	AK3918EV300	
 ak3919ev330	anyka		
+ax620e	axera	AX620	
+ax620u	axera	AX620	
+ax630c	axera		
 dm365	ti		
 fh8626v100	fullhan		
 fh8626v200	fullhan		
 fh8632v100	fullhan		
 fh8652v100	fullhan		
+fh8656	fullhan	FH865X	
+fh8658	fullhan	FH865X	
 fh8833v100	fullhan	FH8833V100	
 fh8852v100	fullhan	FH8852V100	
 fh8852v200	fullhan	FH8852V200	
@@ -27,6 +33,8 @@ fh8856v200	fullhan	FH8852V200
 fh8856v210	fullhan	FH8852V200	
 fh8858v200	fullhan	FH8852V200	
 fh8858v210	fullhan	FH8852V200	
+gk7101	goke	GK710X	cctv
+gk7101s	goke	GK710X	cctv
 gk7102	goke	GK710X	cctv
 gk7102c	goke	GK710X	cctv
 gk7102ca	goke	GK710X	cctv
@@ -49,8 +57,10 @@ gk7206v11a	goke	GK7206V1	cctv
 gk7206v11at	goke	GK7206V1	cctv
 gk7206v12a	goke	GK7206V1	cctv
 gk7605v100	goke	GK7205V200	cctv
+gm8126	grainmedia	GM812X	
 gm8135	grainmedia	GM8136	
 gm8136	grainmedia	GM8136	
+hi3515av100	hisilicon		cctv
 hi3516av100	hisilicon	HI3516AV100	cctv
 hi3516av200	hisilicon	HI3519V101	cctv
 hi3516av300	hisilicon	HI3516CV500	cctv
@@ -59,8 +69,10 @@ hi3516cv200	hisilicon	HI3516CV200	cctv
 hi3516cv300	hisilicon	HI3516CV300	cctv
 hi3516cv500	hisilicon	HI3516CV500	cctv
 hi3516cv608	hisilicon	HI3516CV610	cctv
+hi3516cv610-00g	hisilicon	HI3516CV610	cctv
 hi3516cv610-00s	hisilicon	HI3516CV610	cctv
 hi3516cv610-10b	hisilicon	HI3516CV610	cctv
+hi3516cv610-20g	hisilicon	HI3516CV610	cctv
 hi3516cv610-20s	hisilicon	HI3516CV610	cctv
 hi3516dv100	hisilicon	HI3516AV100	cctv
 hi3516dv200	hisilicon	HI3516EV200	cctv
@@ -69,6 +81,7 @@ hi3516dv500	hisilicon	HI3519DV500	cctv
 hi3516ev100	hisilicon	HI3516CV300	cctv
 hi3516ev200	hisilicon	HI3516EV200	cctv
 hi3516ev300	hisilicon	HI3516EV200	cctv
+hi3518av100	hisilicon	HI3516CV100	cctv
 hi3518cv100	hisilicon	HI3516CV100	cctv
 hi3518ev100	hisilicon	HI3516CV100	cctv
 hi3518ev200	hisilicon	HI3516CV200	cctv
@@ -96,17 +109,31 @@ nt98321	novatek	NT9832X	cctv
 nt98323	novatek	NT9832X	cctv
 nt98331	novatek	NT9833X	cctv
 nt98332	novatek	NT9833X	cctv
+nt98520	novatek	NT9852X	
+nt98522	novatek	NT9852X	
 nt98523	novatek	NT9852X	
+nt98525	novatek	NT9852X	
+nt98528	novatek	NT9852X	
+nt98529	novatek	NT9852X	
+nt98532	novatek	NT9853X	
 nt98533	novatek	NT9853X	
 nt98560	novatek	NT9856X	
 nt98561	novatek	NT9856X	
 nt98562	novatek	NT9856X	
 nt98566	novatek	NT9856X	
 nt98633	novatek	NT9863X	cctv
+rv1103	rockchip	RV110X	
+rv1103b	rockchip	RV110X	
+rv1106	rockchip	RV110X	
 rv1109	rockchip	RV11XX	
 rv1126	rockchip	RV11XX	
 s2l	ambarella	S2L	
 s3l	ambarella	S3L	
+ssc029a	sigmastar		
+ssc029b	sigmastar		
+ssc029c	sigmastar		
+ssc034a	sigmastar		
+ssc034b	sigmastar		
 ssc30kd	sigmastar	INFINITY6E	
 ssc30kq	sigmastar	INFINITY6E	fpv
 ssc323	sigmastar	INFINITY6	
@@ -148,10 +175,19 @@ ssd201	sigmastar	INFINITY2M
 ssd202d	sigmastar	INFINITY2M	
 ssr621q	sigmastar	INFINITY2M	cctv
 t10	ingenic	T21	consumer
+t10l	ingenic	T21	consumer
 t20	ingenic	T21	consumer
+t20l	ingenic	T21	consumer
+t20x	ingenic	T21	consumer
 t21	ingenic	T21	consumer
 t23n	ingenic	T23	consumer
+t23x	ingenic	T23	consumer
+t23zn	ingenic	T23	consumer
+t30a	ingenic	T30	consumer
+t30a1	ingenic	T30	consumer
 t30l	ingenic	T30	consumer
+t30n	ingenic	T30	consumer
+t30x	ingenic	T30	consumer
 t31a	ingenic	T31	consumer
 t31al	ingenic	T31	consumer
 t31l	ingenic	T31	consumer
@@ -175,7 +211,10 @@ t41xq	ingenic	T41	consumer
 t41zl	ingenic	T41	consumer
 t41zn	ingenic	T41	consumer
 t41zx	ingenic	T41	consumer
+v3s	allwinner	V3S	
 v831	allwinner	V83X	
+v833	allwinner	V83X	
+v851s	allwinner	V851S	
 xm232	xiongmai	XM232	
 xm510	xiongmai	XM510	
 xm530	xiongmai	XM530	

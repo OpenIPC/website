@@ -1,4 +1,4 @@
-# Fullhan — 13 SoC(s).
+# Fullhan — 15 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -55,13 +55,42 @@ socs:
   model: FH8652V100
   version: ''
   status: hlp
-  load_address: ''
+  load_address: '0xA1000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
-  linux_filename: ''
+  uboot_filename: u-boot-fh8652-nor.bin
+  nor_split: true
+  linux_filename: openipc.fh8652-nor-lite.tgz
   notes: ''
   urlname: fh8652v100
+  featured: false
+  segment: null
+- family: FH865X
+  model: FH8656
+  version: ''
+  status: wip
+  load_address: '0xA1000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-fh8656-nor.bin
+  nor_split: true
+  linux_filename: openipc.fh8656-nor-lite.tgz
+  notes: ''
+  urlname: fh8656
+  featured: false
+  segment: null
+- family: FH865X
+  model: FH8658
+  version: ''
+  status: wip
+  load_address: '0xA1000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-fh8658-nor.bin
+  nor_split: true
+  linux_filename: openipc.fh8658-nor-lite.tgz
+  notes: ''
+  urlname: fh8658
   featured: false
   segment: null
 - family: FH8833V100

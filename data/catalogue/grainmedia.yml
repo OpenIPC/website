@@ -1,4 +1,4 @@
-# GrainMedia — 2 SoC(s).
+# GrainMedia — 3 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -9,6 +9,19 @@ full_name: null
 website_url: null
 notes: null
 socs:
+- family: GM812X
+  model: GM8126
+  version: ''
+  status: wip
+  load_address: '0x01000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-gm8126-nor.bin
+  linux_filename: ''
+  notes: 'U-Boot only: no OpenIPC firmware yet'
+  urlname: gm8126
+  featured: false
+  segment: null
 - family: GM8136
   model: GM8135
   version: ''

@@ -1,4 +1,4 @@
-# Ingenic — 28 SoC(s).
+# Ingenic — 37 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -26,6 +26,20 @@ socs:
   featured: false
   segment: consumer
 - family: T21
+  model: T10L
+  version: ''
+  status: wip
+  load_address: '0x80600000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-t10l-nor.bin
+  nor_split: true
+  linux_filename: openipc.t10-nor-lite.tgz
+  notes: ''
+  urlname: t10l
+  featured: false
+  segment: consumer
+- family: T21
   model: T20
   version: ''
   status: done
@@ -37,6 +51,34 @@ socs:
   linux_filename: openipc.t20-nor-lite.tgz
   notes: ''
   urlname: t20
+  featured: false
+  segment: consumer
+- family: T21
+  model: T20L
+  version: ''
+  status: wip
+  load_address: '0x80600000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-t20l-nor.bin
+  nor_split: true
+  linux_filename: openipc.t20-nor-lite.tgz
+  notes: ''
+  urlname: t20l
+  featured: false
+  segment: consumer
+- family: T21
+  model: T20X
+  version: ''
+  status: wip
+  load_address: '0x80600000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-t20x-nor.bin
+  nor_split: true
+  linux_filename: openipc.t20-nor-lite.tgz
+  notes: ''
+  urlname: t20x
   featured: false
   segment: consumer
 - family: T21
@@ -67,6 +109,34 @@ socs:
   urlname: t23n
   featured: true
   segment: consumer
+- family: T23
+  model: T23X
+  version: ''
+  status: wip
+  load_address: '0x80600000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-t23x-nor.bin
+  nor_split: true
+  linux_filename: openipc.t23-nor-lite.tgz
+  notes: ''
+  urlname: t23x
+  featured: false
+  segment: consumer
+- family: T23
+  model: T23ZN
+  version: ''
+  status: wip
+  load_address: '0x80600000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-t23zn-nor.bin
+  nor_split: true
+  linux_filename: openipc.t23-nor-lite.tgz
+  notes: ''
+  urlname: t23zn
+  featured: false
+  segment: consumer
 - family: T30
   model: T30L
   version: null
@@ -79,6 +149,62 @@ socs:
   linux_filename: openipc.t30-nor-lite.tgz
   notes: ''
   urlname: t30l
+  featured: false
+  segment: consumer
+- family: T30
+  model: T30A
+  version: ''
+  status: wip
+  load_address: '0x80600000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-t30a-nor.bin
+  nor_split: true
+  linux_filename: openipc.t30-nor-lite.tgz
+  notes: ''
+  urlname: t30a
+  featured: false
+  segment: consumer
+- family: T30
+  model: T30A1
+  version: ''
+  status: wip
+  load_address: '0x80600000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-t30a1-nor.bin
+  nor_split: true
+  linux_filename: openipc.t30-nor-lite.tgz
+  notes: ''
+  urlname: t30a1
+  featured: false
+  segment: consumer
+- family: T30
+  model: T30N
+  version: ''
+  status: wip
+  load_address: '0x80600000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-t30n-nor.bin
+  nor_split: true
+  linux_filename: openipc.t30-nor-lite.tgz
+  notes: ''
+  urlname: t30n
+  featured: false
+  segment: consumer
+- family: T30
+  model: T30X
+  version: ''
+  status: wip
+  load_address: '0x80600000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-t30x-nor.bin
+  nor_split: true
+  linux_filename: openipc.t30-nor-lite.tgz
+  notes: ''
+  urlname: t30x
   featured: false
   segment: consumer
 - family: T31
