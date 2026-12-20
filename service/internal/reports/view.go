@@ -54,11 +54,15 @@ func MarkingWanted(f Facts, model string, proposal *Proposal, with string, photo
 }
 
 type ViewFile struct {
-	Kind   string `json:"kind"`
-	Name   string `json:"name"`
-	Bytes  int64  `json:"bytes"`
-	SHA256 string `json:"sha256,omitempty"`
-	URL    string `json:"url,omitempty"`
+	// Position is the file's place in the report, which its addresses
+	// carry: a maintainer's page links a private one at
+	// /api/v1/club/reports/{id}/files/{position}.
+	Position int    `json:"position"`
+	Kind     string `json:"kind"`
+	Name     string `json:"name"`
+	Bytes    int64  `json:"bytes"`
+	SHA256   string `json:"sha256,omitempty"`
+	URL      string `json:"url,omitempty"`
 	// Private: stored for OpenIPC's maintainers and never served (a backup
 	// its owner did not agree to share).
 	Private bool `json:"private,omitempty"`
@@ -118,6 +122,7 @@ func (s *Store) Public(ctx context.Context, id string) (*View, error) {
 		if err := rows.Scan(&pos, &file.Kind, &file.Name, &file.Bytes, &pub, &pubBytes, &pubMime); err != nil {
 			return nil, err
 		}
+		file.Position = pos
 		file.Private = pub == nil
 		file.Name = publicFileName(file.Name, facts, key)
 		if published && pub != nil {

@@ -883,6 +883,10 @@ func TestAPublishedReportsDumpIsLinkedOrCounted(t *testing.T) {
 	if q, ok := by[private]; !ok || len(q.Files) != 0 || q.PrivateDumps != 1 {
 		t.Errorf("private dump: %+v (listed %v)", q, ok)
 	}
+	// The view still says where the private one is, for a maintainer's link.
+	if v, err := st.Public(ctx, private); err != nil || len(v.Files) != 1 || !v.Files[0].Private || v.Files[0].URL != "" || v.Files[0].Position != 1 {
+		t.Errorf("private dump's view: %+v, %v", v, err)
+	}
 	// Made private by a reviewer: counted, no longer listed.
 	if err := e.api.DecidePhoto(ctx, public, 1, PhotoPrivate, nil, "test"); err != nil {
 		t.Fatal(err)
