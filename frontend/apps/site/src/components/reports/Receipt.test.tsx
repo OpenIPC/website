@@ -5,10 +5,11 @@
  * Club's address; anyone else sees only that it exists.
  */
 import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, render, waitFor } from '@testing-library/preact';
+import { act, cleanup, render, waitFor } from '@testing-library/preact';
 import Receipt from './Receipt.tsx';
 import OwnerReports from './OwnerReports.tsx';
 import { useBoardsTranslations } from '../../lib/boards-i18n';
+import { CHANGED } from '../../lib/club';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.clear(); history.replaceState(null, '', '/'); });
 
@@ -59,6 +60,16 @@ test('a visitor who never signed in is not asked who they are', async () => {
   await findByText('backup.bin');
   expect(backupLink(container)).toBeNull();
   expect(fetch.mock.calls.map((c) => c[0])).not.toContain('/api/v1/club/me');
+});
+
+test('a maintainer who signs in after the receipt loaded gets the link', async () => {
+  history.replaceState(null, '', '/cameras/report/?id=r-4c6gx9hb');
+  serve(null);
+  const { container, findByText } = render(<Receipt locale="en" />);
+  await findByText('backup.bin');
+  expect(backupLink(container)).toBeNull();
+  act(() => { window.dispatchEvent(new CustomEvent(CHANGED, { detail: { id: 'm-1', maintainer: true } })); });
+  await waitFor(() => expect(backupLink(container)).not.toBeNull());
 });
 
 function Panel() {

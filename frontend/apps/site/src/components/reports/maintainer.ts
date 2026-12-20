@@ -5,15 +5,28 @@
  * visitor who never signed in is not asked: the page stays without a cookie.
  */
 import { useEffect, useState } from 'preact/hooks';
-import { fetchMe, remembered } from '../../lib/club';
+import { CHANGED, FLAG, fetchMe, remembered, type Member } from '../../lib/club';
 
 export function useMaintainer(): boolean {
   const [maintainer, setMaintainer] = useState(false);
   useEffect(() => {
-    if (!remembered()) return;
     let live = true;
-    fetchMe().then((me) => live && setMaintainer(!!me.member?.maintainer)).catch(() => {});
-    return () => { live = false; };
+    const ask = () => {
+      if (!remembered()) { setMaintainer(false); return; }
+      fetchMe().then((me) => live && setMaintainer(!!me.member?.maintainer)).catch(() => {});
+    };
+    // A sign-in or out on this page (the header, the Telegram sheet) is
+    // announced; one in another tab changes the flag.
+    const follow = (e: Event) => setMaintainer(!!(e as CustomEvent<Member | null>).detail?.maintainer);
+    const other = (e: StorageEvent) => { if (e.key === FLAG || e.key === null) ask(); };
+    window.addEventListener(CHANGED, follow);
+    window.addEventListener('storage', other);
+    ask();
+    return () => {
+      live = false;
+      window.removeEventListener(CHANGED, follow);
+      window.removeEventListener('storage', other);
+    };
   }, []);
   return maintainer;
 }
