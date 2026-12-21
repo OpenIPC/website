@@ -644,7 +644,7 @@
     "vendor": "HiSilicon",
     "model": "HI3516CV608",
     "board": "hi3516cv6xx",
-    "uboot": "boot-hi3516cv608-nor.bin",
+    "uboot": "u-boot-hi3516cv608-nor.bin",
     "uboot_nand": "",
     "nor_lite": "openipc.hi3516cv6xx-nor-lite.tgz",
     "nand_lite": "openipc.hi3516cv6xx-nand-lite.tgz"
@@ -654,7 +654,7 @@
     "vendor": "HiSilicon",
     "model": "HI3516CV610-00G",
     "board": "hi3516cv6xx",
-    "uboot": "boot-hi3516cv610-00g-nor.bin",
+    "uboot": "u-boot-hi3516cv610-00g-nor.bin",
     "nor_lite": "openipc.hi3516cv6xx-nor-lite.tgz",
     "nand_lite": "openipc.hi3516cv6xx-nand-lite.tgz"
   },
@@ -663,7 +663,7 @@
     "vendor": "HiSilicon",
     "model": "HI3516CV610-00S",
     "board": "hi3516cv6xx",
-    "uboot": "boot-hi3516cv610-00s-nor.bin",
+    "uboot": "u-boot-hi3516cv610-00s-nor.bin",
     "uboot_nand": "",
     "nor_lite": "openipc.hi3516cv6xx-nor-lite.tgz",
     "nand_lite": "openipc.hi3516cv6xx-nand-lite.tgz"
@@ -673,7 +673,7 @@
     "vendor": "HiSilicon",
     "model": "HI3516CV610-10B",
     "board": "hi3516cv6xx",
-    "uboot": "boot-hi3516cv610-10b-nor.bin",
+    "uboot": "u-boot-hi3516cv610-10b-nor.bin",
     "uboot_nand": "",
     "nor_lite": "openipc.hi3516cv6xx-nor-lite.tgz",
     "nand_lite": "openipc.hi3516cv6xx-nand-lite.tgz"
@@ -683,7 +683,7 @@
     "vendor": "HiSilicon",
     "model": "HI3516CV610-20G",
     "board": "hi3516cv6xx",
-    "uboot": "boot-hi3516cv610-20g-nor.bin",
+    "uboot": "u-boot-hi3516cv610-20g-nor.bin",
     "nor_lite": "openipc.hi3516cv6xx-nor-lite.tgz",
     "nand_lite": "openipc.hi3516cv6xx-nand-lite.tgz"
   },
@@ -692,7 +692,7 @@
     "vendor": "HiSilicon",
     "model": "HI3516CV610-20S",
     "board": "hi3516cv6xx",
-    "uboot": "boot-hi3516cv610-20s-nor.bin",
+    "uboot": "u-boot-hi3516cv610-20s-nor.bin",
     "uboot_nand": "",
     "nor_lite": "openipc.hi3516cv6xx-nor-lite.tgz",
     "nand_lite": "openipc.hi3516cv6xx-nand-lite.tgz"

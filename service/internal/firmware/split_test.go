@@ -64,8 +64,8 @@ func TestSplitImages(t *testing.T) {
 		size                 int
 		off                  int64
 	}{
-		{demoBoard(t, cat), "ultimate", "boot-hi3519dv500-dmeb-nor.bin", "hi3519dv500", 16, 0xC0000},
-		{cat.SoC("hi3516cv610-20s"), "lite", "boot-hi3516cv610-20s-nor.bin", "hi3516cv6xx", 8, 0x50000},
+		{demoBoard(t, cat), "ultimate", "u-boot-hi3519dv500-dmeb-nor.bin", "hi3519dv500", 16, 0xC0000},
+		{cat.SoC("hi3516cv610-20s"), "lite", "u-boot-hi3516cv610-20s-nor.bin", "hi3516cv6xx", 8, 0x50000},
 	} {
 		t.Run(tc.soc.URLName, func(t *testing.T) {
 			dir := t.TempDir()
@@ -179,7 +179,7 @@ func TestSplitImageEvenBesideAPlainPackage(t *testing.T) {
 func TestSplitOnlyIgnoresAStalePlainPackage(t *testing.T) {
 	cat := loadCatalogue(t)
 	idx := NewIndex("b", []Asset{
-		{Name: "boot-hi3516cv610-20s-nor.bin"},
+		{Name: "u-boot-hi3516cv610-20s-nor.bin"},
 		{Name: "openipc.hi3516cv6xx-nor-lite.tgz"},
 		{Name: "openipc.hi3516cv6xx-nor-lite-split.tgz"},
 	}, nil, nil)
@@ -202,7 +202,7 @@ func TestSplitOnlyReleasesNeedTheSplitPackage(t *testing.T) {
 	cat := loadCatalogue(t)
 	soc := cat.SoC("hi3516cv610-20s")
 	stale := NewIndex("b", []Asset{
-		{Name: "boot-hi3516cv610-20s-nor.bin"},
+		{Name: "u-boot-hi3516cv610-20s-nor.bin"},
 		{Name: "openipc.hi3516cv6xx-nor-lite.tgz"},
 	}, nil, nil)
 	if got := NORReleases(soc, stale); len(got) != 0 {
@@ -212,7 +212,7 @@ func TestSplitOnlyReleasesNeedTheSplitPackage(t *testing.T) {
 		t.Errorf("stale plain package only: availability %q, want none", got)
 	}
 	published := NewIndex("b", []Asset{
-		{Name: "boot-hi3516cv610-20s-nor.bin"},
+		{Name: "u-boot-hi3516cv610-20s-nor.bin"},
 		{Name: "openipc.hi3516cv6xx-nor-lite.tgz"},
 		{Name: "openipc.hi3516cv6xx-nor-lite-split.tgz"},
 	}, nil, nil)
@@ -292,7 +292,7 @@ func TestNANDNeedsANANDBootloader(t *testing.T) {
 func TestSplitImageHasOneLayout(t *testing.T) {
 	cat := loadCatalogue(t)
 	idx := NewIndex("b", []Asset{
-		{Name: "boot-hi3516cv610-20s-nor.bin"},
+		{Name: "u-boot-hi3516cv610-20s-nor.bin"},
 		{Name: "openipc.hi3516cv6xx-nor-ultimate-split.tgz"},
 	}, nil, nil)
 	soc := cat.SoC("hi3516cv610-20s")
@@ -549,6 +549,6 @@ func TestGokeOpenIPCBootloadersInstallSplit(t *testing.T) {
 func demoBoard(t *testing.T, cat *catalogue.Catalogue) *catalogue.SoC {
 	t.Helper()
 	s := *cat.SoC("hi3519dv500")
-	s.UBootFilename = "boot-hi3519dv500-dmeb-nor.bin"
+	s.UBootFilename = "u-boot-hi3519dv500-dmeb-nor.bin"
 	return &s
 }
