@@ -38,7 +38,7 @@ socs:
 - family: RV110X
   model: RV1103
   version: ''
-  status: wip
+  status: mvp
   load_address: ''
   sdk: ''
   kernel: ''
@@ -65,7 +65,7 @@ socs:
 - family: RV110X
   model: RV1106
   version: ''
-  status: wip
+  status: mvp
   load_address: ''
   sdk: ''
   kernel: ''

@@ -28,7 +28,7 @@ socs:
 - family: T21
   model: T10L
   version: ''
-  status: wip
+  status: done
   load_address: '0x80600000'
   sdk: ''
   kernel: ''
@@ -56,7 +56,7 @@ socs:
 - family: T21
   model: T20L
   version: ''
-  status: wip
+  status: done
   load_address: '0x80600000'
   sdk: ''
   kernel: ''
@@ -70,7 +70,7 @@ socs:
 - family: T21
   model: T20X
   version: ''
-  status: wip
+  status: done
   load_address: '0x80600000'
   sdk: ''
   kernel: ''
@@ -112,7 +112,7 @@ socs:
 - family: T23
   model: T23X
   version: ''
-  status: wip
+  status: done
   load_address: '0x80600000'
   sdk: ''
   kernel: ''
@@ -126,7 +126,7 @@ socs:
 - family: T23
   model: T23ZN
   version: ''
-  status: wip
+  status: done
   load_address: '0x80600000'
   sdk: ''
   kernel: ''
@@ -154,7 +154,7 @@ socs:
 - family: T30
   model: T30A
   version: ''
-  status: wip
+  status: done
   load_address: '0x80600000'
   sdk: ''
   kernel: ''
@@ -168,7 +168,7 @@ socs:
 - family: T30
   model: T30A1
   version: ''
-  status: wip
+  status: done
   load_address: '0x80600000'
   sdk: ''
   kernel: ''
@@ -252,7 +252,7 @@ socs:
 - family: T31
   model: T31LC
   version: null
-  status: mvp
+  status: done
   load_address: '0x80600000'
   sdk: null
   kernel: null

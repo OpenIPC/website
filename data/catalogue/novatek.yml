@@ -65,7 +65,7 @@ socs:
 - family: NT9856X
   model: NT98562
   version: ''
-  status: wip
+  status: done
   load_address: '0x01000000'
   sdk: ''
   kernel: ''

@@ -2249,6 +2249,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8136"/>
   </url>
   <url>
+    <loc>https://openipc.org/cameras/vendors/grainmedia/socs/gm8138</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8138"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/grainmedia/socs/gm8138"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/grainmedia/socs/gm8138"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8138"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/grainmedia/socs/gm8138</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8138"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/grainmedia/socs/gm8138"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/grainmedia/socs/gm8138"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8138"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/grainmedia/socs/gm8138</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8138"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/grainmedia/socs/gm8138"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/grainmedia/socs/gm8138"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/grainmedia/socs/gm8138"/>
+  </url>
+  <url>
     <loc>https://openipc.org/cameras/vendors/hisilicon/socs/hi3516av100</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/hisilicon/socs/hi3516av100"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/hisilicon/socs/hi3516av100"/>

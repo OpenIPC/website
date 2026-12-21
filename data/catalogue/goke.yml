@@ -257,7 +257,7 @@ socs:
 - family: GK7206V1
   model: GK7206V10
   version: null
-  status: wip
+  status: done
   load_address: '0x42000000'
   sdk: null
   kernel: null
@@ -271,7 +271,7 @@ socs:
 - family: GK7206V1
   model: GK7206V10B
   version: null
-  status: wip
+  status: done
   load_address: '0x42000000'
   sdk: null
   kernel: null
@@ -285,7 +285,7 @@ socs:
 - family: GK7206V1
   model: GK7206V11
   version: null
-  status: wip
+  status: done
   load_address: '0x42000000'
   sdk: null
   kernel: null
@@ -299,7 +299,7 @@ socs:
 - family: GK7206V1
   model: GK7206V11A
   version: null
-  status: wip
+  status: done
   load_address: '0x42000000'
   sdk: null
   kernel: null
@@ -313,7 +313,7 @@ socs:
 - family: GK7206V1
   model: GK7206V11AT
   version: null
-  status: wip
+  status: done
   load_address: '0x42000000'
   sdk: null
   kernel: null
@@ -327,7 +327,7 @@ socs:
 - family: GK7206V1
   model: GK7206V12A
   version: null
-  status: wip
+  status: done
   load_address: '0x42000000'
   sdk: null
   kernel: null

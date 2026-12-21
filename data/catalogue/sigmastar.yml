@@ -485,7 +485,7 @@ socs:
 - family: INFINITY6
   model: SSC325D
   version: null
-  status: neq
+  status: mvp
   load_address: '0x21000000'
   sdk: null
   kernel: null
@@ -498,7 +498,7 @@ socs:
 - family: INFINITY6
   model: SSC325DE
   version: ''
-  status: neq
+  status: mvp
   load_address: '0x21000000'
   sdk: ''
   kernel: ''
@@ -525,7 +525,7 @@ socs:
 - family: INFINITY6
   model: SSC327
   version: null
-  status: neq
+  status: mvp
   load_address: '0x21000000'
   sdk: null
   kernel: null
@@ -538,7 +538,7 @@ socs:
 - family: INFINITY6
   model: SSC327D
   version: null
-  status: neq
+  status: mvp
   load_address: '0x21000000'
   sdk: null
   kernel: null
@@ -551,7 +551,7 @@ socs:
 - family: INFINITY6
   model: SSC327DE
   version: null
-  status: neq
+  status: mvp
   load_address: '0x21000000'
   sdk: null
   kernel: null
@@ -564,7 +564,7 @@ socs:
 - family: INFINITY6
   model: SSC327E
   version: ''
-  status: neq
+  status: mvp
   load_address: '0x21000000'
   sdk: ''
   kernel: ''
@@ -577,7 +577,7 @@ socs:
 - family: INFINITY6
   model: SSC327Q
   version: null
-  status: neq
+  status: mvp
   load_address: '0x21000000'
   sdk: null
   kernel: null
@@ -1066,7 +1066,7 @@ socs:
 - family: MERCURY6
   model: SSC359G
   version: ''
-  status: neq
+  status: wip
   load_address: ''
   sdk: ''
   kernel: ''
