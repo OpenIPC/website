@@ -123,6 +123,16 @@
           "segment": null
         },
         {
+          "model": "AK3918AV130",
+          "family": "AK3918EV300",
+          "version": "",
+          "urlname": "ak3918av130",
+          "status": "wip",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": null
+        },
+        {
           "model": "AK3918EV200",
           "family": "AK3918EV200",
           "version": "",
