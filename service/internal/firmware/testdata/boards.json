@@ -90,6 +90,15 @@
     "nand_lite": "openipc.ak3918av100x-nand-lite.tgz"
   },
   {
+    "urlname": "ak3918av130",
+    "vendor": "Anyka",
+    "model": "AK3918AV130",
+    "board": "ak3918av130",
+    "uboot": "",
+    "nor_lite": "openipc.ak3918av130-nor-lite.tgz",
+    "nand_lite": "openipc.ak3918av130-nand-lite.tgz"
+  },
+  {
     "urlname": "ak3918ev200",
     "vendor": "Anyka",
     "model": "AK3918EV200",
