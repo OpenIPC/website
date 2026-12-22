@@ -74,7 +74,8 @@ socs:
   kernel: ''
   uboot_filename: ''
   nor_split: true
-  linux_filename: openipc.ak3918av130-nor-lite.tgz
+  nor_split_only: true
+  linux_filename: openipc.ak3918av130-nor-lite-split.tgz
   notes: 'Firmware only, no U-Boot of OpenIPC''s yet, and no video streamer in the image (OpenIPC/firmware#2962).'
   urlname: ak3918av130
   featured: false
