@@ -45,6 +45,16 @@
     "path": "/api/v1/wall/camera/{file}"
   },
   {
+    "role": "web",
+    "method": "GET",
+    "path": "/open-wall/camera/{token}"
+  },
+  {
+    "role": "web",
+    "method": "GET",
+    "path": "/{locale}/open-wall/camera/{token}"
+  },
+  {
     "role": "firmware",
     "method": "GET",
     "path": "/api/v1/hardware/availability.json"

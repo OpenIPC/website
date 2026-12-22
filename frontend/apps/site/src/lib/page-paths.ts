@@ -27,6 +27,7 @@ import { PARTS, fullName as sensorName, sensorPath } from './sensors';
 import newsJson from '../data/news.json';
 import { DEFAULT_AUTHOR } from './news';
 import { BOARD_DESCRIPTION_TOKEN, BOARD_ID_TOKEN, BOARD_TITLE_TOKEN, boardPath } from './boards/shell';
+import { CAMERA_HARDWARE_TOKEN, CAMERA_ID_TOKEN, cameraPath } from './wall-shell';
 import type { Locale } from './i18n';
 /**
  * The catalogue's own addresses (#162), derived from the same data the pages
@@ -163,10 +164,13 @@ export interface PagePath {
   /**
    * The address this file is served at when that is not where it was built:
    * a token the server replaces stands for what varies. The board page's
-   * shell (./boards/shell.ts) only.
+   * shell (./boards/shell.ts) and the wall camera's (./wall-shell.ts) only.
    */
   servedAt?: string;
 }
+
+/** The Open Wall's social card, drawn by scripts/og-image.mjs. No camera's frame is on it. */
+const WALL_CARD = { en: '/og/open-wall.en.png', ru: '/og/open-wall.ru.png', zh: '/og/open-wall.zh.png' };
 
 export const PAGE_PATHS: PagePath[] = [
   ...hardwarePaths(),
@@ -190,11 +194,24 @@ export const PAGE_PATHS: PagePath[] = [
   // gallery is a different matter -- it is in the navbar and the footer and
   // should be found -- so it is a page of its own below, rendering the same
   // island at an address that carries a canonical and no robots directive.
-  { path: '/_shell/wall', titleKey: 'title.openwall', noindex: true, addressless: true },
+  { path: '/_shell/wall', titleKey: 'title.openwall', image: WALL_CARD, noindex: true, addressless: true },
+  // One camera's page, the shell the web role serves at every
+  // /open-wall/camera/<token> with the camera's chip and sensor filled in
+  // (./wall-shell.ts), so a shared link's preview says which camera it is.
+  // It knows its address, so its og:url and language switcher are its own.
+  {
+    path: '/_shell/camera',
+    titleKey: 'pages.wall_camera.title',
+    descriptionKey: 'pages.wall_camera.meta_description',
+    vars: { hardware: CAMERA_HARDWARE_TOKEN },
+    image: WALL_CARD,
+    noindex: true,
+    servedAt: cameraPath(CAMERA_ID_TOKEN),
+  },
 
   // The gallery. A real address rather than a shell, because it is the one
   // wall page worth indexing and a page needs a canonical of its own to be.
-  { path: '/open-wall', titleKey: 'title.openwall' },
+  { path: '/open-wall', titleKey: 'title.openwall', image: WALL_CARD },
 
   // Camera boards from real cameras, read at runtime from /api/v1/boards.
   { path: '/cameras/boards', titleKey: 'pages.boards.title', descriptionKey: 'pages.boards.lede' },

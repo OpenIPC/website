@@ -258,6 +258,7 @@ type route struct {
 var routeSamples = [][2]string{
 	{"{locale}/", ""}, {"{$}", ""}, {"{page}", "2.json"}, {"{file}", "0123456789abcdef0123.json"},
 	{"{id}", "0123456789abcdef0123"}, {"{vendor}", "hisilicon"}, {"{soc}", "hi3516ev300"},
+	{"{token}", "0123456789abcdef"},
 }
 
 func sample(p string) string {

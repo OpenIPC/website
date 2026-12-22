@@ -121,7 +121,11 @@ restores the image but never the schema, so keep migrations additive.
   front page.
 - `internal/wall`, `internal/wallsocket` — the wall's JSON and the frame socket
   (a small JSON protocol at `/api/v1/wall/socket`), with signed
-  grants keyed by `WALL_GRANT_KEY`.
+  grants keyed by `WALL_GRANT_KEY`. A camera's page,
+  `/open-wall/camera/{token}`, is the bundle's `/_shell/camera` with its chip
+  and sensor filled in (`wall/page.go`, #681), for link previews; nginx falls
+  back to the static wall shell. Snapshot pages are never filled: a harvester
+  takes their HTML.
 - `internal/firmware`, `internal/downloads` — full flash images built lazily
   from the pushed builds' release tarballs (fetched from their dated release,
   kept in a release cache), shared by concurrent

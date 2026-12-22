@@ -266,10 +266,10 @@ server {
         add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
     }
 
-    # The board page's shell is served only filled in, at a board's address.
-    # Its own address would show the tokens, so it is an address nothing
-    # claims.
-    location ~ "^/(?:(?:ru|zh)/)?_shell/board(?:/|$)" {
+    # The board page's shell is served only filled in, at a board's address,
+    # and the wall camera's at a camera's. Their own addresses would show the
+    # tokens, so they are addresses nothing claims.
+    location ~ "^/(?:(?:ru|zh)/)?_shell/(?:board|camera)(?:/|$)" {
         try_files /.no-such-file @fallback;
     }
 
@@ -686,7 +686,7 @@ server {
         add_header Cache-Control "public, max-age=0, must-revalidate" always;
     }
 
-    location ~ "^/(?:(?:ru|zh)/)?open-wall/(?:[0-9]+|camera/[0-9a-f]{16})$" {
+    location ~ "^/(?:(?:ru|zh)/)?open-wall/[0-9]+$" {
         root /srv/www/static/dev/current;
         try_files $wall_shell_read @fallback;
 
@@ -699,6 +699,42 @@ server {
         # A shell is one file serving many addresses, and it changes on every
         # deploy. Revalidate rather than cache: a conditional request and a 304
         # off nginx's Last-Modified, which is what the bundle's pages do.
+        add_header Cache-Control "public, max-age=0, must-revalidate" always;
+    }
+
+    # One camera's page: the web role fills the camera's chip and sensor into
+    # the bundle's /_shell/camera, so a link's preview says which camera it is
+    # (#681, service/internal/wall/page.go). Whatever it cannot answer -- a
+    # camera with nothing on the wall, the process down, a method that is not a
+    # read -- goes to @camera_shell, the wall's static shell, which is what this
+    # address served before. The timeouts are short because that answer is
+    # always there.
+    #
+    # Camera links only: a snapshot's page below says nothing about the camera,
+    # and stays a file, because it is what the wall's harvester fetches.
+    location ~ "^/(?:(?:ru|zh)/)?open-wall/camera/[0-9a-f]{16}$" {
+        gzip on;
+        gzip_proxied any;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 5s;
+        proxy_intercept_errors on;
+        error_page 404 405 500 502 503 504 = @camera_shell;
+        proxy_pass http://$openipc_up_dev_wall;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Request-Id $request_id;
+        add_header Strict-Transport-Security max-age=15768000;
+        add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+        add_header X-Served-By go always;
+    }
+
+    location @camera_shell {
+        root /srv/www/static/dev/current;
+        try_files $wall_shell_read @fallback;
+
+        add_header Strict-Transport-Security max-age=15768000;
+        add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+        add_header X-Served-By static always;
         add_header Cache-Control "public, max-age=0, must-revalidate" always;
     }
 

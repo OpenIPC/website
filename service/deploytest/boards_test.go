@@ -56,7 +56,7 @@ func TestBoardCatalogueServing(t *testing.T) {
 		}
 		seam := blockRe(c, regexp.MustCompile(`location / \{\n\s+(?:#|limit_conn)`))
 		mustContain(t, seam, "if ($openipc_board_model_target) { return 301 $openipc_board_model_target; }", name+": an older ?model= address is not sent to the board's page")
-		shell := blockRe(c, regexp.MustCompile(`location ~ "\^/\(\?:\(\?:ru\|zh\)/\)\?_shell/board\(\?:/\|\$\)" \{`))
+		shell := blockRe(c, regexp.MustCompile(`location ~ "\^/\(\?:\(\?:ru\|zh\)/\)\?_shell/\(\?:board\|camera\)\(\?:/\|\$\)" \{`))
 		mustContain(t, shell, "try_files /.no-such-file @fallback;", name+": the board shell is served at its own address, tokens and all")
 	}
 	for _, m := range []string{"- /srv/www/static/prod:/srv/static:ro", "- /srv/www/static/dev:/srv/static:ro"} {

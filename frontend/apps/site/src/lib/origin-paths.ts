@@ -41,6 +41,8 @@ export const ORIGIN_PATTERNS: RegExp[] = [
   /^\/snapshots\/[a-z0-9]+$/,
   // One board's page (../lib/boards/shell.ts), which the web role answers.
   /^\/cameras\/boards\/[a-z0-9][a-z0-9-]{0,127}$/,
+  // One wall camera's page (./wall-shell.ts), likewise.
+  /^\/open-wall\/camera\/[a-z0-9-]+$/,
 ];
 
 /** Trees served from disk, matched as prefixes. */

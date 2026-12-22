@@ -123,6 +123,12 @@ server { listen 127.0.0.1:3002;
     add_header X-Dump-Redacted-Kinds wifi_psk;
     return 200 "";
   }
+  # A camera the web role has nothing to say about (service/internal/wall/page.go).
+  location ~ /open-wall/camera/0000000000000404$ { return 404; }
+  location ~ /open-wall/camera/0000000000000500$ { return 500; }
+  location ~ /open-wall/camera/ {
+    if ($request_method = POST) { return 405; }
+    return 200 "GO-WEB-PROD\n"; }
   location / { return 200 "GO-WEB-PROD\n"; } }
 server { listen 127.0.0.1:3003;
   location = /api/v1/hardware/availability.json { return 200 "GO-AVAILABILITY\n"; }
@@ -381,7 +387,14 @@ SNAP=0123456789abcdef0123
 CAM=0123456789abcdef
 expect /open-wall                   200 static hsts
 expect /open-wall/2                 200 static hsts
-expect "/open-wall/camera/$CAM"     200 static hsts
+# A camera's page is the web role's (#681), and the wall's static shell
+# whenever the web role has no page for it.
+expect "/open-wall/camera/$CAM"     200 go     hsts
+expect "/ru/open-wall/camera/$CAM"  200 go     hsts
+expect /open-wall/camera/0000000000000404 200 static hsts
+grep -q 'WALL SHELL en' /tmp/b || { echo "  an unknown camera did not get the wall's shell"; fail=1; }
+expect /zh/open-wall/camera/0000000000000500 200 static hsts
+grep -q 'WALL SHELL zh' /tmp/b || { echo "  a failing web role did not leave the wall's shell"; fail=1; }
 expect "/snapshots/$SNAP"           200 static hsts
 expect "/snapshots/$SNAP/archive"   200 static hsts
 expect "/snapshots/$SNAP/oneday"    200 static hsts
@@ -426,6 +439,7 @@ posts_to_application /snapshots
 # served to any method at all.
 posts_to_application /open-wall
 posts_to_application "/snapshots/$SNAP"
+posts_to_application "/open-wall/camera/$CAM"
 
 echo "  --- Cache-Control: assets forever, pages never without asking ---"
 # Astro fingerprints everything under /_astro/, so the name changes whenever
@@ -612,6 +626,7 @@ answered GET  /cameras/boards/Bad_Id      302 "$O/"                          ngi
 answered GET  /sitemap-boards.xml         200 -                              go
 answered GET  /_shell/board/              302 "$O/"                          nginx
 answered GET  /zh/_shell/board            302 "$O/zh"                        nginx
+answered GET  /_shell/camera/             302 "$O/"                          nginx
 answered GET  /telemetry/anything       410 -                                nginx
 answered GET  /zh/merchandise           410 -                                nginx
 answered GET  /tools/firmware-partitions-calculation 410 -                 nginx

@@ -152,6 +152,12 @@ func TestRetiredBytePaths(t *testing.T) {
 	// addresses.
 	t.Run("no route maps to a snapshots action that serves bytes", func(t *testing.T) {
 		for _, rt := range goRoutes(t) {
+			// A camera's page (#681) is HTML, and a Go pattern cannot say
+			// "sixteen hex": its handler refuses the .jpg, which
+			// internal/wall/page_test.go holds it to, and nginx never sends it.
+			if strings.HasSuffix(rt.Path, "/open-wall/camera/{token}") {
+				continue
+			}
 			for _, p := range []string{"/snapshots/0123456789abcdef0123/download", "/snapshots/camera.jpg",
 				"/open-wall/camera/0123456789abcdef.jpg", "/wall/0123456789abcdef0123/fullhd.jpg"} {
 				if routeMatches(rt.Path, p) {

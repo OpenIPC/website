@@ -115,10 +115,11 @@ describe('every page is a page', () => {
     // behind it (#165). The gallery itself is a page and is indexed. So is
     // every board: the board page's shell is served only at a board's address,
     // as that board's page, and nginx refuses its own (./boards/shell.ts).
+    // A wall camera's page (./wall-shell.ts) is filled the same way and stays
+    // out: it is a live view whose content only the island has.
     for (const [locale, path, html] of PAGES) {
       const noindexed = html.includes('name="robots"');
-      const servedElsewhere = !!PAGE_PATHS.find((page) => page.path === path)?.servedAt;
-      expect(noindexed, `${locale}${path}`).toBe(path.startsWith('/_') && !servedElsewhere);
+      expect(noindexed, `${locale}${path}`).toBe(path.startsWith('/_') && path !== '/_shell/board');
     }
   });
 
