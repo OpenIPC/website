@@ -897,6 +897,9 @@ en:
       step3_text: 'You own the settings, the measurement harness and the report. Rerun it when the content or the hardware changes; call us when the answer surprises you.'
       step3_title: 'Keep'
       title: 'Video encoding'
+    wall_camera:
+      meta_description: 'A camera running OpenIPC, open-source firmware for IP cameras. See its latest picture and its last 24 hours on the Open Wall.'
+      title: '{hardware} · Open Wall'
     web_interface:
       detection_title: 'Person detection and tracking'
       detection_tracking_html: 'Detections arrive a few times a second, not with every frame, and the video shows what makes that enough: a tracker that keeps each person''s number through the gaps. Here it runs on detections made from the recording at that rate; it is a prototype, not yet in the firmware.'

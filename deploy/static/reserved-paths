@@ -64,6 +64,9 @@
 /cameras/boards/*
 # Every board's page, listed by the web role; robots.txt names it.
 /sitemap-boards.xml
+# One wall camera's page (service/internal/wall/page.go), from the shell at
+# /_shell/camera. The gallery itself is a page in the bundle.
+/open-wall/camera/*
 
 # --- the expensive leaf ------------------------------------------------------
 # /cameras/ is deliberately NOT reserved: the catalogue is exactly what #162

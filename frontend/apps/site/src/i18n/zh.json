@@ -1101,6 +1101,10 @@
       "step3_title": "维护",
       "title": "视频编码"
     },
+    "wall_camera": {
+      "meta_description": "一台运行 OpenIPC（网络摄像机开源固件）的摄像机。在公开展板上查看它的最新画面和过去 24 小时的画面。",
+      "title": "{hardware} · 公开展板"
+    },
     "web_interface": {
       "detection_title": "人形检测与跟踪",
       "detection_tracking_html": "检测结果每秒到达几次，而不是每一帧都有，视频展示了为什么这已经足够：跟踪器在两次检测之间为每个人保留其编号。这里它运行在以同样频率从录像中得到的检测结果上；它还是一个原型，尚未进入固件。",

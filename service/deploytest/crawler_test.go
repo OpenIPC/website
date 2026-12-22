@@ -237,9 +237,9 @@ func TestGalleryCrawlerBlock(t *testing.T) {
 	// the site; it is the gallery they cannot have.
 	t.Run("the gallery map is applied only in the gallery locations", func(t *testing.T) {
 		applied := regexp.MustCompile(`(?m)^(\s*)if \(\$openipc_gallery_crawler\)`).FindAllStringSubmatch(vhostText, -1)
-		if len(applied) != 5 {
-			t.Errorf("Expected the guard in exactly the five locations that serve gallery content "+
-				"(two broad ones, three the bundle's since #165). Found %d.", len(applied))
+		if len(applied) != 6 {
+			t.Errorf("Expected the guard in exactly the six locations that serve gallery content "+
+				"(two broad ones, three the bundle's since #165, a camera's page since #681). Found %d.", len(applied))
 		}
 		for _, a := range applied {
 			if len(a[1]) < 8 {

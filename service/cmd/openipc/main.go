@@ -165,6 +165,8 @@ var routes = []Route{
 	{"web", "GET", "/api/v1/wall/snapshot/{file}"},
 	{"web", "GET", "/api/v1/wall/snapshot/{id}/{file}"},
 	{"web", "GET", "/api/v1/wall/camera/{file}"},
+	{"web", "GET", "/open-wall/camera/{token}"},
+	{"web", "GET", "/{locale}/open-wall/camera/{token}"},
 	{"firmware", "GET", "/api/v1/hardware/availability.json"},
 	{"firmware", "GET", "/api/v1/wizard/{file}"},
 	{"web", "POST", "/api/v1/builds"},
@@ -527,6 +529,8 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 	}
 	// Each board's own page, the bundle's shell filled in (boards/page.go).
 	boardPages := &boards.Pages{DB: pool, Log: log, StaticRoot: cfg.StaticRoot}
+	// And each wall camera's (wall/page.go).
+	cameraPages := &wall.Pages{Store: store, Log: log, StaticRoot: cfg.StaticRoot}
 	if cat, err := catalogue.Load(cfg.CatalogueDir); err == nil {
 		boardPages.SoC = func(slug string) (string, string, bool) {
 			s := cat.SoC(slug)
@@ -535,8 +539,17 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 			}
 			return s.Model, "/cameras/vendors/" + s.Vendor.URLName + "/socs/" + s.URLName, true
 		}
+		cameraPages.SoC = func(slug string) (string, bool) {
+			if s := cat.SoC(slug); s != nil {
+				return s.Model, true
+			}
+			return "", false
+		}
 	}
 	for k, h := range boardPages.Handlers() {
+		handlers[k] = h
+	}
+	for k, h := range cameraPages.Handlers() {
 		handlers[k] = h
 	}
 	for k, h := range (&vendorfw.API{DB: pool, Log: log}).Handlers() {

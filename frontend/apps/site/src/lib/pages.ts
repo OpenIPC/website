@@ -86,6 +86,7 @@ function service(spec: ServiceSpec): Renderer {
 const COMPONENTS: Record<string, Renderer> = {
   '/_smoke': { component: Smoke },
   '/_shell/wall': { component: Wall },
+  '/_shell/camera': { component: Wall },
   '/open-wall': { component: Wall },
 
   // The catalogue: one component, three views, sixteen addresses (#162).
