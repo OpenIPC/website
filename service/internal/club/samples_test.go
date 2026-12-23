@@ -424,3 +424,88 @@ func exportOf(t *testing.T, e *env, model string) []string {
 	}
 	return ids
 }
+
+// The maintainers' overview: counts and distributions of what the cameras
+// sent, what the cameras' addresses answered, and what needs a hand -- for a
+// maintainer only, and never a sample: no result, no time a camera saw
+// something, no owner.
+func TestTheOverviewIsCountsForMaintainersOnly(t *testing.T) {
+	e := newEnv(t)
+	e.withSamples(t)
+	owner := e.signedIn(t, 101, "owner", "203.0.113.1")
+	_, code := owner.json(t, "POST", "/api/v1/club/samples/code", nil)
+	_, enrolled := e.browser("198.51.100.9").enrol(t, code["code"].(string))
+	token := enrolled["token"].(string)
+	parts := map[string][]byte{"frame.jpg": jpeg, "regions/1.jpg": jpeg}
+	doc := strings.Replace(sampleDoc(), `"device": {"soc": "ssc378de"}`,
+		`"device": {"soc": "ssc378de", "sensor": "sc850sl", "majestic": "master+8a1e9bf 2026-12-08 17:43"}`, 1)
+	for i := 0; i < 2; i++ {
+		if c, out := e.upload(t, token, doc, parts); c != http.StatusCreated {
+			t.Fatalf("upload: %d %v", c, out)
+		}
+	}
+	bad := strings.Replace(sampleDoc(), `"output": "classes"`, `"output": "smell"`, 1)
+	if c, _ := e.upload(t, token, bad, parts); c != http.StatusUnprocessableEntity {
+		t.Fatalf("a malformed sample: %d", c)
+	}
+
+	if c, _ := owner.json(t, "GET", "/api/v1/club/samples/overview", nil); c != http.StatusForbidden {
+		t.Fatalf("a member who is no maintainer reads the overview: %d", c)
+	}
+	if c := e.browser("192.0.2.5").do(t, "GET", "/api/v1/club/samples/overview", nil, "").Code; c != http.StatusUnauthorized && c != http.StatusForbidden {
+		t.Fatalf("a stranger reads the overview: %d", c)
+	}
+	maint := e.githubIn(t, "maint", "203.0.113.7")
+	rec := maint.do(t, "GET", "/api/v1/club/samples/overview", nil, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("overview: %d %s", rec.Code, rec.Body.String())
+	}
+	body := rec.Body.String()
+	for _, leak := range []string{`"result"`, "22:14:05", "owner", `"doc"`, `"token"`} {
+		if strings.Contains(body, leak) {
+			t.Errorf("the overview carries %s: %s", leak, body)
+		}
+	}
+	var o samples.Overview
+	if err := json.Unmarshal(rec.Body.Bytes(), &o); err != nil {
+		t.Fatal(err)
+	}
+	if o.Totals.Samples != 2 || o.Totals.Cameras != 1 || o.Totals.Sending24h != 1 || o.Totals.CodesUsed30d != 1 {
+		t.Errorf("totals: %+v", o.Totals)
+	}
+	if len(o.Cameras) != 1 || o.Cameras[0].Samples != 2 || o.Cameras[0].SoC != "ssc378de" || o.Cameras[0].Sensor != "sc850sl" ||
+		o.Cameras[0].Share7d != 1 {
+		t.Errorf("cameras: %+v", o.Cameras)
+	}
+	if len(o.Builds) != 1 || o.Builds[0].Defect != "no_input_box" {
+		t.Errorf("builds: %+v", o.Builds)
+	}
+	models := map[string]samples.OverviewModel{}
+	for _, m := range o.Models {
+		models[m.Name] = m
+	}
+	fire, pets := models["fire-det"], models["catdog"]
+	if fire.Samples != 2 || fire.Output != "boxes" || len(fire.Labels) != 1 || fire.Labels[0] != (samples.Count{Key: "fire", N: 2}) ||
+		fire.Scores[4] != 2 || len(fire.Decisions) != 1 || fire.Decisions[0].Key != "detect:below_threshold" || fire.Night != 2 {
+		t.Errorf("fire-det: %+v", fire)
+	}
+	if len(fire.Sizes) != 5 || fire.Sizes[0] != (samples.Count{Key: "<32", N: 2}) {
+		t.Errorf("fire-det sizes: %+v", fire.Sizes)
+	}
+	if pets.Samples != 2 || len(pets.Labels) != 1 || pets.Labels[0].Key != "cat" {
+		t.Errorf("catdog: %+v", pets)
+	}
+	if len(o.Daily) != 1 || o.Daily[0].Samples != 2 || o.Daily[0].Models["fire-det"] != 2 {
+		t.Errorf("daily: %+v", o.Daily)
+	}
+	if o.Answers.Upload["201"] != 2 || o.Answers.Upload["422"] != 1 || o.Answers.Enrol["200"] != 1 {
+		t.Errorf("answers: %+v", o.Answers)
+	}
+	kinds := map[string]bool{}
+	for _, f := range o.Flags {
+		kinds[f.Kind] = true
+	}
+	if !kinds["refused_malformed"] || !kinds["build_defect_no_input_box"] {
+		t.Errorf("flags: %+v", o.Flags)
+	}
+}

@@ -124,6 +124,7 @@ export const CLUB_MENU: ClubMenuEntry[] = [
   { key: 'send_report', path: '/cameras/report' },
   { key: 'review_queue', path: '/club/review', maintainer: true, pending: true },
   { key: 'crash_triage', path: '/club/crashes', maintainer: true },
+  { key: 'training_data', path: '/club/training', maintainer: true },
 ];
 
 /**

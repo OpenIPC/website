@@ -25,6 +25,7 @@ import Club from '../components/pages/Club.astro';
 import ClubReview from '../components/pages/ClubReview.astro';
 import ClubLeaderboard from '../components/pages/ClubLeaderboard.astro';
 import ClubCrashes from '../components/pages/ClubCrashes.astro';
+import ClubTraining from '../components/pages/ClubTraining.astro';
 import Crashes from '../components/pages/Crashes.astro';
 import Brand from '../components/pages/Brand.astro';
 import Business from '../components/pages/Business.astro';
@@ -113,6 +114,7 @@ const COMPONENTS: Record<string, Renderer> = {
   '/club/review': { component: ClubReview },
   '/club/leaderboard': { component: ClubLeaderboard },
   '/club/crashes': { component: ClubCrashes },
+  '/club/training': { component: ClubTraining },
   '/crashes': { component: Crashes },
 
   // News (#212): the index and one page per post in data/news.

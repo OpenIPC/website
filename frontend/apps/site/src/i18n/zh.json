@@ -116,6 +116,7 @@
     "supported_hardware": "支持的硬件",
     "team": "我们的团队",
     "teleoperation": "遥操作",
+    "training_data": "训练数据",
     "turnkey_hardware": "交钥匙硬件",
     "use_cases": "应用场景",
     "utilities": "实用工具",
@@ -207,6 +208,11 @@
       "eyebrow": "OpenIPC 俱乐部",
       "lede": "等待维护者审核的用户报告。",
       "title": "审核队列"
+    },
+    "club_training": {
+      "eyebrow": "OpenIPC Club",
+      "lede": "摄像机为训练模型发送了什么、数据构成如何、哪些需要处理。仅统计数字。",
+      "title": "训练数据"
     },
     "community": {
       "bot_warning": "新成员加入后需要回答欢迎机器人提出的两个简单问题。如果你错过了提示且无法发言，请退出并重新加入群组，然后留意机器人的消息。",

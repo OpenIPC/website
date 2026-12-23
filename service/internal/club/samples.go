@@ -15,11 +15,28 @@ import (
 
 func (a *API) sampleHandlers() map[string]http.Handler {
 	return map[string]http.Handler{
-		"POST /api/v1/club/samples/code":                 a.post(a.sampleCode),
-		"GET /api/v1/club/samples/mine":                  http.HandlerFunc(a.mySamples),
-		"POST /api/v1/club/samples/cameras/{id}/revoke":  a.post(a.revokeSampleCamera),
-		"POST /api/v1/club/samples/delete":               a.post(a.deleteMySamples),
+		"POST /api/v1/club/samples/code":                a.post(a.sampleCode),
+		"GET /api/v1/club/samples/mine":                 http.HandlerFunc(a.mySamples),
+		"POST /api/v1/club/samples/cameras/{id}/revoke": a.post(a.revokeSampleCamera),
+		"POST /api/v1/club/samples/delete":              a.post(a.deleteMySamples),
+		"GET /api/v1/club/samples/overview":             http.HandlerFunc(a.sampleOverview),
 	}
+}
+
+// sampleOverview is GET /api/v1/club/samples/overview: the maintainers'
+// first look at the training data (samples.Overview) -- counts and
+// distributions, never a sample.
+func (a *API) sampleOverview(w http.ResponseWriter, r *http.Request) {
+	if _, ok := a.maintainer(w, r); !ok {
+		return
+	}
+	o, err := a.Samples.Overview(r.Context(), a.now())
+	if err != nil {
+		a.fail(w, "the overview", err)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusOK, o)
 }
 
 // sampleCode is POST /api/v1/club/samples/code: a code to enrol a camera,

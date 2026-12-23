@@ -244,6 +244,9 @@ export const PAGE_PATHS: PagePath[] = [
   { path: '/club/leaderboard', titleKey: 'pages.club_leaderboard.title', descriptionKey: 'pages.club_leaderboard.lede' },
   // The maintainers' triage of kernel crashes; a shell, as the review queue is.
   { path: '/club/crashes', titleKey: 'pages.club_crashes.title', descriptionKey: 'pages.club_crashes.lede' },
+  // The maintainers' overview of the training data cameras send; a shell too,
+  // and only ever counts (service/internal/samples Overview).
+  { path: '/club/training', titleKey: 'pages.club_training.title', descriptionKey: 'pages.club_training.lede' },
   // Kernel crashes cameras recovered from, one row per bug (service/internal/crashes).
   { path: '/crashes', titleKey: 'pages.crashes.title', descriptionKey: 'pages.crashes.lede' },
 

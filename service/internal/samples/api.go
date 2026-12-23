@@ -24,8 +24,8 @@ type API struct {
 
 func (a *API) Handlers() map[string]http.Handler {
 	return map[string]http.Handler{
-		"POST /api/v1/samples/enrol": http.HandlerFunc(a.enrol),
-		"POST /api/v1/samples":       http.HandlerFunc(a.upload),
+		"POST /api/v1/samples/enrol": a.Store.counting("enrol", a.enrol),
+		"POST /api/v1/samples":       a.Store.counting("upload", a.upload),
 	}
 }
 
