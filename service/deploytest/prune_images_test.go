@@ -39,21 +39,19 @@ exit 0
 		t.Fatal(err)
 	}
 	var removed []string
-	pruned := false
 	for _, l := range strings.Split(strings.TrimSpace(string(b)), "\n") {
 		if strings.HasPrefix(l, "rmi ") {
 			removed = append(removed, strings.TrimPrefix(l, "rmi "))
 		}
-		if l == "image prune -f" {
-			pruned = true
+		// The daemon is shared: a daemon-wide prune would take other
+		// services' untagged images too.
+		if strings.HasPrefix(l, "image prune") || strings.HasPrefix(l, "system prune") {
+			t.Errorf("pruned beyond the repository: %q", l)
 		}
 	}
 	sort.Strings(removed)
 	if strings.Join(removed, " ") != "repo/x:aaa repo/x:ccc repo/x:stuck" {
 		t.Errorf("removed %v; want every tag but bbb and ddd, and never <none>", removed)
-	}
-	if !pruned {
-		t.Error("the layers no tag holds were not pruned")
 	}
 	mustContain(t, out, "could not remove repo/x:stuck", "a tag it could not remove was not said")
 	mustContain(t, out, "removed 2 old repo/x image(s)", "the count is wrong")
@@ -64,6 +62,21 @@ exit 0
 func TestTheDeploysPruneAfterTheyServe(t *testing.T) {
 	fnBody := func(text, name string) string {
 		return find(text, regexp.MustCompile(`(?ms)^`+name+`\(\) \{(.*?)^\}`), 1)
+	}
+	// One deploy of a repository at a time, from before it pulls to after it
+	// prunes: prod and dev share the daemon, and a prune must not take an
+	// image the other has pulled and not yet recorded.
+	for _, s := range [][3]string{{"deploy.sh", "do_deploy", "website-go"}, {"static.sh", "do_install", "website-static"}} {
+		body := fnBody(directives(read(t, "deploy/"+s[0])), s[1])
+		lock := strings.Index(body, "images_lock "+s[2])
+		pull := strings.Index(body, "docker pull")
+		if pull < 0 {
+			pull = strings.Index(body, "resolve_image")
+		}
+		prune := strings.Index(body, "prune")
+		if lock < 0 || pull < lock || prune < lock {
+			t.Errorf("%s takes no %s lock before it pulls and prunes", s[0], s[2])
+		}
 	}
 	deploy := directives(read(t, "deploy/deploy.sh"))
 	keep := fnBody(deploy, "prune_images")
