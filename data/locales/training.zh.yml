@@ -122,7 +122,7 @@ zh:
       g_score_min: 最低得分
       g_score_max: 最高得分
       g_dropped_only: 仅含被逻辑丢弃的结果
-      g_collapse: 折叠近似重复（每台摄像机每分钟一个）
+      g_collapse: 折叠近似重复：每台摄像机
       g_enhance: 提亮夜间画面
       g_folded: 已折叠 {n} 个近似重复
       g_show_all: 全部 {n}
@@ -132,3 +132,7 @@ zh:
       g_zoom_hint: 点击结果即可放大。
       g_keys: ←↑→↓ 移动 · Enter 打开 · j/k 下一个 · Esc 关闭
       g_crop: 车牌截图
+      g_collapse_off: 全部保留
+      g_collapse_minute: 每分钟一个
+      g_collapse_hour: 每小时一个
+      g_collapse_day: 每天一个

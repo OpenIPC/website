@@ -133,9 +133,12 @@ export interface GalleryPage { items: GalleryItem[]; next?: string; shown: numbe
 /** Each list is any of its values. */
 export interface GalleryFilter {
   model?: string[]; label?: string[]; decision?: string[]; why?: string[]; light?: string[]; camera?: string[]; build?: string[];
-  score_min?: number; score_max?: number; dropped?: boolean; collapse?: boolean; before?: string;
+  score_min?: number; score_max?: number; dropped?: boolean; collapse?: Collapse; before?: string;
 }
 export const FACETS = ['model', 'label', 'decision', 'why', 'light', 'camera', 'build'] as const;
+/** Near-duplicates folded: one sample a camera sent in each minute, hour or day. */
+export const COLLAPSE = ['minute', 'hour', 'day'] as const;
+export type Collapse = (typeof COLLAPSE)[number];
 export type Facet = (typeof FACETS)[number];
 export type GalleryFacets = Record<Facet, Count[]>;
 
@@ -146,12 +149,12 @@ export function filterParams(f: GalleryFilter): URLSearchParams {
   if (f.score_min !== undefined) q.set('score_min', String(f.score_min));
   if (f.score_max !== undefined) q.set('score_max', String(f.score_max));
   if (f.dropped) q.set('dropped', '1');
-  if (f.collapse) q.set('collapse', '1');
+  if (f.collapse) q.set('collapse', f.collapse);
   if (f.before) q.set('before', f.before);
   return q;
 }
 
-/** A filter from the address: near-duplicates are folded unless it says collapse=0. */
+/** A filter from the address: near-duplicates are folded by the minute unless it says otherwise (collapse=0 keeps them). */
 export function parseFilter(q: URLSearchParams): GalleryFilter {
   const f: GalleryFilter = {};
   for (const k of FACETS) {
@@ -168,7 +171,9 @@ export function parseFilter(q: URLSearchParams): GalleryFilter {
   if (lo !== undefined) f.score_min = lo;
   if (hi !== undefined) f.score_max = hi;
   if (q.get('dropped') === '1') f.dropped = true;
-  f.collapse = q.get('collapse') !== '0';
+  const c = q.get('collapse');
+  if (c === null) f.collapse = 'minute';
+  else if ((COLLAPSE as readonly string[]).includes(c)) f.collapse = c as Collapse;
   return f;
 }
 

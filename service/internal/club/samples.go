@@ -33,12 +33,18 @@ func (a *API) sampleHandlers() map[string]http.Handler {
 
 // galleryFilter reads a gallery filter from a query: model, label, why,
 // light, camera, build and decision each as often as there are values,
-// score_min and score_max, dropped=1, collapse=1 and before.
+// score_min and score_max, dropped=1, collapse=minute|hour|day and before.
 func galleryFilter(r *http.Request) (samples.GalleryFilter, error) {
 	q := r.URL.Query()
 	f := samples.GalleryFilter{Model: q["model"], Label: q["label"], Why: q["why"], Light: q["light"], Camera: q["camera"],
-		Build: q["build"], Decision: q["decision"], Dropped: q.Get("dropped") == "1", Collapse: q.Get("collapse") == "1",
+		Build: q["build"], Decision: q["decision"], Dropped: q.Get("dropped") == "1", Collapse: q.Get("collapse"),
 		Before: q.Get("before")}
+	if f.Collapse == "1" {
+		f.Collapse = "minute"
+	}
+	if f.Collapse != "" && !samples.CollapseUnits[f.Collapse] {
+		return f, fmt.Errorf("collapse: minute, hour or day")
+	}
 	for _, p := range []struct {
 		name string
 		into **float64

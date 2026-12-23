@@ -59,11 +59,11 @@ test('filters say what each value would leave, and picking one asks again and la
   expect(await findByText('0520P0750')).toBeTruthy();
   expect(getAllByText('2 samples · 28 near-duplicates folded').length).toBe(1);
   // Folded unless the address says otherwise.
-  expect(asked.find((u) => u.startsWith('/api/v1/club/samples/gallery'))).toBe('/api/v1/club/samples/gallery?collapse=1');
+  expect(asked.find((u) => u.startsWith('/api/v1/club/samples/gallery'))).toBe('/api/v1/club/samples/gallery?collapse=minute');
   const lpr = (await findByText('lpr_spotter', { selector: 'span[title]' })).closest('label')!;
   expect(lpr.textContent).toContain('10');
   fireEvent.click(lpr.querySelector('input')!);
-  await waitFor(() => expect(asked.at(-2)).toBe('/api/v1/club/samples/gallery?model=lpr_spotter&collapse=1'));
+  await waitFor(() => expect(asked.at(-2)).toBe('/api/v1/club/samples/gallery?model=lpr_spotter&collapse=minute'));
   expect(location.hash).toBe('#samples?model=lpr_spotter');
   expect(getByLabelText('Only with results the logic dropped')).toBeTruthy();
 });
@@ -95,9 +95,11 @@ test('keys move and open, the pane shows the sample whole, and Escape closes it'
 });
 
 test('the address round-trips a view, and an old #s- link still opens its sample', () => {
-  const h = writeHash({ model: ['a', 'b'], label: ['car'], dropped: true, score_min: 0.2, collapse: false }, 's-cccccccccc');
+  const h = writeHash({ model: ['a', 'b'], label: ['car'], dropped: true, score_min: 0.2 }, 's-cccccccccc');
   const back = readHash(h);
-  expect(back.filter).toEqual({ model: ['a', 'b'], label: ['car'], dropped: true, score_min: 0.2, collapse: false });
+  expect(back.filter).toEqual({ model: ['a', 'b'], label: ['car'], dropped: true, score_min: 0.2 });
+  expect(readHash(writeHash({ collapse: 'hour' }, null)).filter).toEqual({ collapse: 'hour' });
+  expect(readHash('#samples').filter).toEqual({ collapse: 'minute' });
   expect(back.open).toBe('s-cccccccccc');
   expect(readHash('#s-dddddddddd').open).toBe('s-dddddddddd');
   expect(readHash('#samples?open=../x').open).toBeNull();

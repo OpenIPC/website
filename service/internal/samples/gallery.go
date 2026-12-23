@@ -21,6 +21,9 @@ import (
 // camera's owner said so (sample_cameras.shown_all, SetShownAll).
 var ShowFrom = time.Date(2026, 12, 24, 0, 0, 0, 0, time.UTC)
 
+// CollapseUnits are the windows Collapse folds over.
+var CollapseUnits = map[string]bool{"minute": true, "hour": true, "day": true}
+
 var (
 	ErrNoSample = errors.New("no such sample")
 	ErrNotShown = errors.New("sent before samples were shown to maintainers, and its owner has not said they may be")
@@ -47,9 +50,11 @@ type GalleryFilter struct {
 	// when Model is given.
 	ScoreMin, ScoreMax *float64
 	Dropped            bool // some result the logic after its model dropped
-	// Collapse keeps one sample a camera sent in a minute, the newest:
-	// a parked car or a snowy yard sends the same picture over and over.
-	Collapse bool
+	// Collapse keeps one sample a camera sent in each minute, hour or day
+	// (CollapseUnits; "" keeps them all), the newest: a parked car or a
+	// snowy yard with a post a model takes for a person sends the same
+	// picture over and over.
+	Collapse string
 	// Before is the cursor: the next page starts after this sample.
 	Before string
 }
@@ -266,13 +271,21 @@ func (s *Store) Gallery(ctx context.Context, f GalleryFilter, limit int) (*Galle
 	p := &GalleryPage{Items: []GalleryItem{}}
 
 	// Hidden: what the filter matches among the samples not shown.
+	unit := f.Collapse
+	if unit != "" && !CollapseUnits[unit] {
+		return nil, fmt.Errorf("collapse: minute, hour or day")
+	}
 	where, args := galleryQuery(f, from, "")
 	hidden := strings.Replace(where, "(x.received_at >= $1 OR c.shown_all)", "NOT (x.received_at >= $1 OR c.shown_all)", 1)
-	if err := s.DB.QueryRow(ctx, `SELECT count(*), count(DISTINCT (x.camera_id, date_trunc('minute', x.received_at))) `+where, args...).
+	window := "x.received_at"
+	if unit != "" {
+		window = "date_trunc('" + unit + "', x.received_at)"
+	}
+	if err := s.DB.QueryRow(ctx, `SELECT count(*), count(DISTINCT (x.camera_id, `+window+`)) `+where, args...).
 		Scan(&p.Shown, &p.Collapsed); err != nil {
 		return nil, err
 	}
-	if f.Collapse {
+	if unit != "" {
 		p.Collapsed = p.Shown - p.Collapsed
 	} else {
 		p.Collapsed = 0
@@ -293,10 +306,10 @@ func (s *Store) Gallery(ctx context.Context, f GalleryFilter, limit int) (*Galle
 	}
 	cols := `x.id, x.camera_id, x.received_at, x.why, x.light, coalesce(x.doc->'device'->>'majestic', '') AS build, x.doc`
 	q := `SELECT ` + cols + ` ` + where + cond + fmt.Sprintf(` ORDER BY x.received_at DESC, x.id DESC LIMIT %d`, limit+1)
-	if f.Collapse {
+	if unit != "" {
 		q = `SELECT id, camera_id, received_at, why, light, build, doc FROM (
-			SELECT DISTINCT ON (x.camera_id, date_trunc('minute', x.received_at)) ` + cols + ` ` + where + cond + `
-			ORDER BY x.camera_id, date_trunc('minute', x.received_at), x.received_at DESC, x.id DESC) one
+			SELECT DISTINCT ON (x.camera_id, ` + window + `) ` + cols + ` ` + where + cond + `
+			ORDER BY x.camera_id, ` + window + `, x.received_at DESC, x.id DESC) one
 			ORDER BY received_at DESC, id DESC` + fmt.Sprintf(` LIMIT %d`, limit+1)
 	}
 	rows, err := s.DB.Query(ctx, q, args...)

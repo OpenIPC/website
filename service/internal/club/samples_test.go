@@ -607,8 +607,13 @@ func TestTheGalleryShowsWhatMaintainersMaySee(t *testing.T) {
 		t.Errorf("a score of 2: %d", c)
 	}
 	// Three samples sent within a minute by one camera: one, the newest.
-	if c, p := gallery(maint, "?collapse=1"); c != http.StatusOK || len(p.Items) != 1 || p.Items[0].ID != ids[2] || p.Collapsed != 2 || p.Shown != 3 {
-		t.Errorf("collapse: %d %+v", c, p)
+	for _, unit := range []string{"1", "minute", "hour", "day"} {
+		if c, p := gallery(maint, "?collapse="+unit); c != http.StatusOK || len(p.Items) != 1 || p.Items[0].ID != ids[2] || p.Collapsed != 2 || p.Shown != 3 {
+			t.Errorf("collapse=%s: %d %+v", unit, c, p)
+		}
+	}
+	if c, _ := gallery(maint, "?collapse=week"); c != http.StatusBadRequest {
+		t.Errorf("collapse=week: %d", c)
 	}
 	// What each value would leave, under the other filters.
 	rec := maint.do(t, "GET", "/api/v1/club/samples/facets?label=cat", nil, "")
@@ -631,6 +636,9 @@ func TestTheGalleryShowsWhatMaintainersMaySee(t *testing.T) {
 		t.Fatalf("page 1: %+v %v", page, err)
 	}
 	page2, err := st.Gallery(context.Background(), samples.GalleryFilter{Before: page.Next}, 2)
+	if _, err := st.Gallery(context.Background(), samples.GalleryFilter{Collapse: "week"}, 2); err == nil {
+		t.Error("a window it does not know is taken")
+	}
 	if err != nil || len(page2.Items) != 1 || page2.Items[0].ID != ids[0] || page2.Next != "" {
 		t.Fatalf("page 2: %+v %v", page2, err)
 	}

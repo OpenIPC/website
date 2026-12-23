@@ -66,7 +66,7 @@ export default function TrainingData({ locale }: { locale: Locale }) {
   }, []);
   // A count in the overview opens the samples behind it.
   const samplesOf = (f: GalleryFilter) => {
-    history.replaceState(null, '', writeHash({ collapse: true, ...f }, null));
+    history.replaceState(null, '', writeHash({ collapse: 'minute', ...f }, null));
     setTab('samples');
     scrollTo({ top: 0 });
   };

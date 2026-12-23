@@ -23,15 +23,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { BoardsT } from '../../lib/boards-i18n';
 import type { Locale } from '../../lib/i18n';
 import {
-  FACETS, fetchFacets, fetchGallery, fetchSample, filterParams, parseFilter, sampleFile, type Count, type Facet, type GalleryBox,
-  type GalleryFacets, type GalleryFilter, type GalleryItem, type GallerySample, type SampleStage,
+  COLLAPSE, FACETS, fetchFacets, fetchGallery, fetchSample, filterParams, parseFilter, sampleFile, type Count, type Facet, type GalleryBox,
+  type Collapse, type GalleryFacets, type GalleryFilter, type GalleryItem, type GallerySample, type SampleStage,
 } from '../../lib/samples';
 
 const KEPT = '#16a34a';
 const DROPPED = '#f59e0b';
 const ENHANCE_KEY = 'openipc.training.enhance';
 /** Night pictures from an IR camera are mostly black: brightened, they can be looked at. */
-const NIGHT_FILTER = 'brightness(2.4) contrast(1.35)';
+const NIGHT_FILTER = 'brightness(1.6) contrast(1.1)';
 
 // --- The address ----------------------------------------------------------
 
@@ -46,8 +46,9 @@ export function readHash(hash: string): { filter: GalleryFilter; open: string | 
 
 export function writeHash(filter: GalleryFilter, open: string | null): string {
   const q = filterParams({ ...filter, before: undefined });
+  // Folded by the minute is what an address without collapse means.
   if (!filter.collapse) q.set('collapse', '0');
-  else q.delete('collapse');
+  else if (filter.collapse === 'minute') q.delete('collapse');
   if (open) q.set('open', open);
   const s = q.toString();
   return `#samples${s ? `?${s}` : ''}`;
@@ -134,20 +135,44 @@ function Viewer({ src, w, h, marks, zoom, night, enhance, labels = true, thick, 
   );
 }
 
-/** A picture whose size is only known once it loads: a crop. */
-function Crop(props: { src: string; marks: GalleryBox[]; thick?: number; alt: string; night?: boolean; enhance?: boolean; small?: boolean }) {
+/**
+ * A picture whose size is only known once it loads: a crop. One whose picked
+ * mark is a speck in it opens zoomed to that mark; any mark zooms to itself.
+ */
+function Crop(props: {
+  src: string; marks: GalleryBox[]; thick?: number; alt: string; night?: boolean; enhance?: boolean; small?: boolean; zoomable?: boolean;
+  t?: BoardsT;
+}) {
   const [size, setSize] = useState<[number, number] | null>(null);
+  const [zoom, setZoom] = useState<number | null>(null);
   useEffect(() => {
     setSize(null);
+    setZoom(null);
     const im = new Image();
-    im.onload = () => setSize([im.naturalWidth, im.naturalHeight]);
+    im.onload = () => {
+      const w = im.naturalWidth;
+      const h = im.naturalHeight;
+      setSize([w, h]);
+      const m = props.thick !== undefined ? props.marks[props.thick] : undefined;
+      const b = m && boundsOf(m);
+      if (props.zoomable && b && b[2] * b[3] < 0.04 * w * h) setZoom(props.thick!);
+    };
     im.src = props.src;
   }, [props.src]);
   if (!size) return <div class="h-24 animate-pulse rounded-md bg-surface-alt" />;
+  const z = zoom !== null ? props.marks[zoom] : undefined;
   // A plate crop is a few dozen pixels: shown large and unsmoothed, it can be read.
   return (
-    <div class={props.small ? '' : 'max-w-[36rem]'} style={size[0] < 200 ? { imageRendering: 'pixelated' } : undefined}>
-      <Viewer {...props} w={size[0]} h={size[1]} />
+    <div class={`grid gap-1 ${props.small ? '' : 'max-w-[36rem]'}`} style={size[0] < 200 ? { imageRendering: 'pixelated' } : undefined}>
+      <Viewer {...props} w={size[0]} h={size[1]} zoom={z ? boundsOf(z) : null}
+        onPick={props.zoomable ? (i) => setZoom(zoom === i ? null : i) : undefined} />
+      {props.zoomable && props.t && (
+        <span class="text-[12px] text-body-secondary">
+          {z
+            ? <button type="button" class="cursor-pointer bg-transparent p-0 text-brand-blue underline" onClick={() => setZoom(null)}>{props.t('training.g_fit')}</button>
+            : props.marks.length > 0 && props.t('training.g_zoom_hint')}
+        </span>
+      )}
     </div>
   );
 }
@@ -320,7 +345,14 @@ export default function SampleGallery({ t, locale }: { t: BoardsT; locale: Local
   const sidebarBody = (
     <div class="grid content-start gap-5">
       <div class="grid gap-2 text-[13px]">
-        <label class="flex items-center gap-2"><input type="checkbox" checked={!!filter.collapse} onChange={(e) => setFilter({ ...filter, collapse: e.currentTarget.checked })} />{t('training.g_collapse')}</label>
+        <label class="grid gap-1">
+          {t('training.g_collapse')}
+          <select class="site-form-select text-[13px]" value={filter.collapse ?? ''}
+            onChange={(e) => setFilter({ ...filter, collapse: ((e.currentTarget as HTMLSelectElement).value || undefined) as Collapse | undefined })}>
+            <option value="">{t('training.g_collapse_off')}</option>
+            {COLLAPSE.map((u) => <option key={u} value={u}>{t(`training.g_collapse_${u}`)}</option>)}
+          </select>
+        </label>
         <label class="flex items-center gap-2"><input type="checkbox" checked={!!filter.dropped} onChange={(e) => setFilter({ ...filter, dropped: e.currentTarget.checked || undefined })} />{t('training.g_dropped_only')}</label>
         <label class="flex items-center gap-2"><input type="checkbox" checked={enhance} onChange={(e) => setEnhance(e.currentTarget.checked)} />{t('training.g_enhance')}</label>
       </div>
@@ -339,7 +371,9 @@ export default function SampleGallery({ t, locale }: { t: BoardsT; locale: Local
       </aside>
       <div class={`grid min-w-0 content-start gap-3 ${open ? 'xl:pe-[40rem]' : ''}`}>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" class="site-btn site-btn-outline-secondary site-btn-sm lg:hidden" onClick={() => setSidebar(true)}>{t('training.g_filters')}</button>
+          <span class="lg:hidden">
+            <button type="button" class="site-btn site-btn-outline-secondary site-btn-sm" onClick={() => setSidebar(true)}>{t('training.g_filters')}</button>
+          </span>
           {page && (
             <span class="text-[13px] text-body-secondary" role="status">
               {t('training.g_count', { shown: (page.shown - page.collapsed).toLocaleString(locale) })}
@@ -606,25 +640,6 @@ function Stage({ st, id, t, trigger, night, enhance, zoomed, onPick }: {
         {trigger && <span class="rounded-full bg-brand-blue/10 px-2 text-[11px] font-semibold text-brand-blue">{t('training.g_trigger')}</span>}
         {st.logic && <span class="ms-auto font-mono text-[12px] text-body-secondary">{st.logic.name}: {st.logic.decision}</span>}
       </div>
-      {st.input?.file && (
-        <Crop src={sampleFile(id, st.input.file)} marks={marks} thick={picked >= 0 ? picked : undefined} alt={st.input.file}
-          night={night} enhance={enhance} small={st.output === 'text'} />
-      )}
-      {!st.input?.file && marks.length > 0 && (
-        <ul class="m-0 grid list-none gap-0.5 p-0 font-mono text-[12px]">
-          {(st.result ?? []).slice(0, 20).map((r, i) => (
-            <li key={i}>
-              <button type="button" disabled={!onPick} onClick={() => onPick?.(i)}
-                class={`w-full cursor-pointer rounded bg-transparent px-1 text-left hover:bg-surface-alt ${zoomed === i ? 'bg-surface-alt font-semibold' : ''} ${r.kept === false ? 'text-body-secondary' : ''}`}>
-                <span class="me-1 inline-block size-2 rounded-sm align-middle" style={{ background: r.kept === false ? DROPPED : KEPT }} />
-                {r.label ?? '—'} {r.score !== undefined ? r.score.toFixed(2) : ''} {r.box ? `[${r.box.map((v) => Math.round(v)).join(', ')}]` : ''}
-                {r.kept === false ? ` · ${t('training.g_dropped')}` : ''}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {st.result?.length === 0 && <div class="text-[12px] text-body-secondary">{t('training.g_found_nothing')}</div>}
       {texts.map((r, i) => (
         <div key={i} class="grid gap-1.5">
           <div class="font-mono text-[24px] font-semibold tracking-[.08em]">
@@ -644,6 +659,26 @@ function Stage({ st, id, t, trigger, night, enhance, zoomed, onPick }: {
           )}
         </div>
       ))}
+      {st.input?.file && (st.output === 'text'
+        ? <div class="max-w-[22rem]"><Crop src={sampleFile(id, st.input.file)} marks={marks} alt={st.input.file} night={night} enhance={enhance} small /></div>
+        : <Crop src={sampleFile(id, st.input.file)} marks={marks} thick={picked >= 0 ? picked : undefined} alt={st.input.file}
+          night={night} enhance={enhance} zoomable t={t} />)}
+
+      {!st.input?.file && marks.length > 0 && (
+        <ul class="m-0 grid list-none gap-0.5 p-0 font-mono text-[12px]">
+          {(st.result ?? []).slice(0, 20).map((r, i) => (
+            <li key={i}>
+              <button type="button" disabled={!onPick} onClick={() => onPick?.(i)}
+                class={`w-full cursor-pointer rounded bg-transparent px-1 text-left hover:bg-surface-alt ${zoomed === i ? 'bg-surface-alt font-semibold' : ''} ${r.kept === false ? 'text-body-secondary' : ''}`}>
+                <span class="me-1 inline-block size-2 rounded-sm align-middle" style={{ background: r.kept === false ? DROPPED : KEPT }} />
+                {r.label ?? '—'} {r.score !== undefined ? r.score.toFixed(2) : ''} {r.box ? `[${r.box.map((v) => Math.round(v)).join(', ')}]` : ''}
+                {r.kept === false ? ` · ${t('training.g_dropped')}` : ''}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {st.result?.length === 0 && <div class="text-[12px] text-body-secondary">{t('training.g_found_nothing')}</div>}
       {classes.map((r, i) => <div key={i} class="font-mono text-[13px]">{r.label} {r.score !== undefined ? r.score.toFixed(2) : ''}</div>)}
     </li>
   );
