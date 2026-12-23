@@ -610,6 +610,11 @@ server {
         proxy_read_timeout 300;
         proxy_send_timeout 300;
         limit_req zone=club_samples burst=600 nodelay;
+        # A page is a hundred pictures in flight at once over HTTP/2, where each
+        # one counts as a connection: the http-wide per_subnet 20 refused
+        # everything past the twentieth. A location's limit_conn replaces the
+        # inherited one, so this is the whole of it here.
+        limit_conn perip 128;
         limit_req_status 429;
         proxy_pass http://127.0.0.1:3002;
         proxy_set_header Host $host;
