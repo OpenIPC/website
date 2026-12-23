@@ -1,6 +1,7 @@
 package club
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -20,7 +21,103 @@ func (a *API) sampleHandlers() map[string]http.Handler {
 		"POST /api/v1/club/samples/cameras/{id}/revoke": a.post(a.revokeSampleCamera),
 		"POST /api/v1/club/samples/delete":              a.post(a.deleteMySamples),
 		"GET /api/v1/club/samples/overview":             http.HandlerFunc(a.sampleOverview),
+		"GET /api/v1/club/samples/gallery":              http.HandlerFunc(a.sampleGallery),
+		"GET /api/v1/club/samples/{id}":                 http.HandlerFunc(a.sampleOne),
+		"GET /api/v1/club/samples/{id}/files/{file...}": http.HandlerFunc(a.sampleFile),
+		"POST /api/v1/club/samples/cameras/{id}/shown":  a.post(a.showSampleCamera),
 	}
+}
+
+// sampleGallery is GET /api/v1/club/samples/gallery?model=&why=&light=&
+// label=&camera=&build=&before=: a page of the samples a maintainer may
+// see (samples.ShowFrom), newest first.
+func (a *API) sampleGallery(w http.ResponseWriter, r *http.Request) {
+	if _, ok := a.maintainer(w, r); !ok {
+		return
+	}
+	q := r.URL.Query()
+	f := samples.GalleryFilter{Model: q.Get("model"), Why: q.Get("why"), Light: q.Get("light"), Label: q.Get("label"),
+		Camera: q.Get("camera"), Build: q.Get("build"), Before: q.Get("before")}
+	p, err := a.Samples.Gallery(r.Context(), f, 48)
+	if err != nil {
+		a.refuse(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusOK, p)
+}
+
+// sampleOne is GET /api/v1/club/samples/{id}: one sample whole, for a
+// maintainer, if it is shown.
+func (a *API) sampleOne(w http.ResponseWriter, r *http.Request) {
+	m, ok := a.maintainer(w, r)
+	if !ok {
+		return
+	}
+	g, err := a.Samples.Sample(r.Context(), r.PathValue("id"))
+	if a.sampleRefused(w, err) {
+		return
+	}
+	a.Log.Info("club: sample looked at", "sample", g.ID, "camera", g.Camera, "maintainer", m.ID)
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusOK, g)
+}
+
+// sampleFile is GET /api/v1/club/samples/{id}/files/{file...}: a shown
+// sample's frame.jpg or regions/<n>.jpg.
+func (a *API) sampleFile(w http.ResponseWriter, r *http.Request) {
+	if _, ok := a.maintainer(w, r); !ok {
+		return
+	}
+	p, err := a.Samples.SampleFile(r.Context(), r.PathValue("id"), r.PathValue("file"))
+	if a.sampleRefused(w, err) {
+		return
+	}
+	w.Header().Set("Content-Type", "image/jpeg")
+	w.Header().Set("Cache-Control", "private, max-age=86400")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	http.ServeFile(w, r, p)
+}
+
+func (a *API) sampleRefused(w http.ResponseWriter, err error) bool {
+	switch {
+	case err == nil:
+		return false
+	case errors.Is(err, samples.ErrNoSample):
+		a.refuse(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, samples.ErrNotShown):
+		a.refuse(w, http.StatusForbidden, err.Error())
+	default:
+		a.fail(w, "the sample", err)
+	}
+	return true
+}
+
+// showSampleCamera is POST /api/v1/club/samples/cameras/{id}/shown
+// {"all": true|false}: whether maintainers may see what the member's camera
+// sent before samples were shown to them.
+func (a *API) showSampleCamera(w http.ResponseWriter, r *http.Request) {
+	m, ok := a.signedIn(w, r)
+	if !ok {
+		return
+	}
+	var in struct {
+		All bool `json:"all"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&in); err != nil {
+		a.refuse(w, http.StatusBadRequest, `send {"all": true} or {"all": false}`)
+		return
+	}
+	done, err := a.Samples.SetShownAll(r.Context(), m.ID, r.PathValue("id"), in.All)
+	if err != nil {
+		a.fail(w, "the camera", err)
+		return
+	}
+	if !done {
+		a.refuse(w, http.StatusNotFound, "that camera is not one of yours")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"shown_all": in.All})
 }
 
 // sampleOverview is GET /api/v1/club/samples/overview: the maintainers'

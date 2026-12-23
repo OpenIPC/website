@@ -1,12 +1,13 @@
 /**
  * Training samples, on /club (service/internal/samples): a code to enrol a
  * camera or recorder (majestic's dataset.code, vigil's samples.code), each
- * one's count, revoking it, and deleting everything they sent. No person
- * looks through samples; the training machines label them.
+ * one's count, revoking it, and deleting everything they sent. OpenIPC's
+ * maintainers look through samples sent since 24 December 2026, and a
+ * camera's earlier ones if its owner says so here (shown_all).
  */
 import { useEffect, useState } from 'preact/hooks';
 import type { BoardsT } from '../../lib/boards-i18n';
-import { deleteMySamples, fetchSampleCameras, newSampleCode, revokeSampleCamera, type SampleCamera } from '../../lib/samples';
+import { deleteMySamples, fetchSampleCameras, newSampleCode, revokeSampleCamera, setShownAll, type SampleCamera } from '../../lib/samples';
 
 export default function Samples({ t }: { t: BoardsT }) {
   const [cams, setCams] = useState<SampleCamera[] | null>(null);
@@ -22,6 +23,7 @@ export default function Samples({ t }: { t: BoardsT }) {
   const fail = (e: Error) => setError(e.message);
   const getCode = () => { setError(null); newSampleCode().then((r) => setCode(r.code)).catch(fail); };
   const revoke = (id: string) => { setError(null); revokeSampleCamera(id).then(() => load()).catch(fail); };
+  const showAll = (id: string, all: boolean) => { setError(null); setShownAll(id, all).then(() => load()).catch(fail); };
   const wipe = () => {
     if (!confirm(t('samples.delete_confirm'))) return;
     setError(null);
@@ -48,6 +50,10 @@ export default function Samples({ t }: { t: BoardsT }) {
               {c.revoked_at
                 ? <span class="text-body-secondary">{t('samples.revoked')}</span>
                 : <button type="button" class="cursor-pointer p-0 text-brand-blue underline" onClick={() => revoke(c.id)}>{t('samples.revoke')}</button>}
+              <label class="flex basis-full items-center gap-2" title={t('samples.shown_all_hint')}>
+                <input type="checkbox" checked={!!c.shown_all} onChange={(e) => showAll(c.id, (e.currentTarget as HTMLInputElement).checked)} />
+                {t('samples.shown_all')}
+              </label>
             </li>
           ))}
         </ul>

@@ -137,8 +137,9 @@ func TestSamplesFromAnEnrolledCameraGoOnlyToTheTrainingAndTheOwnerDeletesThem(t 
 		t.Fatalf("the region is not stored: %v", err)
 	}
 
-	// The owner sees counts, never the samples; no address serves one to
-	// anybody, maintainers too: they go to the training machines.
+	// The owner sees counts, never the samples; a sample sent before
+	// samples were shown to maintainers (samples.ShowFrom) is served to
+	// nobody, maintainers too, until its owner says so (the gallery test).
 	_, mine := owner.json(t, "GET", "/api/v1/club/samples/mine", nil)
 	cams := mine["cameras"].([]any)
 	if len(cams) != 1 || cams[0].(map[string]any)["samples"].(float64) != 1 {
@@ -148,7 +149,7 @@ func TestSamplesFromAnEnrolledCameraGoOnlyToTheTrainingAndTheOwnerDeletesThem(t 
 	for _, path := range []string{"/api/v1/club/samples", "/api/v1/club/samples/" + id,
 		"/api/v1/club/samples/" + id + "/files/frame.jpg"} {
 		for _, b := range []*browser{owner, maint, e.browser("192.0.2.5")} {
-			if c := b.do(t, "GET", path, nil, "").Code; c != http.StatusNotFound && c != http.StatusMethodNotAllowed {
+			if c := b.do(t, "GET", path, nil, "").Code; c == http.StatusOK {
 				t.Fatalf("%s is served: %d", path, c)
 			}
 		}
@@ -524,5 +525,122 @@ func TestTheOverviewIsCountsForMaintainersOnly(t *testing.T) {
 	}
 	if !kinds["refused_malformed"] || !kinds["build_defect_no_input_box"] {
 		t.Errorf("flags: %+v", o.Flags)
+	}
+}
+
+// The gallery: a maintainer sees, newest first and filtered, the samples
+// received since samples were shown to maintainers, and those of a camera
+// whose owner said so -- each with what was found drawn on its frame, and
+// its pictures. Nobody else sees any of it.
+func TestTheGalleryShowsWhatMaintainersMaySee(t *testing.T) {
+	e := newEnv(t)
+	st := e.withSamples(t)
+	st.ShowFrom = time.Now().Add(time.Hour) // everything sent here is from before
+	owner := e.signedIn(t, 101, "owner", "203.0.113.1")
+	_, code := owner.json(t, "POST", "/api/v1/club/samples/code", nil)
+	_, enrolled := e.browser("198.51.100.9").enrol(t, code["code"].(string))
+	token, camera := enrolled["token"].(string), enrolled["camera"].(string)
+	parts := map[string][]byte{"frame.jpg": jpeg, "regions/1.jpg": jpeg}
+	var ids []string
+	for i := 0; i < 3; i++ {
+		c, out := e.upload(t, token, sampleDoc(), parts)
+		if c != http.StatusCreated {
+			t.Fatalf("upload: %d %v", c, out)
+		}
+		ids = append(ids, out["id"].(string))
+	}
+	maint := e.githubIn(t, "maint", "203.0.113.7")
+	gallery := func(b *browser, q string) (int, samples.GalleryPage) {
+		t.Helper()
+		rec := b.do(t, "GET", "/api/v1/club/samples/gallery"+q, nil, "")
+		var p samples.GalleryPage
+		_ = json.Unmarshal(rec.Body.Bytes(), &p)
+		return rec.Code, p
+	}
+
+	// Sent before, and the owner has said nothing: counted, not shown.
+	if c, p := gallery(maint, ""); c != http.StatusOK || len(p.Items) != 0 || p.Hidden != 3 || p.Shown != 0 {
+		t.Fatalf("before the owner's say: %d %+v", c, p)
+	}
+	if c := maint.do(t, "GET", "/api/v1/club/samples/"+ids[0], nil, "").Code; c != http.StatusForbidden {
+		t.Fatalf("a sample not shown is served: %d", c)
+	}
+
+	// The owner says yes: all of it, earlier samples too.
+	if c, out := owner.json(t, "POST", "/api/v1/club/samples/cameras/"+camera+"/shown", map[string]any{"all": true}); c != http.StatusOK {
+		t.Fatalf("shown: %d %v", c, out)
+	}
+	_, mine := owner.json(t, "GET", "/api/v1/club/samples/mine", nil)
+	if mine["cameras"].([]any)[0].(map[string]any)["shown_all"] != true {
+		t.Fatalf("mine: %v", mine)
+	}
+	c, p := gallery(maint, "")
+	if c != http.StatusOK || len(p.Items) != 3 || p.Shown != 3 || p.Hidden != 0 || p.Items[0].ID != ids[2] {
+		t.Fatalf("gallery: %d %+v", c, p)
+	}
+	it := p.Items[0]
+	if !it.Frame || it.FrameW != 3840 || len(it.Boxes) != 1 || it.Boxes[0].Label != "fire" || len(it.Boxes[0].Box) != 4 ||
+		it.Regions != 1 || len(it.Models) != 2 || it.Camera != camera || it.Why != "uncertain" {
+		t.Fatalf("card: %+v", it)
+	}
+	// Filters, and pages.
+	for q, want := range map[string]int{"?model=catdog": 3, "?model=nope": 0, "?label=cat": 3, "?label=dog": 0,
+		"?why=uncertain": 3, "?why=random": 0, "?light=night": 3, "?camera=" + camera: 3, "?camera=k-zzzzzzzz": 0} {
+		if c, p := gallery(maint, q); c != http.StatusOK || len(p.Items) != want {
+			t.Errorf("%s: %d, %d items", q, c, len(p.Items))
+		}
+	}
+	page, err := st.Gallery(context.Background(), samples.GalleryFilter{}, 2)
+	if err != nil || len(page.Items) != 2 || page.Next == "" {
+		t.Fatalf("page 1: %+v %v", page, err)
+	}
+	page2, err := st.Gallery(context.Background(), samples.GalleryFilter{Before: page.Next}, 2)
+	if err != nil || len(page2.Items) != 1 || page2.Items[0].ID != ids[0] || page2.Next != "" {
+		t.Fatalf("page 2: %+v %v", page2, err)
+	}
+	if c, _ := gallery(maint, "?before=junk"); c != http.StatusBadRequest {
+		t.Errorf("a cursor it never gave: %d", c)
+	}
+
+	// One sample whole, and its pictures.
+	rec := maint.do(t, "GET", "/api/v1/club/samples/"+ids[0], nil, "")
+	var one samples.GallerySample
+	if err := json.Unmarshal(rec.Body.Bytes(), &one); rec.Code != http.StatusOK || err != nil || len(one.Doc) == 0 ||
+		strings.Join(one.Files, ",") != "frame.jpg,regions/1.jpg" {
+		t.Fatalf("sample: %d %s", rec.Code, rec.Body.String())
+	}
+	for _, f := range []string{"frame.jpg", "regions/1.jpg"} {
+		rec := maint.do(t, "GET", "/api/v1/club/samples/"+ids[0]+"/files/"+f, nil, "")
+		if rec.Code != http.StatusOK || !bytes.Equal(rec.Body.Bytes(), jpeg) || rec.Header().Get("Content-Type") != "image/jpeg" {
+			t.Fatalf("%s: %d %q", f, rec.Code, rec.Header().Get("Content-Type"))
+		}
+	}
+	for _, f := range []string{"sample.json", "../" + ids[1] + "/frame.jpg", "regions/9.jpg"} {
+		if c := maint.do(t, "GET", "/api/v1/club/samples/"+ids[0]+"/files/"+f, nil, "").Code; c == http.StatusOK {
+			t.Errorf("%s is served", f)
+		}
+	}
+	// Nobody but a maintainer.
+	for _, b := range []*browser{owner, e.browser("192.0.2.5")} {
+		for _, path := range []string{"/api/v1/club/samples/gallery", "/api/v1/club/samples/" + ids[0],
+			"/api/v1/club/samples/" + ids[0] + "/files/frame.jpg"} {
+			if c := b.do(t, "GET", path, nil, "").Code; c == http.StatusOK {
+				t.Errorf("%s is served to a non-maintainer", path)
+			}
+		}
+	}
+	// Another member cannot speak for the camera; the owner can take it back.
+	other := e.signedIn(t, 202, "other", "203.0.113.2")
+	if c, _ := other.json(t, "POST", "/api/v1/club/samples/cameras/"+camera+"/shown", map[string]any{"all": false}); c != http.StatusNotFound {
+		t.Errorf("another member's say: %d", c)
+	}
+	owner.json(t, "POST", "/api/v1/club/samples/cameras/"+camera+"/shown", map[string]any{"all": false})
+	if _, p := gallery(maint, ""); len(p.Items) != 0 {
+		t.Errorf("taken back, still shown: %+v", p)
+	}
+	// Received since: shown whatever the owner said.
+	st.ShowFrom = time.Now().Add(-time.Hour)
+	if _, p := gallery(maint, ""); len(p.Items) != 3 {
+		t.Errorf("received since, not shown: %+v", p)
 	}
 }

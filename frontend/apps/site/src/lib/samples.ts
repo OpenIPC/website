@@ -13,6 +13,8 @@ export interface SampleCamera {
   revoked_at?: string;
   samples: number;
   today: number;
+  /** The owner lets maintainers see what it sent before samples were shown to them. */
+  shown_all?: boolean;
 }
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
@@ -93,3 +95,62 @@ export interface Overview {
 }
 
 export const fetchOverview = () => call<Overview>('/api/v1/club/samples/overview');
+
+export const setShownAll = (id: string, all: boolean) =>
+  call<{ shown_all: boolean }>(`/api/v1/club/samples/cameras/${encodeURIComponent(id)}/shown`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all }),
+  });
+
+/**
+ * The maintainers' gallery (GET /api/v1/club/samples/gallery): samples
+ * received since samples were shown to maintainers, and those of cameras
+ * whose owners said so. Coordinates are in the picture's own pixels.
+ */
+export interface GalleryBox { box?: number[]; quad?: number[]; label?: string; score?: number; kept?: boolean }
+export interface GalleryItem {
+  id: string;
+  camera: string;
+  received_at: string;
+  why: string;
+  light: string;
+  build?: string;
+  frame_w: number;
+  frame_h: number;
+  frame: boolean;
+  boxes: GalleryBox[];
+  models: string[];
+  regions: number;
+  text?: string;
+  text_conf?: number;
+}
+export interface GalleryPage { items: GalleryItem[]; next?: string; shown: number; hidden: number }
+export interface GalleryFilter { model?: string; why?: string; light?: string; label?: string; camera?: string; build?: string; before?: string }
+
+/** A stage of a sample's document, as much of it as the gallery draws. */
+export interface SampleStage {
+  id: string;
+  parent?: { stage: string; item: number };
+  model: { name: string; rev: number };
+  output: string;
+  labels?: string[];
+  input?: { file?: string; box?: number[] };
+  result: Array<{ box?: number[]; quad?: number[] | number[][]; label?: string; score?: number; kept?: boolean;
+    text?: string; conf?: number; glyph_conf?: number[]; track?: number }>;
+  logic?: { name: string; rev: number; decision: string };
+}
+export interface SampleDoc {
+  time?: string;
+  device?: Record<string, string>;
+  scene?: Record<string, unknown>;
+  frame?: { w: number; h: number; file?: string };
+  stages: SampleStage[];
+  trigger: { stage?: string; why: string };
+}
+export interface GallerySample extends GalleryItem { doc: SampleDoc; files: string[] }
+
+export const fetchGallery = (f: GalleryFilter) => {
+  const q = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]);
+  return call<GalleryPage>(`/api/v1/club/samples/gallery${q.size ? `?${q}` : ''}`);
+};
+export const fetchSample = (id: string) => call<GallerySample>(`/api/v1/club/samples/${encodeURIComponent(id)}`);
+export const sampleFile = (id: string, name: string) => `/api/v1/club/samples/${encodeURIComponent(id)}/files/${name}`;

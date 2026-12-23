@@ -18,6 +18,7 @@ import type { Locale } from '../../lib/i18n';
 import { ClubError, fetchMe, type Member } from '../../lib/club';
 import { fetchOverview, type Count, type Flag, type Overview, type OverviewModel } from '../../lib/samples';
 import { Forbidden } from './parts';
+import SampleGallery from './SampleGallery';
 
 type Load = { state: 'loading' } | { state: 'ok'; o: Overview } | { state: 'forbidden' } | { state: 'error' };
 
@@ -55,6 +56,18 @@ export default function TrainingData({ locale }: { locale: Locale }) {
   const t = useBoardsTranslations(locale);
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [me, setMe] = useState<Member | null>(null);
+  // The tab the address names: #samples, or a sample (#s-...), is the gallery.
+  const [tab, setTab] = useState<'overview' | 'samples'>('overview');
+  useEffect(() => {
+    const follow = () => setTab(/^#(samples|s-)/.test(location.hash) ? 'samples' : 'overview');
+    follow();
+    addEventListener('hashchange', follow);
+    return () => removeEventListener('hashchange', follow);
+  }, []);
+  const pick = (next: 'overview' | 'samples') => {
+    setTab(next);
+    history.replaceState(null, '', next === 'samples' ? '#samples' : location.pathname);
+  };
   const reload = () => fetchOverview()
     .then((o) => setLoad({ state: 'ok', o }))
     .catch((e) => setLoad(e instanceof ClubError && (e.status === 401 || e.status === 403) ? { state: 'forbidden' } : { state: 'error' }));
@@ -65,8 +78,29 @@ export default function TrainingData({ locale }: { locale: Locale }) {
   if (load.state === 'error') return <p class="mt-8 text-[#9a5b00]" role="alert">{t('club.load_failed')}</p>;
   const o = load.o;
   const now = Date.parse(o.generated_at);
+  const tabs = (
+    <div class="mt-8 flex gap-1 border-b border-hairline" role="tablist">
+      {(['overview', 'samples'] as const).map((k) => (
+        <button key={k} type="button" role="tab" aria-selected={tab === k}
+          class={`-mb-px cursor-pointer border-b-2 bg-transparent px-3 py-2 text-[15px] font-semibold ${tab === k ? 'border-brand-blue text-ink' : 'border-transparent text-body-secondary hover:text-ink'}`}
+          onClick={() => pick(k)}>
+          {t(`training.tab_${k}`)}
+        </button>
+      ))}
+    </div>
+  );
+  if (tab === 'samples') {
+    return (
+      <>
+        {tabs}
+        <div class="mt-6"><SampleGallery o={o} t={t} locale={locale} /></div>
+      </>
+    );
+  }
   return (
-    <div class="mt-8 grid min-w-0 gap-10">
+    <>
+    {tabs}
+    <div class="mt-6 grid min-w-0 gap-10">
       <Flags flags={o.flags} t={t} />
       <Tiles o={o} t={t} />
       <Flow o={o} t={t} />
@@ -86,6 +120,7 @@ export default function TrainingData({ locale }: { locale: Locale }) {
       </section>
       <p class="m-0 text-[12px] text-body-secondary">{t('training.privacy')}</p>
     </div>
+    </>
   );
 }
 

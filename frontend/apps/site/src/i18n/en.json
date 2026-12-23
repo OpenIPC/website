@@ -216,7 +216,7 @@
     },
     "club_training": {
       "eyebrow": "OpenIPC Club",
-      "lede": "What cameras sent to train their models on, how it is made up, and what needs a hand. Counts only.",
+      "lede": "What cameras sent to train their models on, how it is made up, what needs a hand, and the samples themselves.",
       "title": "Training data"
     },
     "community": {

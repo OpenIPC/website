@@ -1,5 +1,5 @@
 # The maintainers' overview of the training data cameras send (/club/training,
-# components/club/TrainingData.tsx). Counts only: see its header.
+# components/club/TrainingData.tsx). The gallery's rule: samples.ShowFrom.
 ru:
   nav:
     training_data: Обучающие данные
@@ -7,11 +7,11 @@ ru:
     club_training:
       eyebrow: OpenIPC Club
       title: Обучающие данные
-      lede: Что камеры прислали для обучения своих моделей, из чего это состоит и что требует внимания. Только счётчики.
+      lede: Что камеры прислали для обучения своих моделей, из чего это состоит, что требует внимания, и сами образцы.
   boards:
     training:
       forbidden: Обзор обучающих данных доступен только мейнтейнерам OpenIPC.
-      privacy: Только счётчики. Владельцам обещано, что никто в OpenIPC не смотрит их образцы, поэтому здесь нет ни образцов, ни картинок, ни прочитанных номеров, ни времени, когда камера что-то увидела, ни владельцев камер.
+      privacy: Показаны образцы, присланные с 24 декабря 2026, и более ранние — от камер, владельцы которых согласились. Ничего отсюда не публикуется.
       none: Пока ничего.
       flags_title: Требует внимания
       flags_none: Всё в порядке.
@@ -31,7 +31,7 @@ ru:
       flag_model_mostly_empty: '{subject} ничего не нашла в {value} своих стадий.'
       flag_model_few_night: '{subject}: только {value} образцов сняты ночью.'
       flag_model_few_day: '{subject}: только {value} образцов сняты днём.'
-      flag_disk_unreadable: "Диск образцов не читается: свободное место неизвестно."
+      flag_disk_unreadable: 'Диск образцов не читается: свободное место неизвестно.'
       tile_headroom_unknown: 'неизвестно: диск не читается · порог {floor}'
       tiles_title: Коротко
       tile_samples: Образцы
@@ -89,3 +89,30 @@ ru:
       light_day: день
       light_night: ночь
       light_unknown: неизвестно
+      tab_overview: Обзор
+      tab_samples: Образцы
+      g_model: Модель
+      g_label: Метка
+      g_why: Почему сохранён
+      g_light: Освещение
+      g_camera: Камера
+      g_build: Сборка
+      g_any: Любая
+      g_clear: Сбросить
+      g_count: 'Образцов: {shown}'
+      g_hidden: ещё {hidden} старых скрыты, пока владелец камеры не согласится
+      g_empty: Ничего не найдено.
+      g_open: Открыть образец {id}
+      g_no_frame: Кадр не прислан
+      g_more: Показать ещё
+      g_prev: Предыдущий образец
+      g_next: Следующий образец
+      g_close: Закрыть
+      g_not_shown: Этот образец прислан до того, как образцы стали видны мейнтейнерам, и владелец не дал согласия.
+      g_frame: Кадр
+      g_kept: оставлен
+      g_dropped: отброшен логикой
+      g_on: на {stage}, объект {item}
+      g_trigger: причина сохранения
+      g_found_nothing: Ничего не найдено.
+      g_glyphs: Уверенность в каждом символе

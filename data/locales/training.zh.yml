@@ -1,5 +1,5 @@
 # The maintainers' overview of the training data cameras send (/club/training,
-# components/club/TrainingData.tsx). Counts only: see its header.
+# components/club/TrainingData.tsx). The gallery's rule: samples.ShowFrom.
 zh:
   nav:
     training_data: 训练数据
@@ -7,11 +7,11 @@ zh:
     club_training:
       eyebrow: OpenIPC Club
       title: 训练数据
-      lede: 摄像机为训练模型发送了什么、数据构成如何、哪些需要处理。仅统计数字。
+      lede: 摄像机为训练模型发送了什么、数据构成如何、哪些需要处理，以及样本本身。
   boards:
     training:
       forbidden: 训练数据概览仅供 OpenIPC 维护者使用。
-      privacy: 仅统计数字。我们向摄像机主人承诺 OpenIPC 无人查看其样本，因此本页从不显示样本、图片、识别出的车牌、摄像机看到某物的时间或摄像机的主人。
+      privacy: 显示 2026 年 12 月 24 日起发送的样本，以及主人已同意的摄像机的较早样本。此处内容不会公开。
       none: 暂无。
       flags_title: 需要处理
       flags_none: 一切正常。
@@ -31,8 +31,8 @@ zh:
       flag_model_mostly_empty: '{subject} 在 {value} 的阶段中什么也没找到。'
       flag_model_few_night: '{subject}：只有 {value} 的样本来自夜间。'
       flag_model_few_day: '{subject}：只有 {value} 的样本来自白天。'
-      flag_disk_unreadable: "无法读取样本磁盘：剩余空间未知。"
-      tile_headroom_unknown: '未知：无法读取磁盘 · 下限 {floor}'
+      flag_disk_unreadable: 无法读取样本磁盘：剩余空间未知。
+      tile_headroom_unknown: 未知：无法读取磁盘 · 下限 {floor}
       tiles_title: 概览
       tile_samples: 样本
       tile_samples_sub: 过去一天 {day} 个 · 已存 {size}
@@ -89,3 +89,30 @@ zh:
       light_day: 白天
       light_night: 夜间
       light_unknown: 未知
+      tab_overview: 概览
+      tab_samples: 样本
+      g_model: 模型
+      g_label: 标签
+      g_why: 保存原因
+      g_light: 光照
+      g_camera: 摄像机
+      g_build: 版本
+      g_any: 全部
+      g_clear: 清除
+      g_count: '{shown} 个样本'
+      g_hidden: 另有 {hidden} 个较早样本在摄像机主人同意前隐藏
+      g_empty: 没有匹配的样本。
+      g_open: 打开样本 {id}
+      g_no_frame: 未发送画面
+      g_more: 显示更多
+      g_prev: 上一个样本
+      g_next: 下一个样本
+      g_close: 关闭
+      g_not_shown: 该样本在向维护者开放之前发送，且其主人未同意。
+      g_frame: 画面
+      g_kept: 保留
+      g_dropped: 被逻辑丢弃
+      g_on: 基于 {stage} 的第 {item} 项
+      g_trigger: 保存原因
+      g_found_nothing: 未发现。
+      g_glyphs: 每个字符的置信度
