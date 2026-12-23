@@ -262,6 +262,7 @@ do_deploy() {
     fi
     ok "${env_name} is serving ${sha} on :${web_port}, :${fw_port} and :${share_port}"
     compose ps "$web" "$fw" "$share"
+    prune_images
     # The NFS export of ipctool's builds follows production's image. It holds
     # no state and nothing depends on it, so it is started, not gated.
     if [ "$env_name" = prod ]; then
@@ -281,6 +282,19 @@ do_deploy() {
     fi
     exit 1
   fi
+}
+
+# Every image either environment runs or would roll back to stays; any other
+# tag of the service's image goes (deploy/prune-images.sh says why). Both
+# environments, because they share this Docker daemon.
+prune_images() {
+  local keep=() f
+  keep+=("$(env_get GO_PROD_TAG)" "$(env_get GO_DEV_TAG)")
+  for f in "${STATE_DIR}/.previous-prod" "${STATE_DIR}/.previous-dev"; do
+    [ -f "$f" ] && keep+=("$(cat "$f")")
+  done
+  [ -x "${CHECKOUT_DIR}/prune-images.sh" ] || return 0
+  "${CHECKOUT_DIR}/prune-images.sh" "$GO_IMAGE" "${keep[@]}" || true
 }
 
 do_rollback() {

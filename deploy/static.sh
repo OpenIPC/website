@@ -335,6 +335,10 @@ do_install() {
   [ -n "$previous" ] && [ "$previous" != "$target" ] \
     && printf '%s\n' "$(sha_of "$previous")" > "${root}/.previous"
   prune "$root"
+  # The bundles on disk are the rollback store, not the images: once one is
+  # extracted its image is only weight (deploy/prune-images.sh).
+  [ -x "${CHECKOUT_DIR}/prune-images.sh" ] \
+    && { "${CHECKOUT_DIR}/prune-images.sh" "$REGISTRY_IMAGE" "$sha" || true; }
   ok "${env_name} serves ${sha:0:12}"
 }
 

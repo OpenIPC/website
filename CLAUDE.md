@@ -75,6 +75,11 @@ verification techniques, and the traps that have cost time here are in
   image, run `openipc migrate`, start both roles, health-gate them; reverts to
   the previous tag if either fails `/up`
 - `openipc-deploy rollback prod` — back one release, ~13s
+- After a healthy deploy or install, `deploy/prune-images.sh` removes every
+  other local tag of the image: the go image keeps both environments' live
+  tags and rollback targets, the static image only the bundle just installed
+  (its rollback store is the extracted bundles). Nothing else ever pruned them,
+  and they took the disk to the samples' 10 GB floor.
 - `openipc-deploy status` — checkouts, tags, rollback target, health
 - `openipc-static <env> <sha>` / `rollback` / `status` / `verify` — the static
   bundle, a **separate** release train (#157). A page exists when its
