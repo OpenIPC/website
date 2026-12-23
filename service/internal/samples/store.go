@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sync"
 	"syscall"
 	"time"
 
@@ -53,6 +54,11 @@ type Store struct {
 	// The limits, when not the defaults: DailyPerMember and MinFree.
 	MemberBytes int64
 	MinFree     uint64
+
+	tally tally // what the cameras' addresses answered (Overview)
+
+	overviewMu    sync.Mutex
+	overviewCache *Overview // served again for overviewTTL
 }
 
 // free is the space left on Root's disk to an unprivileged writer.

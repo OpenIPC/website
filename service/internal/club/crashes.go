@@ -66,7 +66,7 @@ func (a *API) maintainer(w http.ResponseWriter, r *http.Request) (*Member, bool)
 		return nil, false
 	}
 	if !m.Maintainer {
-		a.refuse(w, http.StatusForbidden, "only OpenIPC's maintainers triage crashes")
+		a.refuse(w, http.StatusForbidden, "this is for OpenIPC's maintainers only")
 		return nil, false
 	}
 	return m, true

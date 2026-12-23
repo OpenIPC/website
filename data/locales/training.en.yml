@@ -1,0 +1,91 @@
+# The maintainers' overview of the training data cameras send (/club/training,
+# components/club/TrainingData.tsx). Counts only: see its header.
+en:
+  nav:
+    training_data: Training data
+  pages:
+    club_training:
+      eyebrow: OpenIPC Club
+      title: Training data
+      lede: What cameras sent to train their models on, how it is made up, and what needs a hand. Counts only.
+  boards:
+    training:
+      forbidden: The training data overview is for OpenIPC's maintainers.
+      privacy: Counts only. Owners are told nobody at OpenIPC reviews their samples, so this page never shows a sample, a picture, a read plate, a time a camera saw something, or who owns a camera.
+      none: Nothing yet.
+      flags_title: Needs a hand
+      flags_none: Nothing needs a hand.
+      level_critical: Critical
+      level_warning: Warning
+      level_info: Note
+      flag_headroom: The samples' disk is {value} above the free-space floor; below it every camera's upload is refused.
+      flag_refused_full: '{value} uploads were refused because the disk was below its floor.'
+      flag_refused_quota: '{value} uploads were refused over a camera''s or member''s daily share.'
+      flag_refused_malformed: '{value} uploads were refused as malformed (422, 413, 415): a camera build sends samples the Club does not read.'
+      flag_enrol_refused: '{value} enrolments were refused with an unknown, used or expired code.'
+      flag_camera_stalled: Camera {subject} has sent nothing for {value} hours.
+      flag_camera_never_sent: Camera {subject} enrolled but has never sent a sample.
+      flag_camera_near_quota: Camera {subject} used {value} of its daily share in the last day.
+      flag_camera_dominates: 'Camera {subject} sent {value} of the last week''s samples: one scene dominates the data.'
+      flag_build_defect_no_input_box: '{value} samples from build {subject} have plate looks without input.box: their place in the frame is unknown.'
+      flag_model_mostly_empty: '{subject} found nothing in {value} of its stages.'
+      flag_model_few_night: '{subject}: only {value} of its samples are from night.'
+      flag_model_few_day: '{subject}: only {value} of its samples are from daylight.'
+      flag_disk_unreadable: "The samples' disk could not be read: its free space is unknown."
+      tile_headroom_unknown: 'unknown: the disk could not be read · floor {floor}'
+      tiles_title: At a glance
+      tile_samples: Samples
+      tile_samples_sub: '{day} in the last day · {size} kept'
+      tile_cameras: Cameras sending
+      tile_cameras_sub: in the last day, of enrolled · {members} members · {revoked} revoked
+      tile_headroom: Disk headroom
+      tile_headroom_sub: '{free} free, floor {floor}'
+      tile_growth: Samples a day
+      tile_growth_sub: about {days} days to the floor at this rate alone
+      tile_growth_none: nothing in the last week
+      tile_codes: Codes used
+      tile_codes_sub: of enrolment codes issued in 30 days
+      tile_answers: Uploads taken
+      tile_answers_sub: '{refused} refused · since {since} UTC'
+      flow_title: The last 30 days
+      flow_models: samples in 30 days, by model
+      flow_peak: peak {n} a day
+      cameras_title: Cameras
+      col_camera: Camera
+      col_hardware: SoC · sensor
+      col_build: Build
+      col_samples: Samples
+      col_day: Last day
+      col_share: Week's share
+      col_last: Last sample
+      col_cameras: Cameras
+      col_defect: Known defect
+      state_sending: sending
+      state_stalled: stalled
+      state_revoked: revoked
+      state_never: never sent
+      of_quota: '{pct} of share'
+      builds_title: Builds
+      defect_no_input_box: plate looks without input.box
+      models_title: Models
+      models_lede: 'Each model''s last 30 days: how sure it was, what it found, and what the code after it decided. The labels are the camera model''s own guesses, not ground truth.'
+      revs: rev {revs}
+      m_samples: Samples
+      m_empty: Found nothing
+      m_night: Night
+      m_scores: Top score of each stage
+      m_labels: Labels
+      m_sizes: Widths (input pixels)
+      m_decisions: Decisions
+      mix_title: Why and when
+      triggers_title: Why kept, last week
+      light_title: Light, last week
+      why_uncertain: uncertain
+      why_disagree: disagree
+      why_child_empty: child_empty
+      why_logic_reject: logic_reject
+      why_missed: missed
+      why_random: random
+      light_day: day
+      light_night: night
+      light_unknown: unknown

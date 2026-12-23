@@ -239,6 +239,7 @@ var routes = []Route{
 	{"web", "GET", "/api/v1/club/samples/mine"},
 	{"web", "POST", "/api/v1/club/samples/cameras/{id}/revoke"},
 	{"web", "POST", "/api/v1/club/samples/delete"},
+	{"web", "GET", "/api/v1/club/samples/overview"},
 	{"web", "PUT", "/api/v1/tools/{name}"},
 	{"web", "GET", "/api/v1/tools"},
 	{"share", "GET", "/up"},

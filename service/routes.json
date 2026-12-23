@@ -416,6 +416,11 @@
   },
   {
     "role": "web",
+    "method": "GET",
+    "path": "/api/v1/club/samples/overview"
+  },
+  {
+    "role": "web",
     "method": "PUT",
     "path": "/api/v1/tools/{name}"
   },
