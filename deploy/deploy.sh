@@ -186,10 +186,20 @@ wait_healthy() {
   return 1
 }
 
+# One deploy of an image repository at a time, from before it pulls to after
+# it prunes (prune-images.sh): prod and dev share this Docker daemon, and a
+# prune must not take an image the other has pulled and not yet recorded.
+# Released when the script exits and fd 8 closes.
+images_lock() {
+  exec 8>"/var/lock/openipc-$1.lock"
+  flock -w 900 8 || die "another deploy of $1 has held its lock for 15 minutes"
+}
+
 do_deploy() {
   # First, before any work -- checkout_test.go asserts that. The branch comes
   # off $1 rather than env_name below so it can stay first.
   checkout_warn "$CHECKOUT_DIR" "$(checkout_branch_for "${1:-prod}")"
+  images_lock website-go
   local env_name=$1 sha=${2:-latest}
   local web fw web_port fw_port tag_key prev_file fw_cache rel_cache wall_root boards_root reports_root tools_root
   read -r web fw web_port fw_port tag_key prev_file fw_cache rel_cache wall_root boards_root reports_root tools_root samples_root <<<"$(target_for "$env_name")"
@@ -262,6 +272,7 @@ do_deploy() {
     fi
     ok "${env_name} is serving ${sha} on :${web_port}, :${fw_port} and :${share_port}"
     compose ps "$web" "$fw" "$share"
+    prune_images
     # The NFS export of ipctool's builds follows production's image. It holds
     # no state and nothing depends on it, so it is started, not gated.
     if [ "$env_name" = prod ]; then
@@ -281,6 +292,19 @@ do_deploy() {
     fi
     exit 1
   fi
+}
+
+# Every image either environment runs or would roll back to stays; any other
+# tag of the service's image goes (deploy/prune-images.sh says why). Both
+# environments, because they share this Docker daemon.
+prune_images() {
+  local keep=() f
+  keep+=("$(env_get GO_PROD_TAG)" "$(env_get GO_DEV_TAG)")
+  for f in "${STATE_DIR}/.previous-prod" "${STATE_DIR}/.previous-dev"; do
+    [ -f "$f" ] && keep+=("$(cat "$f")")
+  done
+  [ -x "${CHECKOUT_DIR}/prune-images.sh" ] || return 0
+  "${CHECKOUT_DIR}/prune-images.sh" "$GO_IMAGE" "${keep[@]}" || true
 }
 
 do_rollback() {
