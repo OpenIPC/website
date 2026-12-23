@@ -74,13 +74,14 @@ test('the cameras, builds and models are shown from the counts, and nothing else
   expect(getByText('ssc378de · sc850sl')).toBeTruthy();
   expect(getByText('stalled')).toBeTruthy();
   expect(getByText('plate looks without input.box')).toBeTruthy();
-  expect(getByText('lpr_spotter', { selector: 'h3' })).toBeTruthy();
+  expect(getByText('lpr_spotter', { selector: 'h3 button' })).toBeTruthy();
   expect(getByText('22%')).toBeTruthy(); // found nothing in 2000 of 9000 stages
   // A decision's share is of every decision, not of the ones listed.
   expect(getByText('5,000 · 50%')).toBeTruthy();
-  expect(getByText(/Counts only/)).toBeTruthy();
-  // The page has no picture and nothing to open a sample with.
+  expect(getByText(/Nothing here is published/)).toBeTruthy();
+  // The overview is counts: the pictures are on the Samples tab.
   expect(container.querySelector('img')).toBeNull();
+  expect(getByText('Samples', { selector: '[role="tab"]' })).toBeTruthy();
 });
 
 test('a disk that could not be read is unknown, not full', async () => {

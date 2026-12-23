@@ -1,5 +1,5 @@
 # The maintainers' overview of the training data cameras send (/club/training,
-# components/club/TrainingData.tsx). Counts only: see its header.
+# components/club/TrainingData.tsx). The gallery's rule: samples.ShowFrom.
 en:
   nav:
     training_data: Training data
@@ -7,11 +7,11 @@ en:
     club_training:
       eyebrow: OpenIPC Club
       title: Training data
-      lede: What cameras sent to train their models on, how it is made up, and what needs a hand. Counts only.
+      lede: What cameras sent to train their models on, how it is made up, what needs a hand, and the samples themselves.
   boards:
     training:
       forbidden: The training data overview is for OpenIPC's maintainers.
-      privacy: Counts only. Owners are told nobody at OpenIPC reviews their samples, so this page never shows a sample, a picture, a read plate, a time a camera saw something, or who owns a camera.
+      privacy: Samples sent since 24 December 2026 are shown, and earlier ones of cameras whose owners agreed. Nothing here is published.
       none: Nothing yet.
       flags_title: Needs a hand
       flags_none: Nothing needs a hand.
@@ -31,7 +31,7 @@ en:
       flag_model_mostly_empty: '{subject} found nothing in {value} of its stages.'
       flag_model_few_night: '{subject}: only {value} of its samples are from night.'
       flag_model_few_day: '{subject}: only {value} of its samples are from daylight.'
-      flag_disk_unreadable: "The samples' disk could not be read: its free space is unknown."
+      flag_disk_unreadable: 'The samples'' disk could not be read: its free space is unknown.'
       tile_headroom_unknown: 'unknown: the disk could not be read · floor {floor}'
       tiles_title: At a glance
       tile_samples: Samples
@@ -89,3 +89,51 @@ en:
       light_day: day
       light_night: night
       light_unknown: unknown
+      tab_overview: Overview
+      tab_samples: Samples
+      g_model: Model
+      g_label: Label
+      g_why: Why kept
+      g_light: Light
+      g_camera: Camera
+      g_build: Build
+      g_any: Any
+      g_clear: Clear
+      g_count: '{shown} samples'
+      g_hidden: '{hidden} older ones hidden until their camera''s owner agrees'
+      g_empty: No sample matches.
+      g_open: Open sample {id}
+      g_no_frame: No frame was sent
+      g_more: Show more
+      g_prev: Previous sample
+      g_next: Next sample
+      g_close: Close
+      g_not_shown: This sample was sent before samples were shown to maintainers, and its owner has not agreed.
+      g_frame: The frame
+      g_kept: kept
+      g_dropped: dropped by the logic
+      g_on: on {stage} item {item}
+      g_trigger: why kept
+      g_found_nothing: Found nothing.
+      g_mask: mask
+      g_glyphs: How sure of each glyph
+      g_filters: Filters
+      g_decision: Decision
+      g_score: Score of a stage
+      g_score_min: Lowest score
+      g_score_max: Highest score
+      g_dropped_only: Only with results the logic dropped
+      g_collapse: 'Fold near-duplicates: one a camera'
+      g_enhance: Brighten night pictures
+      g_folded: '{n} near-duplicates folded'
+      g_show_all: All {n}
+      g_show_less: Fewer
+      g_whole_frame: whole frame
+      g_fit: Whole picture
+      g_zoom_hint: Pick a result to zoom to it.
+      g_keys: ←↑→↓ move · Enter open · j/k next · Esc close
+      g_crop: The plate crop
+      g_collapse_off: keep them all
+      g_collapse_minute: a minute
+      g_collapse_hour: an hour
+      g_collapse_day: a day

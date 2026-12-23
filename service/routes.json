@@ -421,6 +421,31 @@
   },
   {
     "role": "web",
+    "method": "GET",
+    "path": "/api/v1/club/samples/gallery"
+  },
+  {
+    "role": "web",
+    "method": "GET",
+    "path": "/api/v1/club/samples/facets"
+  },
+  {
+    "role": "web",
+    "method": "GET",
+    "path": "/api/v1/club/samples/{id}"
+  },
+  {
+    "role": "web",
+    "method": "GET",
+    "path": "/api/v1/club/samples/{id}/files/{file...}"
+  },
+  {
+    "role": "web",
+    "method": "POST",
+    "path": "/api/v1/club/samples/cameras/{id}/shown"
+  },
+  {
+    "role": "web",
     "method": "PUT",
     "path": "/api/v1/tools/{name}"
   },

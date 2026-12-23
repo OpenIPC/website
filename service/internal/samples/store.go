@@ -59,6 +59,10 @@ type Store struct {
 
 	overviewMu    sync.Mutex
 	overviewCache *Overview // served again for overviewTTL
+
+	// ShowFrom, when not the default (ShowFrom): samples received since
+	// are shown to maintainers.
+	ShowFrom time.Time
 }
 
 // free is the space left on Root's disk to an unprivileged writer.
@@ -336,12 +340,15 @@ type MyCamera struct {
 	RevokedAt  *time.Time `json:"revoked_at,omitempty"`
 	Samples    int        `json:"samples"`
 	Today      int        `json:"today"`
+	// ShownAll: the owner lets maintainers see what it sent before
+	// ShowFrom too.
+	ShownAll bool `json:"shown_all"`
 }
 
 // Mine is the member's cameras and what each sent.
 func (s *Store) Mine(ctx context.Context, member string) ([]MyCamera, error) {
 	rows, err := s.DB.Query(ctx, `SELECT c.id, c.name, c.enrolled_at, c.revoked_at,
-			count(x.id), count(x.id) FILTER (WHERE x.received_at > now() - interval '1 day')
+			count(x.id), count(x.id) FILTER (WHERE x.received_at > now() - interval '1 day'), c.shown_all
 		FROM sample_cameras c LEFT JOIN samples x ON x.camera_id = c.id
 		WHERE c.member_id = $1 GROUP BY c.id ORDER BY c.enrolled_at`, member)
 	if err != nil {
@@ -349,7 +356,7 @@ func (s *Store) Mine(ctx context.Context, member string) ([]MyCamera, error) {
 	}
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (MyCamera, error) {
 		var c MyCamera
-		err := r.Scan(&c.ID, &c.Name, &c.EnrolledAt, &c.RevokedAt, &c.Samples, &c.Today)
+		err := r.Scan(&c.ID, &c.Name, &c.EnrolledAt, &c.RevokedAt, &c.Samples, &c.Today, &c.ShownAll)
 		return c, err
 	})
 }
