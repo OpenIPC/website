@@ -26,8 +26,11 @@ const (
 	PhotoAsSent  = "as_sent"
 )
 
+// dumpKinds are the files the backup check reads before they are published.
+var dumpKinds = map[string]bool{"backup": true, "firmware": true}
+
 // ErrNotPhoto is a photo decision on a file that is not a photo.
-var ErrNotPhoto = errors.New("only a photo is blurred, and only a photo, a text file or a flash dump kept private, this way")
+var ErrNotPhoto = errors.New("only a photo is blurred, and only a photo, a text file, a flash dump or firmware kept private, this way")
 
 // ErrNotConsented: a flash dump its sender did not share publicly is never
 // published by a maintainer; they may only keep a public one private.
@@ -106,14 +109,18 @@ func (s *Store) SetPhotoPublic(ctx context.Context, id string, position int, act
 		// identifies the camera -- a vendor-cloud ID in a raw read
 		// (r-kebw28ys) -- so a maintainer may keep it private, and give it
 		// back as sent; never blur it, never publish one not shared.
-		if kind == "backup" && action != PhotoBlur {
+		// Firmware is published without the backup's consent, but checked
+		// as a dump is: it can be one.
+		if dumpKinds[kind] && action != PhotoBlur {
 			if action == PhotoAsSent {
-				var consent string
-				if err := tx.QueryRow(ctx, `SELECT backup_consent FROM reports WHERE id = $1`, id).Scan(&consent); err != nil {
-					return err
-				}
-				if consent != "public" {
-					return ErrNotConsented
+				if kind == "backup" {
+					var consent string
+					if err := tx.QueryRow(ctx, `SELECT backup_consent FROM reports WHERE id = $1`, id).Scan(&consent); err != nil {
+						return err
+					}
+					if consent != "public" {
+						return ErrNotConsented
+					}
 				}
 				if checked == nil || checked.Sum != sum {
 					return errDumpChanged
@@ -193,7 +200,7 @@ func (s *Store) SetPhotoPublic(ctx context.Context, id string, position int, act
 			return err
 		}
 		over := []string{}
-		if kind == "backup" && action == PhotoAsSent {
+		if dumpKinds[kind] && action == PhotoAsSent {
 			over = append(over, checked.Overrides...)
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO report_photo_reviews (report_id, position, action, regions, public_sha256, by, overrides)
@@ -373,7 +380,7 @@ func (a *API) DecidePhotoOver(ctx context.Context, id string, position int, acti
 		if err != nil {
 			return err
 		}
-		if kind == "backup" {
+		if dumpKinds[kind] {
 			if a.Files == nil {
 				return errors.New("reports: the backup check has no file store to read the dump from")
 			}

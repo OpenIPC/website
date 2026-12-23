@@ -57,7 +57,8 @@ type scannedDump struct {
 }
 
 // scanDumps reads each flash dump of report id that is to be published as
-// sent (ScanBackup), without the report's lock: a dump can take a second
+// sent (ScanBackup) -- a file sent as firmware too, which can be a whole dump
+// of its sender's camera (r-8dms3edt) -- without the report's lock: a dump can take a second
 // to read. What it read is decided on under the lock (keepDumpsPrivate),
 // which refuses it if the dump or its review changed meanwhile.
 func (s *Store) scanDumps(ctx context.Context, id string) ([]scannedDump, error) {
@@ -66,7 +67,7 @@ func (s *Store) scanDumps(ctx context.Context, id string) ([]scannedDump, error)
 		FROM report_files f
 		LEFT JOIN LATERAL (SELECT id FROM report_photo_reviews pr
 		  WHERE pr.report_id = f.report_id AND pr.position = f.position ORDER BY pr.id DESC LIMIT 1) r ON true
-		WHERE f.report_id = $1 AND f.kind = 'backup' AND f.public_sha256 IS NOT NULL
+		WHERE f.report_id = $1 AND f.kind IN ('backup', 'firmware') AND f.public_sha256 IS NOT NULL
 		ORDER BY f.position`, id)
 	if err != nil {
 		return nil, err
@@ -111,7 +112,7 @@ func keepDumpsPrivate(ctx context.Context, tx pgx.Tx, id string, dumps []scanned
 			FROM report_files f
 			LEFT JOIN LATERAL (SELECT id, action, overrides, by FROM report_photo_reviews pr
 			  WHERE pr.report_id = f.report_id AND pr.position = f.position ORDER BY pr.id DESC LIMIT 1) r ON true
-			WHERE f.report_id = $1 AND f.position = $2 AND f.kind = 'backup' AND f.sha256 = $3`, id, d.pos, d.sum).
+			WHERE f.report_id = $1 AND f.position = $2 AND f.kind IN ('backup', 'firmware') AND f.sha256 = $3`, id, d.pos, d.sum).
 			Scan(&pub, &review, &action, &over, &who)
 		if errors.Is(err, pgx.ErrNoRows) || err == nil && review != d.review {
 			return out, errDumpChanged
@@ -197,7 +198,7 @@ func (s *Files) scan(sum string) []Finding {
 func (s *Store) PublicBackups(ctx context.Context) ([]string, error) {
 	rows, err := s.DB.Query(ctx, `
 		SELECT r.id FROM reports r
-		WHERE EXISTS (SELECT 1 FROM report_files f WHERE f.report_id = r.id AND f.kind = 'backup' AND f.public_sha256 IS NOT NULL)
+		WHERE EXISTS (SELECT 1 FROM report_files f WHERE f.report_id = r.id AND f.kind IN ('backup', 'firmware') AND f.public_sha256 IS NOT NULL)
 		ORDER BY r.received_at, r.id`)
 	if err != nil {
 		return nil, err
