@@ -32,10 +32,12 @@ const (
 	// maxTokens: live tokens a maintainer holds at once.
 	maxTokens = 10
 
-	// The scopes a token is made with: every one reads the dumps; one
-	// made so may also correct a report's chip (migration 052).
+	// The scopes a token is made with: it reads the dumps, and one made
+	// so may also correct a report's chip (migration 052); or it reads
+	// the training samples and nothing else (migration 069).
 	scopeRead    = "dumps:read"
 	scopeCorrect = "dumps:read reports:correct"
+	scopeSamples = "samples:read"
 )
 
 // Token is one of a maintainer's tokens, never its value.
@@ -88,7 +90,8 @@ func (a *API) tokens(w http.ResponseWriter, r *http.Request) {
 
 var tokenName = regexp.MustCompile(`^[\p{L}\p{N} ._@:/-]{1,100}$`)
 
-// mintToken is POST /api/v1/club/tokens {"name", "days", "allowed_cidr"}:
+// mintToken is POST /api/v1/club/tokens {"name", "days", "allowed_cidr",
+// "correct", "samples"}:
 // a new token, its value in this answer and nowhere else ever again.
 func (a *API) mintToken(w http.ResponseWriter, r *http.Request) {
 	m, ok := a.maintainer(w, r)
@@ -101,6 +104,8 @@ func (a *API) mintToken(w http.ResponseWriter, r *http.Request) {
 		AllowedCIDR string `json:"allowed_cidr"`
 		// Correct: the token may also correct a report's chip.
 		Correct bool `json:"correct"`
+		// Samples: it reads the training samples, and not the dumps.
+		Samples bool `json:"samples"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&in); err != nil {
 		a.refuse(w, http.StatusBadRequest, `send {"name": "...", "days": 90, "allowed_cidr": ""}`)
@@ -128,11 +133,18 @@ func (a *API) mintToken(w http.ResponseWriter, r *http.Request) {
 		s := p.String()
 		cidr = &s
 	}
+	if in.Samples && in.Correct {
+		a.refuse(w, http.StatusBadRequest, "a token reads the samples or the dumps, not both: make two")
+		return
+	}
 	value := tokenPrefix + randomString(32)
 	now := a.now()
 	scope := scopeRead
 	if in.Correct {
 		scope = scopeCorrect
+	}
+	if in.Samples {
+		scope = scopeSamples
 	}
 	t := Token{Name: in.Name, Scope: scope, CreatedAt: now, ExpiresAt: now.Add(time.Duration(in.Days) * 24 * time.Hour)}
 	if cidr != nil {
@@ -301,7 +313,7 @@ var hexSHA = regexp.MustCompile(`^[0-9a-f]{64}$`)
 // dumps is GET /api/v1/maint/dumps: every flash dump owners sent and did
 // not withdraw, oldest first (reports.Store.Dumps).
 func (a *API) dumps(w http.ResponseWriter, r *http.Request) {
-	m, token, ok := a.bearer(w, r)
+	m, token, ok := a.dumpReader(w, r)
 	if !ok {
 		return
 	}
@@ -324,7 +336,7 @@ func (a *API) dumps(w http.ResponseWriter, r *http.Request) {
 // dump is GET /api/v1/maint/dumps/{sha256}: the dump as it was sent,
 // written down in dump_access first.
 func (a *API) dump(w http.ResponseWriter, r *http.Request) {
-	m, token, ok := a.bearer(w, r)
+	m, token, ok := a.dumpReader(w, r)
 	if !ok {
 		return
 	}
@@ -351,6 +363,20 @@ func (a *API) dump(w http.ResponseWriter, r *http.Request) {
 	}
 	a.Log.Info("club: dump asked for with a token", "sha256", sum, "member", m.ID, "token", token.id)
 	a.Reports.ServeDump(w, sum)
+}
+
+// dumpReader is the maintainer whose token may read the dumps: one made
+// for the samples may not.
+func (a *API) dumpReader(w http.ResponseWriter, r *http.Request) (*Member, *bearerToken, bool) {
+	m, token, ok := a.bearer(w, r)
+	if !ok {
+		return nil, nil, false
+	}
+	if !token.may(scopeRead) {
+		a.refuse(w, http.StatusForbidden, "this token does not read the dumps; make one in /club that does")
+		return nil, nil, false
+	}
+	return m, token, true
 }
 
 // correctChip is POST /api/v1/maint/reports/{id}/chip {"vendor", "model",

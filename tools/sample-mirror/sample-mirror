@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""Mirror the training samples cameras sent to openipc.org onto a training machine.
+
+Reads /api/v1/maint/samples with a maintainer's token (made in /club, "Tokens
+for your tools", for the training samples). Each sync reads the whole list,
+fetches the samples not here and deletes those no longer listed: what an owner
+deletes on the site goes from here, and from everything made of it, too. The
+privacy page promises that within a day.
+
+    sample-mirror sync [--site URL] [--dest DIR] [--also HOST:DIR]
+    sample-mirror purge [--dest DIR]
+    sample-mirror status [--dest DIR]
+
+DEST holds raw/<sample>/ (sample.json, frame.jpg, regions/), index.jsonl, and
+derived/ and manifests/, which are yours: see README.md for what a file there
+must look like to be purged. --also keeps a copy on another machine by ssh.
+
+The token is OPENIPC_SAMPLES_TOKEN, or the first line of
+~/.config/openipc/samples-token (mode 0600). Nothing but the standard library.
+"""
+import argparse
+import datetime as dt
+import fcntl
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+DEFAULT_SITE = "https://openipc.org"
+DEFAULT_DEST = os.environ.get("OPENIPC_SAMPLES", "/mnt/data/datasets/openipc-field")
+TOKEN_FILE = os.path.expanduser("~/.config/openipc/samples-token")
+ID = re.compile(r"^s-[0-9a-z]{10}$")
+ENTRY = re.compile(r"^(s-[0-9a-z]{10})/(sample\.json|frame\.jpg|regions/[0-9]{1,2}\.jpg)$")
+OWNED = re.compile(r"^(s-[0-9a-z]{10})(?![0-9a-z])")
+BATCH = 200              # the site's limit
+MAX_FILE = 1 << 20       # a picture is at most 512 KB there
+STALE = dt.timedelta(hours=24)
+
+
+class NoRedirects(urllib.request.HTTPRedirectHandler):
+    """A redirect would carry the token wherever it points: refuse them all."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"refusing to follow a redirect to {newurl}", headers, fp)
+
+
+OPENER = urllib.request.build_opener(NoRedirects)
+
+
+def token():
+    t = os.environ.get("OPENIPC_SAMPLES_TOKEN", "").strip()
+    if t:
+        return t
+    try:
+        st = os.stat(TOKEN_FILE)
+    except FileNotFoundError:
+        sys.exit(f"no token: set OPENIPC_SAMPLES_TOKEN or write it to {TOKEN_FILE}")
+    if st.st_mode & 0o077:
+        sys.exit(f"{TOKEN_FILE} is readable by others: chmod 600 it")
+    with open(TOKEN_FILE) as f:
+        return f.readline().strip()
+
+
+def request(site, tok, path, data=None, tries=5):
+    if not site.startswith("https://") and not site.startswith("http://127.0.0.1:"):
+        sys.exit(f"{site}: the token goes only to an https site")
+    headers = {"Authorization": "Bearer " + tok, "User-Agent": "openipc-sample-mirror/1"}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+        data = json.dumps(data).encode()
+    req = urllib.request.Request(site.rstrip("/") + path, data=data, headers=headers)
+    for attempt in range(tries):
+        try:
+            return OPENER.open(req, timeout=300)
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 502, 503, 504) and attempt < tries - 1:
+                time.sleep(2 ** attempt * 2)
+                continue
+            raise
+
+
+def now():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def replace(path, write):
+    """Write path whole through a temporary file of its own, then rename it."""
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".tmp.")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            write(f)
+        os.replace(tmp, path)
+    except BaseException:
+        os.unlink(tmp)
+        raise
+
+
+def load_state(dest):
+    try:
+        with open(os.path.join(dest, "state.json")) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+def save_state(dest, state):
+    replace(os.path.join(dest, "state.json"), lambda f: json.dump(state, f, indent=1, sort_keys=True))
+
+
+def lock(dest):
+    f = open(os.path.join(dest, ".lock"), "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit(f"another sample-mirror is at work in {dest}")
+    return f
+
+
+def listing(site, tok):
+    """Every sample the site has for us, by id. Anything short of a list read
+    to its end raises: only a whole one may say what is gone."""
+    out, after = {}, ""
+    while True:
+        with request(site, tok, "/api/v1/maint/samples" + (f"?after={after}" if after else "")) as r:
+            page = json.load(r)
+        rows, complete = page["samples"], page["complete"]
+        if type(complete) is not bool or not isinstance(rows, list):
+            raise RuntimeError("the list is not one this mirror reads")
+        for s in rows:
+            if not ID.match(s["id"]) or s["id"] <= after:
+                raise RuntimeError(f"the list has {s['id']!r} after {after!r}")
+            after = s["id"]
+            out[after] = s
+        if complete:
+            return out
+        if not rows:
+            raise RuntimeError("a page of the list is empty and not the last")
+
+
+def fetch(site, tok, ids, dest):
+    """Fetch samples in one archive: into .incoming, and into raw/ once the
+    archive's last entry says it is whole. Returns the ids it brought."""
+    incoming = tempfile.mkdtemp(dir=dest, prefix=".incoming.")
+    try:
+        end = None
+        with request(site, tok, "/api/v1/maint/samples/archive", {"ids": ids}) as r, \
+                tarfile.open(fileobj=r, mode="r|") as tar:
+            for e in tar:
+                if end is not None or not e.isreg() or e.size > MAX_FILE:
+                    raise RuntimeError(f"the archive has {e.name[:80]!r} ({e.size} bytes) in it")
+                data = tar.extractfile(e).read()
+                if len(data) != e.size:
+                    raise RuntimeError("the archive was cut short")
+                if e.name == "end.json":
+                    end = json.loads(data)["ids"]
+                    continue
+                m = ENTRY.match(e.name)
+                if not m or m.group(1) not in ids:
+                    raise RuntimeError(f"the archive has {e.name[:80]!r} in it")
+                path = os.path.join(incoming, e.name)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "xb") as f:
+                    f.write(data)
+        if end is None:
+            raise RuntimeError("the archive was cut short")
+        if sorted(end) != sorted(os.listdir(incoming)):
+            raise RuntimeError("the archive holds other samples than it says")
+        for s in end:
+            os.rename(os.path.join(incoming, s), os.path.join(dest, "raw", s))
+        return end
+    finally:
+        shutil.rmtree(incoming, ignore_errors=True)
+
+
+def purge(dest):
+    """Take out of derived/ and manifests/ whatever is made of a sample no
+    longer in raw/. Returns how much went, and the files it cannot vouch for."""
+    have = set(os.listdir(os.path.join(dest, "raw")))
+    gone, odd = 0, []
+    for top in ("derived", "manifests"):
+        for d, dirs, files in os.walk(os.path.join(dest, top)):
+            for name in list(dirs) + files:
+                m, path = OWNED.match(name), os.path.join(d, name)
+                if m:
+                    if m.group(1) not in have:
+                        if name in dirs and not os.path.islink(path):
+                            shutil.rmtree(path)
+                        else:
+                            os.unlink(path)
+                        gone += 1
+                    if name in dirs:
+                        dirs.remove(name)
+                elif name in files:
+                    if not name.endswith(".jsonl"):
+                        odd.append(path)
+                        continue
+                    n, ok = purge_rows(path, have)
+                    gone += n
+                    if not ok:
+                        odd.append(path)
+    return gone, odd
+
+
+def purge_rows(path, have):
+    """Rewrite a .jsonl without the rows of samples not in have: how many
+    went, and whether every row said whose it is."""
+    keep, gone, ok = [], 0, True
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            try:
+                s = json.loads(line).get("sample")
+            except (ValueError, AttributeError):
+                s = None
+            if not isinstance(s, str) or not ID.match(s):
+                ok = False
+            elif s not in have:
+                gone += 1
+                continue
+            keep.append(line)
+    if gone:
+        replace(path, lambda f: f.writelines(keep))
+    return gone, ok
+
+
+def tell(gone, odd):
+    if gone:
+        print(f"{gone} derived files and rows of deleted samples removed")
+    for p in odd:
+        print(f"{p}: does not say which samples it is made of, so a deletion cannot reach it", file=sys.stderr)
+
+
+def also(dest, where):
+    """Bring the copy at HOST:DIR up to date: raw/ as it is here, then the
+    same purge of what was made there."""
+    host, sep, path = where.partition(":")
+    if not sep or not host or host.startswith("-") or not path.startswith("/"):
+        sys.exit(f"--also {where}: HOST:/absolute/dir")
+    q = shlex.quote(path)
+    ssh = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", host]
+    subprocess.run(ssh + [f"umask 077 && mkdir -p {q}/raw {q}/derived {q}/manifests && chmod 700 {q}"], check=True)
+    subprocess.run(["rsync", "-a", "--delete", "-e", "ssh -o BatchMode=yes -o ConnectTimeout=20",
+                    os.path.join(dest, "raw") + "/", f"{host}:{path}/raw/"], check=True)
+    with open(os.path.abspath(__file__), "rb") as me:
+        subprocess.run(ssh + [f"python3 -I - purge --dest {q}"], stdin=me, check=True)
+
+
+def sync(args):
+    tok = token()
+    for d in ("raw", "derived", "manifests"):
+        os.makedirs(os.path.join(args.dest, d), mode=0o700, exist_ok=True)
+    os.chmod(args.dest, 0o700)
+    held = lock(args.dest)  # noqa: F841 -- held until we exit
+    for d in os.listdir(args.dest):
+        if d.startswith(".incoming."):  # a sync that was killed
+            shutil.rmtree(os.path.join(args.dest, d))
+    state, raw, failed = load_state(args.dest), os.path.join(args.dest, "raw"), []
+    if state.get("site", args.site) != args.site:
+        sys.exit(f"{args.dest} mirrors {state['site']}; give {args.site} a --dest of its own")
+
+    listed = listing(args.site, tok)
+    # Deletions first: they are owed whatever the fetching comes to.
+    here = set(os.listdir(raw))
+    gone = here - set(listed)
+    for s in gone:
+        shutil.rmtree(os.path.join(raw, s))
+    derived, odd = purge(args.dest)
+    tell(derived, odd)
+
+    want, got = sorted(set(listed) - here), 0
+    for i in range(0, len(want), BATCH):
+        batch = want[i:i + BATCH]
+        try:
+            got += len(fetch(args.site, tok, batch, args.dest))
+        except (urllib.error.URLError, OSError, RuntimeError, ValueError, KeyError, tarfile.TarError) as e:
+            failed.append(f"{len(batch)} samples from {batch[0]}: {e}")
+    here = set(os.listdir(raw))
+
+    def index(f):
+        for s in sorted(here):
+            f.write(json.dumps(dict(listed[s], sample=s), sort_keys=True) + "\n")
+    replace(os.path.join(args.dest, "index.jsonl"), index)
+    state.update(site=args.site, listed=len(listed), here=len(here), synced_at=now().isoformat())
+    save_state(args.dest, state)
+
+    for where in args.also:
+        try:
+            also(args.dest, where)
+            state.setdefault("also", {})[where] = now().isoformat()
+        except (subprocess.CalledProcessError, OSError) as e:
+            state.setdefault("also", {}).setdefault(where, None)
+            failed.append(f"{where}: {e}")
+        save_state(args.dest, state)
+    print(f"{len(listed)} listed, {got} fetched, {len(gone)} deleted, {len(here)} here")
+    for f in failed:
+        print(f, file=sys.stderr)
+    if failed or odd:
+        sys.exit(1)
+
+
+def purge_command(args):
+    if not os.path.isdir(os.path.join(args.dest, "raw")):
+        sys.exit(f"{args.dest} has no raw/: not a mirror")
+    held = lock(args.dest)  # noqa: F841
+    gone, odd = purge(args.dest)
+    tell(gone, odd)
+    if odd:
+        sys.exit(1)
+
+
+def status(args):
+    state = load_state(args.dest)
+    late = False
+    for what, at in [(args.dest, state.get("synced_at")), *state.get("also", {}).items()]:
+        old = at is None or now() - dt.datetime.fromisoformat(at) > STALE
+        late = late or old
+        print(f"{what}: " + (f"up to date at {at}" if at else "never synced") +
+              (" -- LATE: deletions are owed within a day" if old else ""))
+    if state:
+        print(f"{state['here']} samples here of {state['listed']} listed")
+    if late:
+        sys.exit(1)
+
+
+def main():
+    os.umask(0o077)  # everything written here is private
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("sync")
+    s.add_argument("--site", default=os.environ.get("OPENIPC_SITE", DEFAULT_SITE))
+    s.add_argument("--also", action="append", default=[], metavar="HOST:DIR", help="a copy to keep by ssh")
+    s.set_defaults(run=sync)
+    sub.add_parser("purge").set_defaults(run=purge_command)
+    sub.add_parser("status").set_defaults(run=status)
+    for c in sub.choices.values():
+        c.add_argument("--dest", default=DEFAULT_DEST)
+    args = p.parse_args()
+    args.run(args)
+
+
+if __name__ == "__main__":
+    main()

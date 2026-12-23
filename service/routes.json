@@ -317,6 +317,16 @@
   {
     "role": "web",
     "method": "GET",
+    "path": "/api/v1/maint/samples"
+  },
+  {
+    "role": "web",
+    "method": "POST",
+    "path": "/api/v1/maint/samples/archive"
+  },
+  {
+    "role": "web",
+    "method": "GET",
     "path": "/api/v1/club/cameras"
   },
   {

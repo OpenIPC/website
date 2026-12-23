@@ -620,6 +620,8 @@ en:
       tokens_mint: 'Make a token'
       tokens_correct: 'May also correct a report''s chip from what it shows (a device tree, a boot log)'
       tokens_corrects: 'corrects chips'
+      tokens_samples: 'Reads the training samples cameras send, and not the dumps (tools/sample-mirror)'
+      tokens_reads_samples: 'reads training samples'
       tokens_until: 'until {date}'
       tokens_used: 'last used {date}'
       tokens_unused: 'never used'
