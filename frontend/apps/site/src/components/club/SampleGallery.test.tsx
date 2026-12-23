@@ -104,3 +104,26 @@ test('the address round-trips a view, and an old #s- link still opens its sample
   expect(readHash('#s-dddddddddd').open).toBe('s-dddddddddd');
   expect(readHash('#samples?open=../x').open).toBeNull();
 });
+
+test('Back undoes what was done on the page: the sample opened, then the filter changed', async () => {
+  history.replaceState(null, '', '/club/training/#samples');
+  stub();
+  const { findByText, container } = render(<SampleGallery t={t} locale="en" />);
+  await findByText('0520P0750');
+  // A filter: one step.
+  const lpr = (await findByText('lpr_spotter', { selector: 'span[title]' })).closest('label')!;
+  fireEvent.click(lpr.querySelector('input')!);
+  expect(location.hash).toBe('#samples?model=lpr_spotter');
+  // A sample opened: another; stepping to the next replaces it.
+  fireEvent.click(await findByText('0520P0750'));
+  await waitFor(() => expect(location.hash).toBe('#samples?model=lpr_spotter&open=s-aaaaaaaaaa'));
+  fireEvent.keyDown(window, { key: 'j' });
+  await waitFor(() => expect(location.hash).toBe('#samples?model=lpr_spotter&open=s-bbbbbbbbbb'));
+  // Back: the pane closes, the filter stays.
+  history.back();
+  await waitFor(() => expect(container.querySelector('[role="dialog"]')).toBeNull());
+  expect(location.hash).toBe('#samples?model=lpr_spotter');
+  // Back again: the filter goes.
+  history.back();
+  await waitFor(() => expect(location.hash).toBe('#samples'));
+});

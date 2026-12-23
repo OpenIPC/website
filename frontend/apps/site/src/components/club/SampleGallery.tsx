@@ -224,18 +224,29 @@ export default function SampleGallery({ t, locale }: { t: BoardsT; locale: Local
     setEnhanceState(on);
     try { localStorage.setItem(ENHANCE_KEY, on ? '1' : '0'); } catch { /* private mode */ }
   };
-  const go = (f: GalleryFilter, o: string | null) => history.replaceState(null, '', writeHash(f, o));
+  // Each thing a maintainer does is a step Back undoes: a filter changed, a
+  // sample opened. Stepping from one open sample to the next replaces the
+  // step, so Back closes the pane instead of walking back through every
+  // sample seen; closing one this page opened goes Back to before it.
+  const push = (f: GalleryFilter, o: string | null) => history.pushState({ training: 'samples', open: !!o }, '', writeHash(f, o));
+  const replace = (f: GalleryFilter, o: string | null) => history.replaceState({ training: 'samples', open: !!o }, '', writeHash(f, o));
   const setFilter = (f: GalleryFilter) => {
     setFilterState(f);
     setOpenState(null);
-    go(f, null);
+    push(f, null);
   };
   const setOpen = (id: string | null) => {
+    if (id && open) replace(filter, id);
+    else if (id) push(filter, id);
+    else if ((history.state as { open?: boolean } | null)?.open) {
+      // Opened here: Back is the close, and the address follows it (popstate).
+      history.back();
+      return;
+    } else replace(filter, null);
     setOpenState(id);
-    go(filter, id);
   };
 
-  // A link followed under an open page: the address wins.
+  // Back, Forward, or a link followed under an open page: the address wins.
   useEffect(() => {
     const follow = () => {
       if (!/^#(samples|s-)/.test(location.hash)) return;
@@ -243,8 +254,9 @@ export default function SampleGallery({ t, locale }: { t: BoardsT; locale: Local
       setFilterState(h.filter);
       setOpenState(h.open);
     };
+    addEventListener('popstate', follow);
     addEventListener('hashchange', follow);
-    return () => removeEventListener('hashchange', follow);
+    return () => { removeEventListener('popstate', follow); removeEventListener('hashchange', follow); };
   }, []);
 
   const load = useCallback((f: GalleryFilter, more?: string) => {

@@ -61,18 +61,21 @@ export default function TrainingData({ locale }: { locale: Locale }) {
   useEffect(() => {
     const follow = () => setTab(/^#(samples|s-)/.test(location.hash) ? 'samples' : 'overview');
     follow();
+    // Back and Forward step between the tabs, as they do between pages.
+    addEventListener('popstate', follow);
     addEventListener('hashchange', follow);
-    return () => removeEventListener('hashchange', follow);
+    return () => { removeEventListener('popstate', follow); removeEventListener('hashchange', follow); };
   }, []);
   // A count in the overview opens the samples behind it.
   const samplesOf = (f: GalleryFilter) => {
-    history.replaceState(null, '', writeHash({ collapse: 'minute', ...f }, null));
+    history.pushState({ training: 'samples' }, '', writeHash({ collapse: 'minute', ...f }, null));
     setTab('samples');
     scrollTo({ top: 0 });
   };
   const pick = (next: 'overview' | 'samples') => {
+    if (next === tab) return;
     setTab(next);
-    history.replaceState(null, '', next === 'samples' ? '#samples' : location.pathname);
+    history.pushState({ training: next }, '', next === 'samples' ? '#samples' : location.pathname);
   };
   const reload = () => fetchOverview()
     .then((o) => setLoad({ state: 'ok', o }))
