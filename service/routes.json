@@ -427,6 +427,11 @@
   {
     "role": "web",
     "method": "GET",
+    "path": "/api/v1/club/samples/facets"
+  },
+  {
+    "role": "web",
+    "method": "GET",
     "path": "/api/v1/club/samples/{id}"
   },
   {

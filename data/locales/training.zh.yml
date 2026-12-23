@@ -116,3 +116,19 @@ zh:
       g_trigger: 保存原因
       g_found_nothing: 未发现。
       g_glyphs: 每个字符的置信度
+      g_filters: 筛选
+      g_decision: 判断
+      g_score: 阶段得分
+      g_score_min: 最低得分
+      g_score_max: 最高得分
+      g_dropped_only: 仅含被逻辑丢弃的结果
+      g_collapse: 折叠近似重复（每台摄像机每分钟一个）
+      g_enhance: 提亮夜间画面
+      g_folded: 已折叠 {n} 个近似重复
+      g_show_all: 全部 {n}
+      g_show_less: 收起
+      g_whole_frame: 整幅画面
+      g_fit: 整幅画面
+      g_zoom_hint: 点击结果即可放大。
+      g_keys: ←↑→↓ 移动 · Enter 打开 · j/k 下一个 · Esc 关闭
+      g_crop: 车牌截图

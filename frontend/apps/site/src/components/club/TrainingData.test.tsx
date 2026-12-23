@@ -74,7 +74,7 @@ test('the cameras, builds and models are shown from the counts, and nothing else
   expect(getByText('ssc378de · sc850sl')).toBeTruthy();
   expect(getByText('stalled')).toBeTruthy();
   expect(getByText('plate looks without input.box')).toBeTruthy();
-  expect(getByText('lpr_spotter', { selector: 'h3' })).toBeTruthy();
+  expect(getByText('lpr_spotter', { selector: 'h3 button' })).toBeTruthy();
   expect(getByText('22%')).toBeTruthy(); // found nothing in 2000 of 9000 stages
   // A decision's share is of every decision, not of the ones listed.
   expect(getByText('5,000 · 50%')).toBeTruthy();

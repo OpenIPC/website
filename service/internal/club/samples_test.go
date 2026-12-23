@@ -3,8 +3,9 @@ package club
 import (
 	"bytes"
 	"context"
-	"errors"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -543,7 +544,11 @@ func TestTheGalleryShowsWhatMaintainersMaySee(t *testing.T) {
 	parts := map[string][]byte{"frame.jpg": jpeg, "regions/1.jpg": jpeg}
 	var ids []string
 	for i := 0; i < 3; i++ {
-		c, out := e.upload(t, token, sampleDoc(), parts)
+		doc := sampleDoc()
+		if i == 2 { // the newest: its box dropped by the logic after the model
+			doc = strings.Replace(doc, `"score": 0.41}`, `"score": 0.41, "kept": false}`, 1)
+		}
+		c, out := e.upload(t, token, doc, parts)
 		if c != http.StatusCreated {
 			t.Fatalf("upload: %d %v", c, out)
 		}
@@ -590,6 +595,37 @@ func TestTheGalleryShowsWhatMaintainersMaySee(t *testing.T) {
 			t.Errorf("%s: %d, %d items", q, c, len(p.Items))
 		}
 	}
+	// Any of several values; decisions; dropped results; a score range.
+	for q, want := range map[string]int{"?label=cat&label=dog": 3, "?label=dog&label=bird": 0,
+		"?decision=detect:below_threshold": 3, "?decision=lpr-vote:a_vote": 0, "?dropped=1": 1,
+		"?model=fire-det&score_min=0.4&score_max=0.5": 3, "?model=fire-det&score_min=0.5": 0, "?score_min=0.5&score_max=0.6": 3} {
+		if c, p := gallery(maint, q); c != http.StatusOK || len(p.Items) != want {
+			t.Errorf("%s: %d, %d items", q, c, len(p.Items))
+		}
+	}
+	if c, _ := gallery(maint, "?score_min=2"); c != http.StatusBadRequest {
+		t.Errorf("a score of 2: %d", c)
+	}
+	// Three samples sent within a minute by one camera: one, the newest.
+	if c, p := gallery(maint, "?collapse=1"); c != http.StatusOK || len(p.Items) != 1 || p.Items[0].ID != ids[2] || p.Collapsed != 2 || p.Shown != 3 {
+		t.Errorf("collapse: %d %+v", c, p)
+	}
+	// What each value would leave, under the other filters.
+	rec := maint.do(t, "GET", "/api/v1/club/samples/facets?label=cat", nil, "")
+	var fc samples.GalleryFacets
+	if err := json.Unmarshal(rec.Body.Bytes(), &fc); rec.Code != http.StatusOK || err != nil {
+		t.Fatalf("facets: %d %s", rec.Code, rec.Body.String())
+	}
+	if fmt.Sprint(fc["label"]) != "[{cat 3} {fire 3}]" || fmt.Sprint(fc["model"]) != "[{catdog 3} {fire-det 3}]" ||
+		fmt.Sprint(fc["decision"]) != "[{detect:below_threshold 3}]" || fmt.Sprint(fc["light"]) != "[{night 3}]" {
+		t.Errorf("facets: %v", fc)
+	}
+	if c := owner.do(t, "GET", "/api/v1/club/samples/facets", nil, "").Code; c == http.StatusOK {
+		t.Errorf("facets for a non-maintainer")
+	}
+	if it := p.Items[0]; it.TriggerModel != "fire-det" || it.Decision != "detect:below_threshold" || it.TopScore == nil || *it.TopScore != 0.41 {
+		t.Errorf("the card's trigger: %+v", it)
+	}
 	page, err := st.Gallery(context.Background(), samples.GalleryFilter{}, 2)
 	if err != nil || len(page.Items) != 2 || page.Next == "" {
 		t.Fatalf("page 1: %+v %v", page, err)
@@ -603,7 +639,7 @@ func TestTheGalleryShowsWhatMaintainersMaySee(t *testing.T) {
 	}
 
 	// One sample whole, and its pictures.
-	rec := maint.do(t, "GET", "/api/v1/club/samples/"+ids[0], nil, "")
+	rec = maint.do(t, "GET", "/api/v1/club/samples/"+ids[0], nil, "")
 	var one samples.GallerySample
 	if err := json.Unmarshal(rec.Body.Bytes(), &one); rec.Code != http.StatusOK || err != nil || len(one.Doc) == 0 ||
 		strings.Join(one.Files, ",") != "frame.jpg,regions/1.jpg" {

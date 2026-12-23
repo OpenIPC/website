@@ -120,11 +120,57 @@ export interface GalleryItem {
   boxes: GalleryBox[];
   models: string[];
   regions: number;
+  /** The stage the sample was kept for: its model, decision and best score. */
+  trigger_model?: string;
+  decision?: string;
+  top_score?: number;
+  /** A plate look: the crop the reader read (regions/<n>.jpg), its read and confidence. */
+  crop?: string;
   text?: string;
   text_conf?: number;
 }
-export interface GalleryPage { items: GalleryItem[]; next?: string; shown: number; hidden: number }
-export interface GalleryFilter { model?: string; why?: string; light?: string; label?: string; camera?: string; build?: string; before?: string }
+export interface GalleryPage { items: GalleryItem[]; next?: string; shown: number; hidden: number; collapsed: number }
+/** Each list is any of its values. */
+export interface GalleryFilter {
+  model?: string[]; label?: string[]; decision?: string[]; why?: string[]; light?: string[]; camera?: string[]; build?: string[];
+  score_min?: number; score_max?: number; dropped?: boolean; collapse?: boolean; before?: string;
+}
+export const FACETS = ['model', 'label', 'decision', 'why', 'light', 'camera', 'build'] as const;
+export type Facet = (typeof FACETS)[number];
+export type GalleryFacets = Record<Facet, Count[]>;
+
+/** A filter as query parameters, the service's and the address's alike. */
+export function filterParams(f: GalleryFilter): URLSearchParams {
+  const q = new URLSearchParams();
+  for (const k of FACETS) for (const v of f[k] ?? []) q.append(k, v);
+  if (f.score_min !== undefined) q.set('score_min', String(f.score_min));
+  if (f.score_max !== undefined) q.set('score_max', String(f.score_max));
+  if (f.dropped) q.set('dropped', '1');
+  if (f.collapse) q.set('collapse', '1');
+  if (f.before) q.set('before', f.before);
+  return q;
+}
+
+/** A filter from the address: near-duplicates are folded unless it says collapse=0. */
+export function parseFilter(q: URLSearchParams): GalleryFilter {
+  const f: GalleryFilter = {};
+  for (const k of FACETS) {
+    const v = q.getAll(k).filter(Boolean);
+    if (v.length) f[k] = v;
+  }
+  const num = (k: string) => {
+    const v = q.get(k);
+    const n = v === null || v === '' ? NaN : Number(v);
+    return Number.isFinite(n) && n >= 0 && n <= 1 ? n : undefined;
+  };
+  const lo = num('score_min');
+  const hi = num('score_max');
+  if (lo !== undefined) f.score_min = lo;
+  if (hi !== undefined) f.score_max = hi;
+  if (q.get('dropped') === '1') f.dropped = true;
+  f.collapse = q.get('collapse') !== '0';
+  return f;
+}
 
 /** A stage of a sample's document, as much of it as the gallery draws. */
 export interface SampleStage {
@@ -149,8 +195,12 @@ export interface SampleDoc {
 export interface GallerySample extends GalleryItem { doc: SampleDoc; files: string[] }
 
 export const fetchGallery = (f: GalleryFilter) => {
-  const q = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]);
+  const q = filterParams(f);
   return call<GalleryPage>(`/api/v1/club/samples/gallery${q.size ? `?${q}` : ''}`);
+};
+export const fetchFacets = (f: GalleryFilter) => {
+  const q = filterParams({ ...f, before: undefined });
+  return call<GalleryFacets>(`/api/v1/club/samples/facets${q.size ? `?${q}` : ''}`);
 };
 export const fetchSample = (id: string) => call<GallerySample>(`/api/v1/club/samples/${encodeURIComponent(id)}`);
 export const sampleFile = (id: string, name: string) => `/api/v1/club/samples/${encodeURIComponent(id)}/files/${name}`;

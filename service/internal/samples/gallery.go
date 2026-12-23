@@ -33,14 +33,23 @@ func (s *Store) showFrom() time.Time {
 	return ShowFrom
 }
 
-// GalleryFilter narrows the gallery; an empty field is any.
+// GalleryFilter narrows the gallery. Each list is any of its values; an
+// empty one is any at all.
 type GalleryFilter struct {
-	Model  string // a model's name that ran on the sample
-	Why    string // the trigger
-	Light  string
-	Label  string // a label some result has
-	Camera string
-	Build  string // device.majestic, exactly
+	Model    []string // a model's name that ran on the sample
+	Label    []string // a label some result has
+	Why      []string // the trigger
+	Light    []string
+	Camera   []string
+	Build    []string // device.majestic, exactly
+	Decision []string // what the logic after a model decided: "lpr-vote:not_a_vote:whole_unsure"
+	// A stage's top score in [ScoreMin, ScoreMax] -- of the Model's stages
+	// when Model is given.
+	ScoreMin, ScoreMax *float64
+	Dropped            bool // some result the logic after its model dropped
+	// Collapse keeps one sample a camera sent in a minute, the newest:
+	// a parked car or a snowy yard sends the same picture over and over.
+	Collapse bool
 	// Before is the cursor: the next page starts after this sample.
 	Before string
 }
@@ -56,7 +65,7 @@ type GalleryBox struct {
 	Kept  *bool     `json:"kept,omitempty"`
 }
 
-// GalleryItem is one sample's card: its frame and what was found on it.
+// GalleryItem is one sample's card.
 type GalleryItem struct {
 	ID         string       `json:"id"`
 	Camera     string       `json:"camera"`
@@ -70,15 +79,23 @@ type GalleryItem struct {
 	Boxes      []GalleryBox `json:"boxes"` // on the frame
 	Models     []string     `json:"models"`
 	Regions    int          `json:"regions"`
-	Text       string       `json:"text,omitempty"` // a text model's read, the first
-	TextConf   *float64     `json:"text_conf,omitempty"`
+	// The stage it was kept for: its model, what the logic after it
+	// decided, and its best score.
+	TriggerModel string   `json:"trigger_model,omitempty"`
+	Decision     string   `json:"decision,omitempty"`
+	TopScore     *float64 `json:"top_score,omitempty"`
+	// A plate's look: the crop a text model read, its read and how sure.
+	Crop     string   `json:"crop,omitempty"`
+	Text     string   `json:"text,omitempty"`
+	TextConf *float64 `json:"text_conf,omitempty"`
 }
 
 type GalleryPage struct {
-	Items  []GalleryItem `json:"items"`
-	Next   string        `json:"next,omitempty"`
-	Shown  int64         `json:"shown"`  // matching the filter, in all
-	Hidden int64         `json:"hidden"` // matching it but not shown
+	Items     []GalleryItem `json:"items"`
+	Next      string        `json:"next,omitempty"`
+	Shown     int64         `json:"shown"`     // matching the filter, in all
+	Hidden    int64         `json:"hidden"`    // matching it but not shown
+	Collapsed int64         `json:"collapsed"` // of Shown, folded into a newer one (Collapse)
 }
 
 // The parts of a document the gallery reads, tolerant of anything else.
@@ -91,7 +108,9 @@ type galleryDoc struct {
 		Output string                `json:"output"`
 		Input  struct{ File string } `json:"input"`
 		Result []json.RawMessage     `json:"result"`
+		Logic  *Logic                `json:"logic"`
 	} `json:"stages"`
+	Trigger Trigger `json:"trigger"`
 }
 
 type galleryResult struct {
@@ -154,13 +173,28 @@ func itemOf(id, camera string, at time.Time, why, light, build string, raw []byt
 		if st.Input.File != "" {
 			it.Regions++
 		}
+		trigger := st.ID != "" && st.ID == d.Trigger.Stage
+		if trigger {
+			it.TriggerModel = st.Model.Name
+			if st.Logic != nil {
+				it.Decision = st.Logic.Name + ":" + st.Logic.Decision
+			}
+		}
 		for _, raw := range st.Result {
 			var r galleryResult
 			if json.Unmarshal(raw, &r) != nil {
 				continue
 			}
+			score := r.Score
+			if score == nil {
+				score = r.Conf
+			}
+			if trigger && score != nil && (it.TopScore == nil || *score > *it.TopScore) {
+				v := *score
+				it.TopScore = &v
+			}
 			if st.Output == "text" && it.Text == "" && r.Text != "" {
-				it.Text, it.TextConf = r.Text, r.Conf
+				it.Text, it.TextConf, it.Crop = r.Text, r.Conf, st.Input.File
 			}
 			// On the frame: a stage on the whole picture, not a region.
 			if st.Input.File == "" && st.Parent == nil {
@@ -173,14 +207,55 @@ func itemOf(id, camera string, at time.Time, why, light, build string, raw []byt
 	return it
 }
 
-const galleryWhere = `FROM samples x JOIN sample_cameras c ON c.id = x.camera_id
-	WHERE ($1 = '' OR EXISTS (SELECT 1 FROM sample_stages t JOIN sample_models m ON m.key = t.model_key
-	                         WHERE t.sample_id = x.id AND m.name = $1))
-	  AND ($2 = '' OR x.why = $2)
-	  AND ($3 = '' OR x.light = $3)
-	  AND ($4 = '' OR jsonb_path_exists(x.doc, '$.stages[*].result[*] ? (@.label == $l)', jsonb_build_object('l', $4::text)))
-	  AND ($5 = '' OR x.camera_id = $5)
-	  AND ($6 = '' OR coalesce(x.doc->'device'->>'majestic', '') = $6)`
+// galleryQuery is the conditions of a filter as SQL over samples x joined
+// to sample_cameras c, and their arguments, numbered from base. skip
+// leaves one facet out, for that facet's own counts.
+func galleryQuery(f GalleryFilter, from time.Time, skip string) (string, []any) {
+	conds := []string{"(x.received_at >= $1 OR c.shown_all)"}
+	args := []any{from}
+	arg := func(v any) string {
+		args = append(args, v)
+		return fmt.Sprintf("$%d", len(args))
+	}
+	if len(f.Model) > 0 && skip != "model" {
+		conds = append(conds, `EXISTS (SELECT 1 FROM sample_stages t JOIN sample_models m ON m.key = t.model_key
+			WHERE t.sample_id = x.id AND m.name = ANY(`+arg(f.Model)+`::text[]))`)
+	}
+	if len(f.Label) > 0 && skip != "label" {
+		conds = append(conds, `jsonb_path_exists(x.doc, '$.stages[*].result[*].label ? (@ == $l[*])', jsonb_build_object('l', to_jsonb(`+arg(f.Label)+`::text[])))`)
+	}
+	for _, c := range []struct {
+		name, col string
+		vals      []string
+	}{{"why", "x.why", f.Why}, {"light", "x.light", f.Light}, {"camera", "x.camera_id", f.Camera},
+		{"build", "coalesce(x.doc->'device'->>'majestic', '')", f.Build}} {
+		if len(c.vals) > 0 && skip != c.name {
+			conds = append(conds, c.col+" = ANY("+arg(c.vals)+"::text[])")
+		}
+	}
+	if len(f.Decision) > 0 && skip != "decision" {
+		conds = append(conds, `EXISTS (SELECT 1 FROM sample_stages t WHERE t.sample_id = x.id
+			AND t.logic_name || ':' || t.decision = ANY(`+arg(f.Decision)+`::text[]))`)
+	}
+	if (f.ScoreMin != nil || f.ScoreMax != nil) && skip != "score" {
+		q := `EXISTS (SELECT 1 FROM sample_stages t JOIN sample_models m ON m.key = t.model_key
+			WHERE t.sample_id = x.id AND t.top_score IS NOT NULL`
+		if len(f.Model) > 0 {
+			q += ` AND m.name = ANY(` + arg(f.Model) + `::text[])`
+		}
+		if f.ScoreMin != nil {
+			q += ` AND t.top_score >= ` + arg(*f.ScoreMin)
+		}
+		if f.ScoreMax != nil {
+			q += ` AND t.top_score <= ` + arg(*f.ScoreMax)
+		}
+		conds = append(conds, q+`)`)
+	}
+	if f.Dropped && skip != "dropped" {
+		conds = append(conds, `jsonb_path_exists(x.doc, '$.stages[*].result[*] ? (@.kept == false)')`)
+	}
+	return "FROM samples x JOIN sample_cameras c ON c.id = x.camera_id WHERE " + strings.Join(conds, " AND "), args
+}
 
 // Gallery is a page of the samples maintainers may see, newest first.
 func (s *Store) Gallery(ctx context.Context, f GalleryFilter, limit int) (*GalleryPage, error) {
@@ -188,14 +263,25 @@ func (s *Store) Gallery(ctx context.Context, f GalleryFilter, limit int) (*Galle
 		limit = 48
 	}
 	from := s.showFrom()
-	args := []any{f.Model, f.Why, f.Light, f.Label, f.Camera, f.Build, from}
 	p := &GalleryPage{Items: []GalleryItem{}}
-	if err := s.DB.QueryRow(ctx, `SELECT count(*) FILTER (WHERE x.received_at >= $7 OR c.shown_all),
-			count(*) FILTER (WHERE NOT (x.received_at >= $7 OR c.shown_all)) `+galleryWhere, args...).Scan(&p.Shown, &p.Hidden); err != nil {
+
+	// Hidden: what the filter matches among the samples not shown.
+	where, args := galleryQuery(f, from, "")
+	hidden := strings.Replace(where, "(x.received_at >= $1 OR c.shown_all)", "NOT (x.received_at >= $1 OR c.shown_all)", 1)
+	if err := s.DB.QueryRow(ctx, `SELECT count(*), count(DISTINCT (x.camera_id, date_trunc('minute', x.received_at))) `+where, args...).
+		Scan(&p.Shown, &p.Collapsed); err != nil {
 		return nil, err
 	}
-	q := `SELECT x.id, x.camera_id, x.received_at, x.why, x.light, coalesce(x.doc->'device'->>'majestic', ''), x.doc ` +
-		galleryWhere + ` AND (x.received_at >= $7 OR c.shown_all)`
+	if f.Collapse {
+		p.Collapsed = p.Shown - p.Collapsed
+	} else {
+		p.Collapsed = 0
+	}
+	if err := s.DB.QueryRow(ctx, `SELECT count(*) `+hidden, args...).Scan(&p.Hidden); err != nil {
+		return nil, err
+	}
+
+	cond := ""
 	if f.Before != "" {
 		at, id, ok := strings.Cut(f.Before, "_")
 		t, err := time.Parse(time.RFC3339Nano, at)
@@ -203,9 +289,16 @@ func (s *Store) Gallery(ctx context.Context, f GalleryFilter, limit int) (*Galle
 			return nil, fmt.Errorf("before: a cursor this gallery gave")
 		}
 		args = append(args, t, id)
-		q += ` AND (x.received_at, x.id) < ($8, $9)`
+		cond = fmt.Sprintf(" AND (x.received_at, x.id) < ($%d, $%d)", len(args)-1, len(args))
 	}
-	q += fmt.Sprintf(` ORDER BY x.received_at DESC, x.id DESC LIMIT %d`, limit+1)
+	cols := `x.id, x.camera_id, x.received_at, x.why, x.light, coalesce(x.doc->'device'->>'majestic', '') AS build, x.doc`
+	q := `SELECT ` + cols + ` ` + where + cond + fmt.Sprintf(` ORDER BY x.received_at DESC, x.id DESC LIMIT %d`, limit+1)
+	if f.Collapse {
+		q = `SELECT id, camera_id, received_at, why, light, build, doc FROM (
+			SELECT DISTINCT ON (x.camera_id, date_trunc('minute', x.received_at)) ` + cols + ` ` + where + cond + `
+			ORDER BY x.camera_id, date_trunc('minute', x.received_at), x.received_at DESC, x.id DESC) one
+			ORDER BY received_at DESC, id DESC` + fmt.Sprintf(` LIMIT %d`, limit+1)
+	}
 	rows, err := s.DB.Query(ctx, q, args...)
 	if err := collect(rows, err, func(r pgx.Rows) error {
 		var id, camera, why, light, build string
@@ -225,6 +318,54 @@ func (s *Store) Gallery(ctx context.Context, f GalleryFilter, limit int) (*Galle
 		p.Next = last.ReceivedAt.UTC().Format(time.RFC3339Nano) + "_" + last.ID
 	}
 	return p, nil
+}
+
+// GalleryFacets is, for each filter, how many shown samples each of its
+// values has under the other filters: what picking it would leave.
+type GalleryFacets map[string][]Count
+
+// galleryFacets are the facets and how each one's values are read: a
+// column, or a join that gives a sample one row per value.
+var galleryFacets = []struct{ name, join, value string }{
+	{"model", `JOIN sample_stages t ON t.sample_id = x.id JOIN sample_models m ON m.key = t.model_key`, `m.name`},
+	{"label", `CROSS JOIN LATERAL (SELECT DISTINCT r->>'label' AS v
+		FROM jsonb_array_elements(CASE WHEN jsonb_typeof(x.doc->'stages') = 'array' THEN x.doc->'stages' ELSE '[]' END) st,
+			jsonb_array_elements(CASE WHEN jsonb_typeof(st->'result') = 'array' THEN st->'result' ELSE '[]' END) r
+		WHERE jsonb_typeof(r) = 'object' AND st->>'output' <> 'text' AND coalesce(r->>'label', '') <> '') l`, `l.v`},
+	{"decision", `JOIN sample_stages t ON t.sample_id = x.id AND t.logic_name <> ''`, `t.logic_name || ':' || t.decision`},
+	{"why", ``, `x.why`},
+	{"light", ``, `x.light`},
+	{"camera", ``, `x.camera_id`},
+	{"build", ``, `coalesce(x.doc->'device'->>'majestic', '')`},
+}
+
+// Facets counts each filter's values under the others.
+func (s *Store) Facets(ctx context.Context, f GalleryFilter) (GalleryFacets, error) {
+	out := GalleryFacets{}
+	from := s.showFrom()
+	for _, fc := range galleryFacets {
+		where, args := galleryQuery(f, from, fc.name)
+		// The join goes between FROM's tables and WHERE.
+		q := strings.Replace(where, " WHERE ", " "+fc.join+" WHERE ", 1)
+		rows, err := s.DB.Query(ctx, `SELECT `+fc.value+`, count(DISTINCT x.id) `+q+` GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 40`, args...)
+		list := []Count{}
+		if err := collect(rows, err, func(r pgx.Rows) error {
+			var c Count
+			var v *string
+			if err := r.Scan(&v, &c.N); err != nil {
+				return err
+			}
+			if v != nil {
+				c.Key = *v
+				list = append(list, c)
+			}
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+		out[fc.name] = list
+	}
+	return out, nil
 }
 
 // GallerySample is one sample whole, for a maintainer: its document as it

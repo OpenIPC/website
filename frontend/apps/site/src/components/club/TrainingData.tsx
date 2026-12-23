@@ -16,9 +16,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { useBoardsTranslations, type BoardsT } from '../../lib/boards-i18n';
 import type { Locale } from '../../lib/i18n';
 import { ClubError, fetchMe, type Member } from '../../lib/club';
-import { fetchOverview, type Count, type Flag, type Overview, type OverviewModel } from '../../lib/samples';
+import { fetchOverview, type Count, type Flag, type GalleryFilter, type Overview, type OverviewModel } from '../../lib/samples';
 import { Forbidden } from './parts';
-import SampleGallery from './SampleGallery';
+import SampleGallery, { writeHash } from './SampleGallery';
 
 type Load = { state: 'loading' } | { state: 'ok'; o: Overview } | { state: 'forbidden' } | { state: 'error' };
 
@@ -64,6 +64,12 @@ export default function TrainingData({ locale }: { locale: Locale }) {
     addEventListener('hashchange', follow);
     return () => removeEventListener('hashchange', follow);
   }, []);
+  // A count in the overview opens the samples behind it.
+  const samplesOf = (f: GalleryFilter) => {
+    history.replaceState(null, '', writeHash({ collapse: true, ...f }, null));
+    setTab('samples');
+    scrollTo({ top: 0 });
+  };
   const pick = (next: 'overview' | 'samples') => {
     setTab(next);
     history.replaceState(null, '', next === 'samples' ? '#samples' : location.pathname);
@@ -93,7 +99,7 @@ export default function TrainingData({ locale }: { locale: Locale }) {
     return (
       <>
         {tabs}
-        <div class="mt-6"><SampleGallery o={o} t={t} locale={locale} /></div>
+        <div class="mt-6"><SampleGallery t={t} locale={locale} /></div>
       </>
     );
   }
@@ -104,19 +110,21 @@ export default function TrainingData({ locale }: { locale: Locale }) {
       <Flags flags={o.flags} t={t} />
       <Tiles o={o} t={t} />
       <Flow o={o} t={t} />
-      <Cameras o={o} t={t} locale={locale} now={now} />
-      <Builds o={o} t={t} locale={locale} now={now} />
+      <Cameras o={o} t={t} locale={locale} now={now} open={samplesOf} />
+      <Builds o={o} t={t} locale={locale} now={now} open={samplesOf} />
       <section class="grid min-w-0 gap-3" aria-labelledby="training-models">
         <h2 id="training-models" class="m-0 text-h3 font-semibold">{t('training.models_title')}</h2>
         <p class="m-0 max-w-[70ch] text-body-secondary">{t('training.models_lede')}</p>
         {o.models.length === 0 && <p class="m-0 text-body-secondary">{t('training.none')}</p>}
         <div class="grid min-w-0 gap-4 lg:grid-cols-2">
-          {o.models.map((m) => <Model key={m.name} m={m} t={t} />)}
+          {o.models.map((m) => <Model key={m.name} m={m} t={t} open={samplesOf} />)}
         </div>
       </section>
       <section class="grid min-w-0 gap-4 md:grid-cols-2" aria-label={t('training.mix_title')}>
-        <Bars title={t('training.triggers_title')} items={o.triggers} label={(k) => t(`training.why_${k}`, { fallback: k })} />
-        <Bars title={t('training.light_title')} items={o.light} label={(k) => t(`training.light_${k}`, { fallback: k })} />
+        <Bars title={t('training.triggers_title')} items={o.triggers} label={(k) => t(`training.why_${k}`, { fallback: k })}
+          onPick={(k) => samplesOf({ why: [k] })} />
+        <Bars title={t('training.light_title')} items={o.light} label={(k) => t(`training.light_${k}`, { fallback: k })}
+          onPick={(k) => samplesOf({ light: [k] })} />
       </section>
       <p class="m-0 text-[12px] text-body-secondary">{t('training.privacy')}</p>
     </div>
@@ -219,7 +227,7 @@ function Flow({ o, t }: { o: Overview; t: BoardsT }) {
   );
 }
 
-function Cameras({ o, t, locale, now }: { o: Overview; t: BoardsT; locale: Locale; now: number }) {
+function Cameras({ o, t, locale, now, open }: { o: Overview; t: BoardsT; locale: Locale; now: number; open: (f: GalleryFilter) => void }) {
   const stalled = new Set(o.flags.filter((f) => f.kind === 'camera_stalled').map((f) => f.subject));
   return (
     <section class="grid min-w-0 gap-3" aria-labelledby="training-cameras">
@@ -245,7 +253,8 @@ function Cameras({ o, t, locale, now }: { o: Overview; t: BoardsT; locale: Local
                 return (
                   <tr key={c.id} class="border-b border-hairline align-top">
                     <td class="py-2 pe-3 whitespace-nowrap">
-                      <span class="font-mono">{c.id}</span>
+                      <button type="button" class="cursor-pointer bg-transparent p-0 font-mono text-brand-blue underline-offset-2 hover:underline"
+                        onClick={() => open({ camera: [c.id] })}>{c.id}</button>
                       <span class={`ms-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${state === 'sending' ? 'bg-[#e3f4ea] text-[#1f6b43]' : state === 'stalled' ? LEVEL_TONE.warning : LEVEL_TONE.info}`}>
                         {t(`training.state_${state}`)}
                       </span>
@@ -267,7 +276,7 @@ function Cameras({ o, t, locale, now }: { o: Overview; t: BoardsT; locale: Local
   );
 }
 
-function Builds({ o, t, locale, now }: { o: Overview; t: BoardsT; locale: Locale; now: number }) {
+function Builds({ o, t, locale, now, open }: { o: Overview; t: BoardsT; locale: Locale; now: number; open: (f: GalleryFilter) => void }) {
   return (
     <section class="grid min-w-0 gap-3" aria-labelledby="training-builds">
       <h2 id="training-builds" class="m-0 text-h3 font-semibold">{t('training.builds_title')}</h2>
@@ -286,7 +295,11 @@ function Builds({ o, t, locale, now }: { o: Overview; t: BoardsT; locale: Locale
             <tbody>
               {o.builds.map((b) => (
                 <tr key={b.build} class="border-b border-hairline align-top">
-                  <td class="py-2 pe-3 font-mono text-[13px] whitespace-nowrap">{b.build || '—'}</td>
+                  <td class="py-2 pe-3 font-mono text-[13px] whitespace-nowrap">
+                    {b.build
+                      ? <button type="button" class="cursor-pointer bg-transparent p-0 font-mono text-brand-blue underline-offset-2 hover:underline" onClick={() => open({ build: [b.build] })}>{b.build}</button>
+                      : '—'}
+                  </td>
                   <td class="py-2 pe-3 text-right tabular-nums">{b.samples.toLocaleString()}</td>
                   <td class="py-2 pe-3 text-right tabular-nums">{b.cameras}</td>
                   <td class="py-2 pe-3 whitespace-nowrap">{ago(locale, b.last, now)}</td>
@@ -318,12 +331,14 @@ function Histogram({ values, label }: { values: number[]; label: string }) {
   );
 }
 
-function Model({ m, t }: { m: OverviewModel; t: BoardsT }) {
+function Model({ m, t, open }: { m: OverviewModel; t: BoardsT; open: (f: GalleryFilter) => void }) {
   const light = m.day + m.night;
   return (
     <article class="grid min-w-0 gap-3 rounded-lg border border-hairline p-4">
       <header class="flex flex-wrap items-baseline gap-2">
-        <h3 class="m-0 font-mono text-[16px] font-semibold">{m.name}</h3>
+        <h3 class="m-0 font-mono text-[16px] font-semibold">
+          <button type="button" class="cursor-pointer bg-transparent p-0 font-mono text-brand-blue underline-offset-2 hover:underline" onClick={() => open({ model: [m.name] })}>{m.name}</button>
+        </h3>
         <span class="text-[13px] text-body-secondary">{m.output} · {t('training.revs', { revs: m.revs.join(', ') })}</span>
       </header>
       <dl class="m-0 grid grid-cols-3 gap-2 text-[13px]">
@@ -332,9 +347,11 @@ function Model({ m, t }: { m: OverviewModel; t: BoardsT }) {
         <div><dt class="text-body-secondary">{t('training.m_night')}</dt><dd class="m-0 font-semibold tabular-nums">{light ? pct(m.night / light) : '—'}</dd></div>
       </dl>
       <Histogram values={m.scores} label={t('training.m_scores')} />
-      {m.labels.length > 0 && <Bars title={t('training.m_labels')} items={m.labels} total={m.labels_all} small />}
+      {m.labels.length > 0 && <Bars title={t('training.m_labels')} items={m.labels} total={m.labels_all} small
+        onPick={(k) => open({ model: [m.name], label: [k] })} />}
       {m.sizes && m.sizes.some((s) => s.n > 0) && <Bars title={t('training.m_sizes')} items={m.sizes} small keep />}
-      {m.decisions.length > 0 && <Bars title={t('training.m_decisions')} items={m.decisions} total={m.decisions_all} small />}
+      {m.decisions.length > 0 && <Bars title={t('training.m_decisions')} items={m.decisions} total={m.decisions_all} small
+        onPick={(k) => open({ model: [m.name], decision: [k] })} />}
     </article>
   );
 }
@@ -343,8 +360,9 @@ function Model({ m, t }: { m: OverviewModel; t: BoardsT }) {
  * Counts as bars, biggest first unless `keep` holds their order (size
  * buckets). Shares are of `total` when the list is only the biggest of more.
  */
-function Bars({ title, items, total: all, label = (k) => k, small = false, keep = false }:
-  { title: string; items: Count[]; total?: number; label?: (k: string) => string; small?: boolean; keep?: boolean }) {
+function Bars({ title, items, total: all, label = (k) => k, small = false, keep = false, onPick }: {
+  title: string; items: Count[]; total?: number; label?: (k: string) => string; small?: boolean; keep?: boolean; onPick?: (k: string) => void;
+}) {
   const list = keep ? items : [...items].sort((a, b) => b.n - a.n);
   const total = all || list.reduce((a, c) => a + c.n, 0) || 1;
   const peak = Math.max(1, ...list.map((c) => c.n));
@@ -354,7 +372,10 @@ function Bars({ title, items, total: all, label = (k) => k, small = false, keep 
       {list.length === 0 && <span class="text-[13px] text-body-secondary">—</span>}
       {list.map((c) => (
         <div key={c.key} class="grid min-w-0 grid-cols-[minmax(0,12rem)_1fr_auto] items-center gap-2 text-[13px]">
-          <span class="truncate font-mono" title={label(c.key)}>{label(c.key)}</span>
+          {onPick
+            ? <button type="button" class="cursor-pointer truncate bg-transparent p-0 text-left font-mono text-brand-blue underline-offset-2 hover:underline" title={label(c.key)}
+              onClick={() => onPick(c.key)}>{label(c.key)}</button>
+            : <span class="truncate font-mono" title={label(c.key)}>{label(c.key)}</span>}
           <span class="h-2 rounded-sm bg-surface-alt"><span class="block h-2 rounded-sm bg-brand-blue/70" style={{ width: `${(c.n / peak) * 100}%` }} /></span>
           <span class="text-body-secondary tabular-nums">{c.n.toLocaleString()} · {pct(c.n / total)}</span>
         </div>

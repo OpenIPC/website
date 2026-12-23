@@ -100,7 +100,7 @@ en:
       g_any: Any
       g_clear: Clear
       g_count: '{shown} samples'
-      g_hidden: "{hidden} older ones hidden until their camera's owner agrees"
+      g_hidden: '{hidden} older ones hidden until their camera''s owner agrees'
       g_empty: No sample matches.
       g_open: Open sample {id}
       g_no_frame: No frame was sent
@@ -116,3 +116,19 @@ en:
       g_trigger: why kept
       g_found_nothing: Found nothing.
       g_glyphs: How sure of each glyph
+      g_filters: Filters
+      g_decision: Decision
+      g_score: Score of a stage
+      g_score_min: Lowest score
+      g_score_max: Highest score
+      g_dropped_only: Only with results the logic dropped
+      g_collapse: Fold near-duplicates (one a camera a minute)
+      g_enhance: Brighten night pictures
+      g_folded: '{n} near-duplicates folded'
+      g_show_all: All {n}
+      g_show_less: Fewer
+      g_whole_frame: whole frame
+      g_fit: Whole picture
+      g_zoom_hint: Pick a result to zoom to it.
+      g_keys: ←↑→↓ move · Enter open · j/k next · Esc close
+      g_crop: The plate crop
