@@ -940,6 +940,7 @@
       "g_keys": "←↑→↓ move · Enter open · j/k next · Esc close",
       "g_label": "Label",
       "g_light": "Light",
+      "g_mask": "mask",
       "g_model": "Model",
       "g_more": "Show more",
       "g_next": "Next sample",

@@ -115,6 +115,7 @@ en:
       g_on: on {stage} item {item}
       g_trigger: why kept
       g_found_nothing: Found nothing.
+      g_mask: mask
       g_glyphs: How sure of each glyph
       g_filters: Filters
       g_decision: Decision

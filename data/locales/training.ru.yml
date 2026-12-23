@@ -115,6 +115,7 @@ ru:
       g_on: на {stage}, объект {item}
       g_trigger: причина сохранения
       g_found_nothing: Ничего не найдено.
+      g_mask: маска
       g_glyphs: Уверенность в каждом символе
       g_filters: Фильтры
       g_decision: Решение

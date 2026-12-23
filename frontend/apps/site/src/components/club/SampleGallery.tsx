@@ -145,10 +145,13 @@ function Crop(props: {
 }) {
   const [size, setSize] = useState<[number, number] | null>(null);
   const [zoom, setZoom] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     setSize(null);
     setZoom(null);
+    setFailed(false);
     const im = new Image();
+    im.onerror = () => setFailed(true);
     im.onload = () => {
       const w = im.naturalWidth;
       const h = im.naturalHeight;
@@ -159,6 +162,9 @@ function Crop(props: {
     };
     im.src = props.src;
   }, [props.src]);
+  if (failed) {
+    return <div class="grid h-24 place-items-center rounded-md bg-surface-alt px-2 text-center text-[12px] text-body-secondary">{props.alt}</div>;
+  }
   if (!size) return <div class="h-24 animate-pulse rounded-md bg-surface-alt" />;
   const z = zoom !== null ? props.marks[zoom] : undefined;
   // A plate crop is a few dozen pixels: shown large and unsmoothed, it can be read.
@@ -227,22 +233,28 @@ export default function SampleGallery({ t, locale }: { t: BoardsT; locale: Local
   // Each thing a maintainer does is a step Back undoes: a filter changed, a
   // sample opened. Stepping from one open sample to the next replaces the
   // step, so Back closes the pane instead of walking back through every
-  // sample seen; closing one this page opened goes Back to before it.
-  const push = (f: GalleryFilter, o: string | null) => history.pushState({ training: 'samples', open: !!o }, '', writeHash(f, o));
-  const replace = (f: GalleryFilter, o: string | null) => history.replaceState({ training: 'samples', open: !!o }, '', writeHash(f, o));
+  // sample seen; closing one this page opened goes Back to before it. A
+  // sample came to by a link has nothing of this page's before it, so
+  // closing that one stays: `opened` says which entry is which, and a step
+  // keeps what the entry it replaces said.
+  const opened = () => !!(history.state as { opened?: boolean } | null)?.opened;
+  const push = (f: GalleryFilter, o: string | null) => history.pushState({ training: 'samples', opened: !!o }, '', writeHash(f, o));
+  const replace = (f: GalleryFilter, o: string | null, mark: boolean) =>
+    history.replaceState({ training: 'samples', opened: mark }, '', writeHash(f, o));
   const setFilter = (f: GalleryFilter) => {
     setFilterState(f);
     setOpenState(null);
     push(f, null);
   };
   const setOpen = (id: string | null) => {
-    if (id && open) replace(filter, id);
+    pendingNext.current = false;
+    if (id && open) replace(filter, id, opened());
     else if (id) push(filter, id);
-    else if ((history.state as { open?: boolean } | null)?.open) {
+    else if (opened()) {
       // Opened here: Back is the close, and the address follows it (popstate).
       history.back();
       return;
-    } else replace(filter, null);
+    } else replace(filter, null, false);
     setOpenState(id);
   };
 
@@ -251,6 +263,7 @@ export default function SampleGallery({ t, locale }: { t: BoardsT; locale: Local
     const follow = () => {
       if (!/^#(samples|s-)/.test(location.hash)) return;
       const h = readHash(location.hash);
+      pendingNext.current = false;
       setFilterState(h.filter);
       setOpenState(h.open);
     };
@@ -270,11 +283,16 @@ export default function SampleGallery({ t, locale }: { t: BoardsT; locale: Local
         setPage({ next: p.next, shown: p.shown, hidden: p.hidden, collapsed: p.collapsed });
         if (!more) setSelected(-1);
       })
-      .catch(() => { if (n === seq.current) setError(true); })
+      .catch(() => {
+        if (n !== seq.current) return;
+        setError(true);
+        pendingNext.current = false;
+      })
       .finally(() => { if (n === seq.current) setLoading(false); });
   }, []);
   const key = filterParams(filter).toString();
   useEffect(() => {
+    pendingNext.current = false;
     load(filter);
     let live = true;
     fetchFacets(filter).then((fc) => { if (live) setFacets(fc); }).catch(() => {});
@@ -282,7 +300,11 @@ export default function SampleGallery({ t, locale }: { t: BoardsT; locale: Local
   }, [key]);
 
   // More as the end of the grid comes near.
-  const more = () => { if (!loading && page?.next) load(filter, page.next); };
+  const more = () => {
+    if (loading || !page?.next) return false;
+    load(filter, page.next);
+    return true;
+  };
   useEffect(() => {
     const el = sentinel.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -297,9 +319,8 @@ export default function SampleGallery({ t, locale }: { t: BoardsT; locale: Local
     if (i >= 0 && i < items.length) {
       setOpen(items[i].id);
       setSelected(i);
-    } else if (d > 0 && page?.next) {
+    } else if (d > 0 && more()) {
       pendingNext.current = true;
-      more();
     }
   };
   // The next page arrived for a step past the end of the loaded ones.
@@ -316,6 +337,8 @@ export default function SampleGallery({ t, locale }: { t: BoardsT; locale: Local
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+      // Enter and Space on a focused button or link are that button's.
+      if ((e.key === 'Enter' || e.key === ' ') && (tag === 'BUTTON' || tag === 'A')) return;
       if (open) {
         if (e.key === 'Escape') setOpen(null);
         else if (e.key === 'ArrowRight' || e.key === 'j') step(1);
@@ -692,6 +715,14 @@ function Stage({ st, id, t, trigger, night, enhance, zoomed, onPick }: {
       )}
       {st.result?.length === 0 && <div class="text-[12px] text-body-secondary">{t('training.g_found_nothing')}</div>}
       {classes.map((r, i) => <div key={i} class="font-mono text-[13px]">{r.label} {r.score !== undefined ? r.score.toFixed(2) : ''}</div>)}
+      {st.output === 'mask' && (st.result ?? []).slice(0, 20).map((r, i) => (
+        <div key={i} class="min-w-0 font-mono text-[12px]">
+          {r.label ?? t('training.g_mask')} {r.score !== undefined ? r.score.toFixed(2) : ''}
+          <span class="ms-2 break-all text-body-secondary" title={r.mask}>
+            {(r.mask ?? '').length > 120 ? `${(r.mask ?? '').slice(0, 120)}… (${(r.mask ?? '').length})` : r.mask}
+          </span>
+        </div>
+      ))}
     </li>
   );
 }

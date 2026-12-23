@@ -73,8 +73,12 @@ func (a *API) sampleGallery(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p, err := a.Samples.Gallery(r.Context(), f, 48)
-	if err != nil {
+	if errors.Is(err, samples.ErrBadCursor) {
 		a.refuse(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if err != nil {
+		a.fail(w, "the gallery", err)
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
@@ -128,7 +132,7 @@ func (a *API) sampleFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "image/jpeg")
-	w.Header().Set("Cache-Control", "private, max-age=86400")
+	w.Header().Set("Cache-Control", "private, max-age=300")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	http.ServeFile(w, r, p)
 }

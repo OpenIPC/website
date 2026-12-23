@@ -115,6 +115,7 @@ zh:
       g_on: 基于 {stage} 的第 {item} 项
       g_trigger: 保存原因
       g_found_nothing: 未发现。
+      g_mask: 掩码
       g_glyphs: 每个字符的置信度
       g_filters: 筛选
       g_decision: 判断

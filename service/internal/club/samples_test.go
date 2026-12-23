@@ -612,6 +612,18 @@ func TestTheGalleryShowsWhatMaintainersMaySee(t *testing.T) {
 			t.Errorf("collapse=%s: %d %+v", unit, c, p)
 		}
 	}
+	// Past the window's newest the window is done: an older one of it
+	// does not come back on the next page.
+	after := p.Items[0].ReceivedAt.UTC().Format(time.RFC3339Nano) + "_" + ids[2]
+	if c, p := gallery(maint, "?collapse=minute&before="+url.QueryEscape(after)); c != http.StatusOK || len(p.Items) != 0 {
+		t.Errorf("the next page, folded: %d %+v", c, p)
+	}
+	if c, p := gallery(maint, "?before="+url.QueryEscape(after)); c != http.StatusOK || len(p.Items) != 2 {
+		t.Errorf("the next page: %d %+v", c, p)
+	}
+	if c, _ := gallery(maint, "?before=junk"); c != http.StatusBadRequest {
+		t.Errorf("a cursor it did not give: %d", c)
+	}
 	if c, _ := gallery(maint, "?collapse=week"); c != http.StatusBadRequest {
 		t.Errorf("collapse=week: %d", c)
 	}

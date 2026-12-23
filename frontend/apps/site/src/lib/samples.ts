@@ -186,7 +186,7 @@ export interface SampleStage {
   labels?: string[];
   input?: { file?: string; box?: number[] };
   result: Array<{ box?: number[]; quad?: number[] | number[][]; label?: string; score?: number; kept?: boolean;
-    text?: string; conf?: number; glyph_conf?: number[]; track?: number }>;
+    text?: string; conf?: number; glyph_conf?: number[]; track?: number; mask?: string }>;
   logic?: { name: string; rev: number; decision: string };
 }
 export interface SampleDoc {

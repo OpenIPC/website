@@ -127,3 +127,30 @@ test('Back undoes what was done on the page: the sample opened, then the filter 
   history.back();
   await waitFor(() => expect(location.hash).toBe('#samples'));
 });
+
+test('a shared link to a sample: stepping and closing it stays on the page', async () => {
+  history.replaceState(null, '', '/club/training/#samples?open=s-aaaaaaaaaa');
+  const before = history.length;
+  stub();
+  const { container, findAllByText } = render(<SampleGallery t={t} locale="en" />);
+  await findAllByText('0520P0750');
+  await waitFor(() => expect(container.querySelector('[role="dialog"]')).not.toBeNull());
+  fireEvent.keyDown(window, { key: 'j' });
+  await waitFor(() => expect(location.hash).toBe('#samples?open=s-bbbbbbbbbb'));
+  fireEvent.keyDown(window, { key: 'Escape' });
+  await waitFor(() => expect(container.querySelector('[role="dialog"]')).toBeNull());
+  expect(location.hash).toBe('#samples');
+  expect(history.length).toBe(before);
+});
+
+test('Enter on a focused button is the button, not the selected sample', async () => {
+  stub();
+  const { container, findByText } = render(<SampleGallery t={t} locale="en" />);
+  await findByText('0520P0750');
+  fireEvent.keyDown(window, { key: 'ArrowRight' });
+  const button = container.querySelector('aside button, nav button, button') as HTMLButtonElement;
+  fireEvent.keyDown(button, { key: 'Enter' });
+  expect(container.querySelector('[role="dialog"]')).toBeNull();
+  fireEvent.keyDown(window, { key: 'Enter' });
+  await waitFor(() => expect(container.querySelector('[role="dialog"]')).not.toBeNull());
+});

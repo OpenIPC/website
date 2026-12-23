@@ -26,7 +26,9 @@ var CollapseUnits = map[string]bool{"minute": true, "hour": true, "day": true}
 
 var (
 	ErrNoSample = errors.New("no such sample")
-	ErrNotShown = errors.New("sent before samples were shown to maintainers, and its owner has not said they may be")
+	// ErrBadCursor is a before= this gallery did not give.
+	ErrBadCursor = errors.New("before: a cursor this gallery gave")
+	ErrNotShown  = errors.New("sent before samples were shown to maintainers, and its owner has not said they may be")
 )
 
 func (s *Store) showFrom() time.Time {
@@ -299,17 +301,24 @@ func (s *Store) Gallery(ctx context.Context, f GalleryFilter, limit int) (*Galle
 		at, id, ok := strings.Cut(f.Before, "_")
 		t, err := time.Parse(time.RFC3339Nano, at)
 		if !ok || err != nil || !idRe.MatchString(id) {
-			return nil, fmt.Errorf("before: a cursor this gallery gave")
+			return nil, ErrBadCursor
 		}
 		args = append(args, t, id)
 		cond = fmt.Sprintf(" AND (x.received_at, x.id) < ($%d, $%d)", len(args)-1, len(args))
+		if unit != "" {
+			// Folded, the cursor applies to the kept ones: inside DISTINCT ON
+			// it would fold again what is left of a window cut by a page, and
+			// an older sample of a window already shown would come back.
+			cond = strings.Replace(cond, "x.", "", 2)
+		}
 	}
 	cols := `x.id, x.camera_id, x.received_at, x.why, x.light, coalesce(x.doc->'device'->>'majestic', '') AS build, x.doc`
 	q := `SELECT ` + cols + ` ` + where + cond + fmt.Sprintf(` ORDER BY x.received_at DESC, x.id DESC LIMIT %d`, limit+1)
 	if unit != "" {
 		q = `SELECT id, camera_id, received_at, why, light, build, doc FROM (
-			SELECT DISTINCT ON (x.camera_id, ` + window + `) ` + cols + ` ` + where + cond + `
+			SELECT DISTINCT ON (x.camera_id, ` + window + `) ` + cols + ` ` + where + `
 			ORDER BY x.camera_id, ` + window + `, x.received_at DESC, x.id DESC) one
+			WHERE true` + cond + `
 			ORDER BY received_at DESC, id DESC` + fmt.Sprintf(` LIMIT %d`, limit+1)
 	}
 	rows, err := s.DB.Query(ctx, q, args...)
@@ -339,17 +348,29 @@ type GalleryFacets map[string][]Count
 
 // galleryFacets are the facets and how each one's values are read: a
 // column, or a join that gives a sample one row per value.
-var galleryFacets = []struct{ name, join, value string }{
-	{"model", `JOIN sample_stages t ON t.sample_id = x.id JOIN sample_models m ON m.key = t.model_key`, `m.name`},
+var galleryFacets = []struct {
+	name, join, value string
+	// all: every value, not the commonest; a camera or a build past the
+	// fortieth must still be pickable.
+	all bool
+}{
+	{"model", `JOIN sample_stages t ON t.sample_id = x.id JOIN sample_models m ON m.key = t.model_key`, `m.name`, false},
 	{"label", `CROSS JOIN LATERAL (SELECT DISTINCT r->>'label' AS v
 		FROM jsonb_array_elements(CASE WHEN jsonb_typeof(x.doc->'stages') = 'array' THEN x.doc->'stages' ELSE '[]' END) st,
 			jsonb_array_elements(CASE WHEN jsonb_typeof(st->'result') = 'array' THEN st->'result' ELSE '[]' END) r
-		WHERE jsonb_typeof(r) = 'object' AND st->>'output' <> 'text' AND coalesce(r->>'label', '') <> '') l`, `l.v`},
-	{"decision", `JOIN sample_stages t ON t.sample_id = x.id AND t.logic_name <> ''`, `t.logic_name || ':' || t.decision`},
-	{"why", ``, `x.why`},
-	{"light", ``, `x.light`},
-	{"camera", ``, `x.camera_id`},
-	{"build", ``, `coalesce(x.doc->'device'->>'majestic', '')`},
+		WHERE jsonb_typeof(r) = 'object' AND st->>'output' <> 'text' AND coalesce(r->>'label', '') <> '') l`, `l.v`, false},
+	{"decision", `JOIN sample_stages t ON t.sample_id = x.id AND t.logic_name <> ''`, `t.logic_name || ':' || t.decision`, false},
+	{"why", ``, `x.why`, false},
+	{"light", ``, `x.light`, false},
+	{"camera", ``, `x.camera_id`, true},
+	{"build", ``, `coalesce(x.doc->'device'->>'majestic', '')`, true},
+}
+
+func limitOf(all bool) string {
+	if all {
+		return ""
+	}
+	return " LIMIT 40"
 }
 
 // Facets counts each filter's values under the others.
@@ -360,7 +381,7 @@ func (s *Store) Facets(ctx context.Context, f GalleryFilter) (GalleryFacets, err
 		where, args := galleryQuery(f, from, fc.name)
 		// The join goes between FROM's tables and WHERE.
 		q := strings.Replace(where, " WHERE ", " "+fc.join+" WHERE ", 1)
-		rows, err := s.DB.Query(ctx, `SELECT `+fc.value+`, count(DISTINCT x.id) `+q+` GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 40`, args...)
+		rows, err := s.DB.Query(ctx, `SELECT `+fc.value+`, count(DISTINCT x.id) `+q+` GROUP BY 1 ORDER BY 2 DESC, 1`+limitOf(fc.all), args...)
 		list := []Count{}
 		if err := collect(rows, err, func(r pgx.Rows) error {
 			var c Count

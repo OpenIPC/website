@@ -850,6 +850,7 @@
       "g_keys": "←↑→↓ 移动 · Enter 打开 · j/k 下一个 · Esc 关闭",
       "g_label": "标签",
       "g_light": "光照",
+      "g_mask": "掩码",
       "g_model": "模型",
       "g_more": "显示更多",
       "g_next": "下一个样本",
