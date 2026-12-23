@@ -110,7 +110,7 @@ export function flagText(f: Flag, t: BoardsT): string {
   const v = f.value ?? 0;
   const value = f.kind === 'headroom' ? bytes(v)
     : f.kind === 'camera_stalled' ? String(Math.round(v))
-    : ['camera_near_quota', 'camera_dominates', 'model_mostly_empty', 'model_light_skewed'].includes(f.kind) ? pct(v)
+    : ['camera_near_quota', 'camera_dominates', 'model_mostly_empty', 'model_few_night', 'model_few_day'].includes(f.kind) ? pct(v)
     : String(v);
   return t(`training.flag_${f.kind}`, { subject: f.subject ?? '', value, fallback: `${f.kind} ${f.subject ?? ''} ${value}` });
 }
@@ -128,7 +128,7 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: strin
 function Tiles({ o, t }: { o: Overview; t: BoardsT }) {
   const s = o.storage;
   const headroom = s.free_bytes - s.floor_bytes;
-  const days = s.daily_bytes_7d > 0 ? Math.floor(Math.max(headroom, 0) / s.daily_bytes_7d) : null;
+  const days = s.readable && s.daily_bytes_7d > 0 ? Math.floor(Math.max(headroom, 0) / s.daily_bytes_7d) : null;
   const refused = Object.entries(o.answers.upload).filter(([k]) => k !== '201').reduce((a, [, n]) => a + n, 0);
   return (
     <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label={t('training.tiles_title')}>
@@ -136,14 +136,15 @@ function Tiles({ o, t }: { o: Overview; t: BoardsT }) {
         sub={t('training.tile_samples_sub', { day: o.totals.samples_24h.toLocaleString(), size: bytes(s.sample_bytes) })} />
       <Tile label={t('training.tile_cameras')} value={`${o.totals.sending_24h} / ${o.totals.cameras}`}
         sub={t('training.tile_cameras_sub', { members: o.totals.members, revoked: o.totals.revoked })} />
-      <Tile label={t('training.tile_headroom')} value={bytes(headroom)}
-        sub={t('training.tile_headroom_sub', { free: bytes(s.free_bytes), floor: bytes(s.floor_bytes) })} />
+      <Tile label={t('training.tile_headroom')} value={s.readable ? bytes(headroom) : '—'}
+        sub={s.readable ? t('training.tile_headroom_sub', { free: bytes(s.free_bytes), floor: bytes(s.floor_bytes) })
+          : t('training.tile_headroom_unknown', { floor: bytes(s.floor_bytes) })} />
       <Tile label={t('training.tile_growth')} value={`${bytes(s.daily_bytes_7d)}`}
         sub={days === null ? t('training.tile_growth_none') : t('training.tile_growth_sub', { days })} />
       <Tile label={t('training.tile_codes')} value={`${o.totals.codes_used_30d} / ${o.totals.codes_issued_30d}`}
         sub={t('training.tile_codes_sub')} />
       <Tile label={t('training.tile_answers')} value={`${(o.answers.upload['201'] ?? 0).toLocaleString()}`}
-        sub={t('training.tile_answers_sub', { refused, since: o.answers.since ? new Date(o.answers.since).toISOString().slice(0, 16).replace('T', ' ') : '—' })} />
+        sub={t('training.tile_answers_sub', { refused, since: new Date(o.answers.since).toISOString().slice(0, 16).replace('T', ' ') })} />
     </section>
   );
 }
@@ -296,18 +297,21 @@ function Model({ m, t }: { m: OverviewModel; t: BoardsT }) {
         <div><dt class="text-body-secondary">{t('training.m_night')}</dt><dd class="m-0 font-semibold tabular-nums">{light ? pct(m.night / light) : '—'}</dd></div>
       </dl>
       <Histogram values={m.scores} label={t('training.m_scores')} />
-      {m.labels.length > 0 && <Bars title={t('training.m_labels')} items={m.labels} small />}
+      {m.labels.length > 0 && <Bars title={t('training.m_labels')} items={m.labels} total={m.labels_all} small />}
       {m.sizes && m.sizes.some((s) => s.n > 0) && <Bars title={t('training.m_sizes')} items={m.sizes} small keep />}
-      {m.decisions.length > 0 && <Bars title={t('training.m_decisions')} items={m.decisions} small />}
+      {m.decisions.length > 0 && <Bars title={t('training.m_decisions')} items={m.decisions} total={m.decisions_all} small />}
     </article>
   );
 }
 
-/** Counts as bars, biggest first unless `keep` holds their order (size buckets). */
-function Bars({ title, items, label = (k) => k, small = false, keep = false }:
-  { title: string; items: Count[]; label?: (k: string) => string; small?: boolean; keep?: boolean }) {
+/**
+ * Counts as bars, biggest first unless `keep` holds their order (size
+ * buckets). Shares are of `total` when the list is only the biggest of more.
+ */
+function Bars({ title, items, total: all, label = (k) => k, small = false, keep = false }:
+  { title: string; items: Count[]; total?: number; label?: (k: string) => string; small?: boolean; keep?: boolean }) {
   const list = keep ? items : [...items].sort((a, b) => b.n - a.n);
-  const total = list.reduce((a, c) => a + c.n, 0) || 1;
+  const total = all || list.reduce((a, c) => a + c.n, 0) || 1;
   const peak = Math.max(1, ...list.map((c) => c.n));
   return (
     <div class="grid min-w-0 gap-1.5">

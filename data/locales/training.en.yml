@@ -29,7 +29,10 @@ en:
       flag_camera_dominates: 'Camera {subject} sent {value} of the last week''s samples: one scene dominates the data.'
       flag_build_defect_no_input_box: '{value} samples from build {subject} have plate looks without input.box: their place in the frame is unknown.'
       flag_model_mostly_empty: '{subject} found nothing in {value} of its stages.'
-      flag_model_light_skewed: '{subject}: only {value} of its samples are from night.'
+      flag_model_few_night: '{subject}: only {value} of its samples are from night.'
+      flag_model_few_day: '{subject}: only {value} of its samples are from daylight.'
+      flag_disk_unreadable: "The samples' disk could not be read: its free space is unknown."
+      tile_headroom_unknown: 'unknown: the disk could not be read · floor {floor}'
       tiles_title: At a glance
       tile_samples: Samples
       tile_samples_sub: '{day} in the last day · {size} kept'

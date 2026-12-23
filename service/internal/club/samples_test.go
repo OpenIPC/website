@@ -444,6 +444,19 @@ func TestTheOverviewIsCountsForMaintainersOnly(t *testing.T) {
 			t.Fatalf("upload: %d %v", c, out)
 		}
 	}
+	// The same model name with other files and another output type: one
+	// model, shown with the output it ran with most.
+	other := strings.NewReplacer(`"fire.img": "`+sum64+`"`, `"fire.img": "`+strings.Repeat("c", 64)+`"`,
+		`"output": "boxes", "labels": ["fire"],
+	   "result": [{"box": [10, 20, 30, 40], "label": "fire", "score": 0.41}]`,
+		`"output": "classes", "labels": ["fire"],
+	   "result": [{"label": "fire", "score": 0.41}]`).Replace(doc)
+	if other == doc {
+		t.Fatal("the test sample did not change into a classifier")
+	}
+	if c, out := e.upload(t, token, other, parts); c != http.StatusCreated {
+		t.Fatalf("upload as a classifier: %d %v", c, out)
+	}
 	bad := strings.Replace(sampleDoc(), `"output": "classes"`, `"output": "smell"`, 1)
 	if c, _ := e.upload(t, token, bad, parts); c != http.StatusUnprocessableEntity {
 		t.Fatalf("a malformed sample: %d", c)
@@ -470,10 +483,10 @@ func TestTheOverviewIsCountsForMaintainersOnly(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &o); err != nil {
 		t.Fatal(err)
 	}
-	if o.Totals.Samples != 2 || o.Totals.Cameras != 1 || o.Totals.Sending24h != 1 || o.Totals.CodesUsed30d != 1 {
+	if o.Totals.Samples != 3 || o.Totals.Cameras != 1 || o.Totals.Sending24h != 1 || o.Totals.CodesUsed30d != 1 {
 		t.Errorf("totals: %+v", o.Totals)
 	}
-	if len(o.Cameras) != 1 || o.Cameras[0].Samples != 2 || o.Cameras[0].SoC != "ssc378de" || o.Cameras[0].Sensor != "sc850sl" ||
+	if len(o.Cameras) != 1 || o.Cameras[0].Samples != 3 || o.Cameras[0].SoC != "ssc378de" || o.Cameras[0].Sensor != "sc850sl" ||
 		o.Cameras[0].Share7d != 1 {
 		t.Errorf("cameras: %+v", o.Cameras)
 	}
@@ -484,21 +497,25 @@ func TestTheOverviewIsCountsForMaintainersOnly(t *testing.T) {
 	for _, m := range o.Models {
 		models[m.Name] = m
 	}
+	if len(o.Models) != 2 {
+		t.Errorf("a model is listed more than once: %+v", o.Models)
+	}
 	fire, pets := models["fire-det"], models["catdog"]
-	if fire.Samples != 2 || fire.Output != "boxes" || len(fire.Labels) != 1 || fire.Labels[0] != (samples.Count{Key: "fire", N: 2}) ||
-		fire.Scores[4] != 2 || len(fire.Decisions) != 1 || fire.Decisions[0].Key != "detect:below_threshold" || fire.Night != 2 {
+	if fire.Samples != 3 || fire.Output != "boxes" || len(fire.Labels) != 1 || fire.Labels[0] != (samples.Count{Key: "fire", N: 3}) ||
+		fire.LabelsAll != 3 || fire.Scores[4] != 3 || len(fire.Decisions) != 1 || fire.Decisions[0].Key != "detect:below_threshold" ||
+		fire.DecisionsAll != 3 || fire.Night != 3 || len(fire.Revs) != 1 {
 		t.Errorf("fire-det: %+v", fire)
 	}
 	if len(fire.Sizes) != 5 || fire.Sizes[0] != (samples.Count{Key: "<32", N: 2}) {
 		t.Errorf("fire-det sizes: %+v", fire.Sizes)
 	}
-	if pets.Samples != 2 || len(pets.Labels) != 1 || pets.Labels[0].Key != "cat" {
+	if pets.Samples != 3 || len(pets.Labels) != 1 || pets.Labels[0].Key != "cat" {
 		t.Errorf("catdog: %+v", pets)
 	}
-	if len(o.Daily) != 1 || o.Daily[0].Samples != 2 || o.Daily[0].Models["fire-det"] != 2 {
+	if len(o.Daily) != 1 || o.Daily[0].Samples != 3 || o.Daily[0].Models["fire-det"] != 3 {
 		t.Errorf("daily: %+v", o.Daily)
 	}
-	if o.Answers.Upload["201"] != 2 || o.Answers.Upload["422"] != 1 || o.Answers.Enrol["200"] != 1 {
+	if o.Answers.Upload["201"] != 3 || o.Answers.Since.IsZero() || o.Answers.Upload["422"] != 1 || o.Answers.Enrol["200"] != 1 {
 		t.Errorf("answers: %+v", o.Answers)
 	}
 	kinds := map[string]bool{}

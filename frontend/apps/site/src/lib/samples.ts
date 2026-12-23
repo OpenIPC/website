@@ -63,15 +63,20 @@ export interface OverviewModel {
   empty: number;
   /** Each stage's top score, in tenths: [0, 0.1), ..., [0.9, 1]. */
   scores: number[];
+  /** The most given labels, of labels_all in all. */
   labels: Count[];
+  labels_all: number;
   sizes?: Count[];
+  /** The most made decisions, of decisions_all in all. */
   decisions: Count[];
+  decisions_all: number;
   day: number;
   night: number;
 }
 export interface Overview {
   generated_at: string;
-  storage: { free_bytes: number; floor_bytes: number; sample_bytes: number; daily_bytes_7d: number };
+  /** readable false: the samples' disk could not be read, and free space is unknown. */
+  storage: { readable: boolean; free_bytes: number; floor_bytes: number; sample_bytes: number; daily_bytes_7d: number };
   totals: {
     samples: number; samples_24h: number; cameras: number; revoked: number; sending_24h: number; members: number;
     codes_issued_30d: number; codes_used_30d: number;

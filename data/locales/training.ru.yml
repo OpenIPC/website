@@ -29,7 +29,10 @@ ru:
       flag_camera_dominates: 'Камера {subject} прислала {value} образцов за неделю: в данных преобладает одна сцена.'
       flag_build_defect_no_input_box: '{value} образцов сборки {subject} содержат взгляды на номер без input.box: их место в кадре неизвестно.'
       flag_model_mostly_empty: '{subject} ничего не нашла в {value} своих стадий.'
-      flag_model_light_skewed: '{subject}: только {value} образцов сняты ночью.'
+      flag_model_few_night: '{subject}: только {value} образцов сняты ночью.'
+      flag_model_few_day: '{subject}: только {value} образцов сняты днём.'
+      flag_disk_unreadable: "Диск образцов не читается: свободное место неизвестно."
+      tile_headroom_unknown: 'неизвестно: диск не читается · порог {floor}'
       tiles_title: Коротко
       tile_samples: Образцы
       tile_samples_sub: '{day} за сутки · хранится {size}'

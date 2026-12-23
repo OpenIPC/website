@@ -29,7 +29,10 @@ zh:
       flag_camera_dominates: 摄像机 {subject} 发送了上周 {value} 的样本：数据被单一场景主导。
       flag_build_defect_no_input_box: 版本 {subject} 的 {value} 个样本中车牌画面缺少 input.box：其在画面中的位置未知。
       flag_model_mostly_empty: '{subject} 在 {value} 的阶段中什么也没找到。'
-      flag_model_light_skewed: '{subject}：只有 {value} 的样本来自夜间。'
+      flag_model_few_night: '{subject}：只有 {value} 的样本来自夜间。'
+      flag_model_few_day: '{subject}：只有 {value} 的样本来自白天。'
+      flag_disk_unreadable: "无法读取样本磁盘：剩余空间未知。"
+      tile_headroom_unknown: '未知：无法读取磁盘 · 下限 {floor}'
       tiles_title: 概览
       tile_samples: 样本
       tile_samples_sub: 过去一天 {day} 个 · 已存 {size}

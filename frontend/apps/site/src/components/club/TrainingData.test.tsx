@@ -14,7 +14,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const overview: Overview = {
   generated_at: '2026-12-23T12:00:00Z',
-  storage: { free_bytes: 11 * 2 ** 30, floor_bytes: 10 * 2 ** 30, sample_bytes: 1.5 * 2 ** 30, daily_bytes_7d: 130 * 2 ** 20 },
+  storage: { readable: true, free_bytes: 11 * 2 ** 30, floor_bytes: 10 * 2 ** 30, sample_bytes: 1.5 * 2 ** 30, daily_bytes_7d: 130 * 2 ** 20 },
   totals: { samples: 20301, samples_24h: 1900, cameras: 2, revoked: 1, sending_24h: 2, members: 2, codes_issued_30d: 13, codes_used_30d: 2 },
   limits: { per_camera: 2500, bytes_per_camera: 500 * 2 ** 20, bytes_per_member: 2 * 2 ** 30 },
   daily: [
@@ -32,9 +32,9 @@ const overview: Overview = {
   ],
   models: [{
     name: 'lpr_spotter', output: 'quads', revs: [2], samples: 9000, stages: 9000, results: 7000, empty: 2000,
-    scores: [0, 0, 0, 10, 40, 80, 120, 60, 30, 5], labels: [{ key: 'plate', n: 7000 }],
+    scores: [0, 0, 0, 10, 40, 80, 120, 60, 30, 5], labels: [{ key: 'plate', n: 7000 }], labels_all: 7000,
     sizes: [{ key: '<32', n: 10 }, { key: '32-63', n: 900 }, { key: '64-127', n: 5000 }, { key: '128-255', n: 1000 }, { key: '256+', n: 90 }],
-    decisions: [{ key: 'lpr-pick:picked', n: 5000 }], day: 7000, night: 1000,
+    decisions: [{ key: 'lpr-pick:picked', n: 5000 }], decisions_all: 10000, day: 7000, night: 1000,
   }],
   triggers: [{ key: 'uncertain', n: 400 }, { key: 'child_empty', n: 90 }],
   light: [{ key: 'day', n: 5000 }, { key: 'night', n: 1200 }],
@@ -76,9 +76,25 @@ test('the cameras, builds and models are shown from the counts, and nothing else
   expect(getByText('plate looks without input.box')).toBeTruthy();
   expect(getByText('lpr_spotter', { selector: 'h3' })).toBeTruthy();
   expect(getByText('22%')).toBeTruthy(); // found nothing in 2000 of 9000 stages
+  // A decision's share is of every decision, not of the ones listed.
+  expect(getByText('5,000 · 50%')).toBeTruthy();
   expect(getByText(/Counts only/)).toBeTruthy();
   // The page has no picture and nothing to open a sample with.
   expect(container.querySelector('img')).toBeNull();
+});
+
+test('a disk that could not be read is unknown, not full', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    if (url === '/api/v1/club/samples/overview') {
+      return new Response(JSON.stringify({ ...overview, storage: { ...overview.storage, readable: false, free_bytes: 0 },
+        flags: [{ level: 'critical', kind: 'disk_unreadable' }] }));
+    }
+    return new Response('{}', { status: 401 });
+  }));
+  const { findAllByText, queryByText } = render(<TrainingData locale="en" />);
+  // The flag, and the headroom tile in place of a number.
+  expect((await findAllByText(/could not be read/)).length).toBe(2);
+  expect(queryByText(/-10\.0 GB/)).toBeNull();
 });
 
 test('a member who is no maintainer is told so', async () => {
@@ -89,7 +105,8 @@ test('a member who is no maintainer is told so', async () => {
 
 test('every flag the service can raise has words in every language', () => {
   const kinds = ['headroom', 'refused_full', 'refused_quota', 'refused_malformed', 'enrol_refused', 'camera_stalled', 'camera_never_sent',
-    'camera_near_quota', 'camera_dominates', 'build_defect_no_input_box', 'model_mostly_empty', 'model_light_skewed'];
+    'camera_near_quota', 'camera_dominates', 'build_defect_no_input_box', 'model_mostly_empty', 'model_few_night', 'model_few_day',
+    'disk_unreadable'];
   for (const locale of ['en', 'ru', 'zh'] as const) {
     const t = useBoardsTranslations(locale);
     for (const kind of kinds) {

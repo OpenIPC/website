@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // Overview is the maintainers' first look at the training data: how much
@@ -32,6 +34,9 @@ type Overview struct {
 }
 
 type OverviewStorage struct {
+	// Readable is false when the samples' disk could not be read: free
+	// space is then unknown, not zero, and nothing is judged from it.
+	Readable     bool   `json:"readable"`
 	FreeBytes    uint64 `json:"free_bytes"`
 	FloorBytes   uint64 `json:"floor_bytes"`
 	SampleBytes  int64  `json:"sample_bytes"`
@@ -89,21 +94,24 @@ type OverviewBuild struct {
 
 // OverviewModel is one model's last 30 days, by name: its revisions, how
 // often it ran, how often it found nothing, how sure it was, the labels it
-// gave, and what the code after it decided.
+// gave, and what the code after it decided. A name sent with more than one
+// output type is one model, shown with the output it ran with most.
 type OverviewModel struct {
-	Name      string  `json:"name"`
-	Output    string  `json:"output"`
-	Revs      []int   `json:"revs"`
-	Samples   int64   `json:"samples"`
-	Stages    int64   `json:"stages"`
-	Results   int64   `json:"results"`
-	Empty     int64   `json:"empty"`  // stages with no result
-	Scores    []int64 `json:"scores"` // the top score of each stage with one, in tenths
-	Labels    []Count `json:"labels"`
-	Sizes     []Count `json:"sizes,omitempty"` // boxes and quads: result widths, input pixels
-	Decisions []Count `json:"decisions"`
-	Day       int64   `json:"day"`
-	Night     int64   `json:"night"`
+	Name         string  `json:"name"`
+	Output       string  `json:"output"`
+	Revs         []int   `json:"revs"`
+	Samples      int64   `json:"samples"`
+	Stages       int64   `json:"stages"`
+	Results      int64   `json:"results"`
+	Empty        int64   `json:"empty"`  // stages with no result
+	Scores       []int64 `json:"scores"` // the top score of each stage with one, in tenths
+	Labels       []Count `json:"labels"` // the most given, of LabelsAll
+	LabelsAll    int64   `json:"labels_all"`
+	Sizes        []Count `json:"sizes,omitempty"` // boxes and quads: result widths, input pixels
+	Decisions    []Count `json:"decisions"`       // the most made, of DecisionsAll
+	DecisionsAll int64   `json:"decisions_all"`
+	Day          int64   `json:"day"`
+	Night        int64   `json:"night"`
 }
 
 type Count struct {
@@ -152,18 +160,60 @@ const (
 	dominantShare  = 0.6
 	headroomLow    = 5 << 30
 	headroomCrit   = 2 << 30
+	fewLight       = 0.1 // a model with less than this share of day or of night
+	fewLightMin    = 100 // once it has this many samples of known light
+	shownLabels    = 10
+	shownDecisions = 8
 	overviewWindow = "30 days"
+	// How long an overview is served again: it is a page a maintainer
+	// reloads, and each one scans a month of documents.
+	overviewTTL = time.Minute
 )
 
-// Overview reads it all, as of now.
+// processStart is when the tally of answers began.
+var processStart = time.Now().UTC()
+
+// collect runs each of a query's rows through scan, and says why it
+// stopped: a failure halfway is the query's error, never a short answer.
+func collect(rows pgx.Rows, err error, scan func(pgx.Rows) error) error {
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		if err := scan(rows); err != nil {
+			return err
+		}
+	}
+	return rows.Err()
+}
+
+// Overview is the overview as of now, or as of under a minute ago: reloads
+// are served the same answer, and one computes it while the others wait.
 func (s *Store) Overview(ctx context.Context, now time.Time) (*Overview, error) {
+	s.overviewMu.Lock()
+	defer s.overviewMu.Unlock()
+	if c := s.overviewCache; c != nil && now.Sub(c.GeneratedAt) >= 0 && now.Sub(c.GeneratedAt) < overviewTTL {
+		return c, nil
+	}
+	o, err := s.computeOverview(ctx, now)
+	if err != nil {
+		return nil, err
+	}
+	s.overviewCache = o
+	return o, nil
+}
+
+func (s *Store) computeOverview(ctx context.Context, now time.Time) (*Overview, error) {
 	o := &Overview{GeneratedAt: now.UTC(), Daily: []OverviewDay{}, Cameras: []OverviewCamera{}, Builds: []OverviewBuild{},
 		Models: []OverviewModel{}, Triggers: []Count{}, Light: []Count{}, Flags: []Flag{}}
 	o.Limits = OverviewLimits{PerCamera: DailyPerCamera, BytesPerCamera: DailyBytes, BytesPerMember: s.memberBytes()}
 	db := s.DB
 
-	free, _ := s.free()
-	o.Storage = OverviewStorage{FreeBytes: free, FloorBytes: s.minFree()}
+	o.Storage.FloorBytes = s.minFree()
+	if free, err := s.free(); err == nil {
+		o.Storage.Readable, o.Storage.FreeBytes = true, free
+	}
 	if err := db.QueryRow(ctx, `SELECT count(*), coalesce(sum(bytes), 0),
 			count(*) FILTER (WHERE received_at > now() - interval '1 day'),
 			coalesce(sum(bytes) FILTER (WHERE received_at > now() - interval '7 days'), 0) / 7
@@ -181,42 +231,38 @@ func (s *Store) Overview(ctx context.Context, now time.Time) (*Overview, error) 
 	}
 
 	// The days, and each model's samples a day.
-	days := map[string]*OverviewDay{}
 	rows, err := db.Query(ctx, `SELECT to_char(received_at AT TIME ZONE 'UTC', 'YYYY-MM-DD'), count(*), sum(bytes)
 		FROM samples WHERE received_at > now() - interval '`+overviewWindow+`' GROUP BY 1 ORDER BY 1`)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
+	if err := collect(rows, err, func(r pgx.Rows) error {
 		d := OverviewDay{Models: map[string]int64{}}
-		if err := rows.Scan(&d.Day, &d.Samples, &d.Bytes); err != nil {
-			rows.Close()
-			return nil, err
+		if err := r.Scan(&d.Day, &d.Samples, &d.Bytes); err != nil {
+			return err
 		}
 		o.Daily = append(o.Daily, d)
+		return nil
+	}); err != nil {
+		return nil, err
 	}
-	rows.Close()
+	days := map[string]*OverviewDay{}
 	for i := range o.Daily {
 		days[o.Daily[i].Day] = &o.Daily[i]
 	}
 	rows, err = db.Query(ctx, `SELECT to_char(x.received_at AT TIME ZONE 'UTC', 'YYYY-MM-DD'), m.name, count(DISTINCT x.id)
 		FROM samples x JOIN sample_stages t ON t.sample_id = x.id JOIN sample_models m ON m.key = t.model_key
 		WHERE x.received_at > now() - interval '`+overviewWindow+`' GROUP BY 1, 2`)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
+	if err := collect(rows, err, func(r pgx.Rows) error {
 		var day, model string
 		var n int64
-		if err := rows.Scan(&day, &model, &n); err != nil {
-			rows.Close()
-			return nil, err
+		if err := r.Scan(&day, &model, &n); err != nil {
+			return err
 		}
 		if d := days[day]; d != nil {
 			d.Models[model] = n
 		}
+		return nil
+	}); err != nil {
+		return nil, err
 	}
-	rows.Close()
 
 	// The cameras: what each sent, lately, and what it last said it was.
 	rows, err = db.Query(ctx, `WITH week AS (SELECT count(*)::float8 AS n FROM samples WHERE received_at > now() - interval '7 days')
@@ -229,40 +275,35 @@ func (s *Store) Overview(ctx context.Context, now time.Time) (*Overview, error) 
 		LEFT JOIN LATERAL (SELECT y.doc->'device'->>'soc' AS soc, y.doc->'device'->>'sensor' AS sensor, y.doc->'device'->>'majestic' AS build
 			FROM samples y WHERE y.camera_id = c.id ORDER BY y.received_at DESC LIMIT 1) l ON true
 		GROUP BY c.id, l.soc, l.sensor, l.build ORDER BY count(x.id) DESC, c.enrolled_at`)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
+	if err := collect(rows, err, func(r pgx.Rows) error {
 		var c OverviewCamera
-		if err := rows.Scan(&c.ID, &c.EnrolledAt, &c.Revoked, &c.Samples, &c.Bytes, &c.LastAt, &c.Samples24h, &c.Bytes24h,
+		if err := r.Scan(&c.ID, &c.EnrolledAt, &c.Revoked, &c.Samples, &c.Bytes, &c.LastAt, &c.Samples24h, &c.Bytes24h,
 			&c.Share7d, &c.SoC, &c.Sensor, &c.Build); err != nil {
-			rows.Close()
-			return nil, err
+			return err
 		}
 		o.Cameras = append(o.Cameras, c)
+		return nil
+	}); err != nil {
+		return nil, err
 	}
-	rows.Close()
 
 	rows, err = db.Query(ctx, `SELECT coalesce(doc->'device'->>'majestic', ''), count(*), count(DISTINCT camera_id), min(received_at), max(received_at)
 		FROM samples GROUP BY 1 ORDER BY max(received_at) DESC`)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
+	if err := collect(rows, err, func(r pgx.Rows) error {
 		var b OverviewBuild
-		if err := rows.Scan(&b.Build, &b.Samples, &b.Cameras, &b.First, &b.Last); err != nil {
-			rows.Close()
-			return nil, err
+		if err := r.Scan(&b.Build, &b.Samples, &b.Cameras, &b.First, &b.Last); err != nil {
+			return err
 		}
 		b.Defect = defectOf(b.Build)
 		o.Builds = append(o.Builds, b)
+		return nil
+	}); err != nil {
+		return nil, err
 	}
-	rows.Close()
 
 	if err := s.overviewModels(ctx, o); err != nil {
 		return nil, err
 	}
-
 	if o.Triggers, err = s.counts(ctx, `SELECT why, count(*) FROM samples WHERE received_at > now() - interval '7 days' GROUP BY 1 ORDER BY 2 DESC`); err != nil {
 		return nil, err
 	}
@@ -274,127 +315,117 @@ func (s *Store) Overview(ctx context.Context, now time.Time) (*Overview, error) 
 	return o, nil
 }
 
+// num is a JSON value as a number, or NULL when it is not one: a document
+// is kept as it came, and Postgres reads its keys as they are spelled, so
+// nothing in it can be relied on to be a number.
+func num(expr string) string {
+	return `CASE WHEN jsonb_typeof(` + expr + `) = 'number' THEN (` + expr + `)::text::float8 END`
+}
+
 func (s *Store) overviewModels(ctx context.Context, o *Overview) error {
 	byName := map[string]*OverviewModel{}
-	model := func(name, output string) *OverviewModel {
-		m := byName[name]
-		if m == nil {
-			m = &OverviewModel{Name: name, Output: output, Revs: []int{}, Scores: make([]int64, 10), Labels: []Count{}, Decisions: []Count{}}
-			byName[name] = m
-		}
-		return m
-	}
-	rows, err := s.DB.Query(ctx, `SELECT m.name, m.output, array_agg(DISTINCT m.rev), count(DISTINCT t.sample_id), count(*),
-			sum(t.results), count(*) FILTER (WHERE t.results = 0),
+	var order []string
+	rows, err := s.DB.Query(ctx, `SELECT m.name, mode() WITHIN GROUP (ORDER BY m.output), array_agg(DISTINCT m.rev),
+			count(DISTINCT t.sample_id), count(*), sum(t.results), count(*) FILTER (WHERE t.results = 0),
 			count(DISTINCT t.sample_id) FILTER (WHERE x.light = 'day'), count(DISTINCT t.sample_id) FILTER (WHERE x.light = 'night')
 		FROM sample_stages t JOIN sample_models m ON m.key = t.model_key JOIN samples x ON x.id = t.sample_id
-		WHERE x.received_at > now() - interval '`+overviewWindow+`' GROUP BY m.name, m.output ORDER BY count(*) DESC`)
-	if err != nil {
-		return err
-	}
-	var order []string
-	for rows.Next() {
-		var name, output string
+		WHERE x.received_at > now() - interval '`+overviewWindow+`' GROUP BY m.name ORDER BY count(*) DESC, m.name`)
+	if err := collect(rows, err, func(r pgx.Rows) error {
+		m := &OverviewModel{Revs: []int{}, Scores: make([]int64, 10), Labels: []Count{}, Decisions: []Count{}}
 		var revs []int32
-		var samples, stages, results, empty, day, night int64
-		if err := rows.Scan(&name, &output, &revs, &samples, &stages, &results, &empty, &day, &night); err != nil {
-			rows.Close()
+		if err := r.Scan(&m.Name, &m.Output, &revs, &m.Samples, &m.Stages, &m.Results, &m.Empty, &m.Day, &m.Night); err != nil {
 			return err
 		}
-		m := model(name, output)
-		for _, r := range revs {
-			m.Revs = append(m.Revs, int(r))
+		for _, v := range revs {
+			m.Revs = append(m.Revs, int(v))
 		}
 		sort.Ints(m.Revs)
-		m.Samples, m.Stages, m.Results, m.Empty, m.Day, m.Night = samples, stages, results, empty, day, night
-		order = append(order, name)
-	}
-	rows.Close()
-
-	// How sure: each stage's top score, in tenths.
-	rows, err = s.DB.Query(ctx, `SELECT m.name, least(floor(t.top_score * 10), 9)::int, count(*)
-		FROM sample_stages t JOIN sample_models m ON m.key = t.model_key JOIN samples x ON x.id = t.sample_id
-		WHERE x.received_at > now() - interval '`+overviewWindow+`' AND t.top_score IS NOT NULL GROUP BY 1, 2`)
-	if err != nil {
+		byName[m.Name] = m
+		order = append(order, m.Name)
+		return nil
+	}); err != nil {
 		return err
 	}
-	for rows.Next() {
+
+	// How sure: each stage's top score, in tenths.
+	rows, err = s.DB.Query(ctx, `SELECT m.name, least(greatest(floor(t.top_score * 10), 0), 9)::int, count(*)
+		FROM sample_stages t JOIN sample_models m ON m.key = t.model_key JOIN samples x ON x.id = t.sample_id
+		WHERE x.received_at > now() - interval '`+overviewWindow+`' AND t.top_score IS NOT NULL GROUP BY 1, 2`)
+	if err := collect(rows, err, func(r pgx.Rows) error {
 		var name string
 		var bin int
 		var n int64
-		if err := rows.Scan(&name, &bin, &n); err != nil {
-			rows.Close()
+		if err := r.Scan(&name, &bin, &n); err != nil {
 			return err
 		}
-		if m := byName[name]; m != nil && bin >= 0 && bin < 10 {
+		if m := byName[name]; m != nil {
 			m.Scores[bin] += n
 		}
+		return nil
+	}); err != nil {
+		return err
 	}
-	rows.Close()
 
 	rows, err = s.DB.Query(ctx, `SELECT m.name, t.logic_name || ':' || t.decision, count(*)
 		FROM sample_stages t JOIN sample_models m ON m.key = t.model_key JOIN samples x ON x.id = t.sample_id
-		WHERE x.received_at > now() - interval '`+overviewWindow+`' AND t.logic_name <> '' GROUP BY 1, 2 ORDER BY 3 DESC`)
-	if err != nil {
-		return err
-	}
-	for rows.Next() {
+		WHERE x.received_at > now() - interval '`+overviewWindow+`' AND t.logic_name <> '' GROUP BY 1, 2 ORDER BY 3 DESC, 2`)
+	if err := collect(rows, err, func(r pgx.Rows) error {
 		var name, key string
 		var n int64
-		if err := rows.Scan(&name, &key, &n); err != nil {
-			rows.Close()
+		if err := r.Scan(&name, &key, &n); err != nil {
 			return err
 		}
-		if m := byName[name]; m != nil && len(m.Decisions) < 8 {
-			m.Decisions = append(m.Decisions, Count{key, n})
+		if m := byName[name]; m != nil {
+			m.DecisionsAll += n
+			if len(m.Decisions) < shownDecisions {
+				m.Decisions = append(m.Decisions, Count{key, n})
+			}
 		}
-	}
-	rows.Close()
-
-	// Labels and sizes, from the documents: never a text model's reads.
-	rows, err = s.DB.Query(ctx, `SELECT st->'model'->>'name', st->>'output', r->>'label',
-			CASE WHEN st->>'output' = 'boxes' AND jsonb_typeof(r->'box') = 'array' THEN (r->'box'->>2)::float8
-			     WHEN st->>'output' = 'quads' AND jsonb_typeof(r->'quad'->0) = 'number' THEN
-			          sqrt(power((r->'quad'->>2)::float8 - (r->'quad'->>0)::float8, 2) + power((r->'quad'->>3)::float8 - (r->'quad'->>1)::float8, 2))
-			     WHEN st->>'output' = 'quads' AND jsonb_typeof(r->'quad'->0) = 'array' THEN
-			          sqrt(power((r->'quad'->1->>0)::float8 - (r->'quad'->0->>0)::float8, 2) + power((r->'quad'->1->>1)::float8 - (r->'quad'->0->>1)::float8, 2))
-			END
-		FROM samples x, jsonb_array_elements(x.doc->'stages') st, jsonb_array_elements(st->'result') r
-		WHERE x.received_at > now() - interval '`+overviewWindow+`' AND st->>'output' IN ('boxes', 'quads', 'classes')`)
-	if err != nil {
+		return nil
+	}); err != nil {
 		return err
 	}
+
+	// Labels and result widths, counted in the database from the documents:
+	// never a text model's reads, and only counts come back.
+	width := `CASE WHEN st->>'output' = 'boxes' THEN ` + num(`r->'box'->2`) + `
+		WHEN st->>'output' = 'quads' AND jsonb_typeof(r->'quad'->0) = 'number' THEN
+			sqrt(power(` + num(`r->'quad'->2`) + ` - ` + num(`r->'quad'->0`) + `, 2) + power(` + num(`r->'quad'->3`) + ` - ` + num(`r->'quad'->1`) + `, 2))
+		WHEN st->>'output' = 'quads' AND jsonb_typeof(r->'quad'->0) = 'array' THEN
+			sqrt(power(` + num(`r->'quad'->1->0`) + ` - ` + num(`r->'quad'->0->0`) + `, 2) + power(` + num(`r->'quad'->1->1`) + ` - ` + num(`r->'quad'->0->1`) + `, 2))
+		END`
+	rows, err = s.DB.Query(ctx, `WITH res AS (
+			SELECT st->'model'->>'name' AS name, coalesce(nullif(r->>'label', ''), '(none)') AS label, `+width+` AS w
+			FROM samples x, jsonb_array_elements(CASE WHEN jsonb_typeof(x.doc->'stages') = 'array' THEN x.doc->'stages' ELSE '[]' END) st,
+				jsonb_array_elements(CASE WHEN jsonb_typeof(st->'result') = 'array' THEN st->'result' ELSE '[]' END) r
+			WHERE x.received_at > now() - interval '`+overviewWindow+`' AND st->>'output' IN ('boxes', 'quads', 'classes')
+				AND jsonb_typeof(r) = 'object')
+		SELECT name, 'label', label, count(*) FROM res GROUP BY 1, 3
+		UNION ALL
+		SELECT name, 'size', CASE WHEN w < 32 THEN '<32' WHEN w < 64 THEN '32-63' WHEN w < 128 THEN '64-127'
+			WHEN w < 256 THEN '128-255' ELSE '256+' END, count(*) FROM res WHERE w IS NOT NULL GROUP BY 1, 3`)
 	labels := map[string]map[string]int64{}
 	sizes := map[string]map[string]int64{}
-	for rows.Next() {
-		var name, output string
-		var label *string
-		var width *float64
-		if err := rows.Scan(&name, &output, &label, &width); err != nil {
-			rows.Close()
+	if err := collect(rows, err, func(r pgx.Rows) error {
+		var name, kind, key string
+		var n int64
+		if err := r.Scan(&name, &kind, &key, &n); err != nil {
 			return err
 		}
-		if byName[name] == nil {
-			continue
+		into := labels
+		if kind == "size" {
+			into = sizes
 		}
-		l := "(none)"
-		if label != nil && *label != "" {
-			l = *label
+		if into[name] == nil {
+			into[name] = map[string]int64{}
 		}
-		if labels[name] == nil {
-			labels[name] = map[string]int64{}
-		}
-		labels[name][l]++
-		if width != nil {
-			if sizes[name] == nil {
-				sizes[name] = map[string]int64{}
-			}
-			sizes[name][sizeBucket(*width)]++
-		}
+		into[name][key] += n
+		return nil
+	}); err != nil {
+		return err
 	}
-	rows.Close()
 	for name, m := range byName {
-		m.Labels = top(labels[name], 10)
+		m.Labels, m.LabelsAll = top(labels[name], shownLabels)
 		if sz := sizes[name]; sz != nil {
 			for _, b := range sizeBuckets {
 				m.Sizes = append(m.Sizes, Count{b, sz[b]})
@@ -409,24 +440,13 @@ func (s *Store) overviewModels(ctx context.Context, o *Overview) error {
 
 var sizeBuckets = []string{"<32", "32-63", "64-127", "128-255", "256+"}
 
-func sizeBucket(w float64) string {
-	switch {
-	case w < 32:
-		return sizeBuckets[0]
-	case w < 64:
-		return sizeBuckets[1]
-	case w < 128:
-		return sizeBuckets[2]
-	case w < 256:
-		return sizeBuckets[3]
-	}
-	return sizeBuckets[4]
-}
-
-func top(m map[string]int64, n int) []Count {
+// top is the n biggest counts, and the sum of all of them.
+func top(m map[string]int64, n int) ([]Count, int64) {
 	out := []Count{}
+	var all int64
 	for k, v := range m {
 		out = append(out, Count{k, v})
+		all += v
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].N != out[j].N {
@@ -437,35 +457,36 @@ func top(m map[string]int64, n int) []Count {
 	if len(out) > n {
 		out = out[:n]
 	}
-	return out
+	return out, all
 }
 
 func (s *Store) counts(ctx context.Context, q string) ([]Count, error) {
-	rows, err := s.DB.Query(ctx, q)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
 	out := []Count{}
-	for rows.Next() {
+	rows, err := s.DB.Query(ctx, q)
+	err = collect(rows, err, func(r pgx.Rows) error {
 		var c Count
-		if err := rows.Scan(&c.Key, &c.N); err != nil {
-			return nil, err
+		if err := r.Scan(&c.Key, &c.N); err != nil {
+			return err
 		}
 		out = append(out, c)
-	}
-	return out, rows.Err()
+		return nil
+	})
+	return out, err
 }
 
 // flagsOf is what needs a hand, worst first.
 func flagsOf(o *Overview, now time.Time) []Flag {
 	var fl []Flag
-	headroom := int64(o.Storage.FreeBytes) - int64(o.Storage.FloorBytes)
-	switch {
-	case headroom < headroomCrit:
-		fl = append(fl, Flag{Level: "critical", Kind: "headroom", Value: float64(headroom)})
-	case headroom < headroomLow:
-		fl = append(fl, Flag{Level: "warning", Kind: "headroom", Value: float64(headroom)})
+	if !o.Storage.Readable {
+		fl = append(fl, Flag{Level: "critical", Kind: "disk_unreadable"})
+	} else {
+		headroom := int64(o.Storage.FreeBytes) - int64(o.Storage.FloorBytes)
+		switch {
+		case headroom < headroomCrit:
+			fl = append(fl, Flag{Level: "critical", Kind: "headroom", Value: float64(headroom)})
+		case headroom < headroomLow:
+			fl = append(fl, Flag{Level: "warning", Kind: "headroom", Value: float64(headroom)})
+		}
 	}
 	if n := o.Answers.Upload["503"]; n > 0 {
 		fl = append(fl, Flag{Level: "critical", Kind: "refused_full", Value: float64(n)})
@@ -508,8 +529,14 @@ func flagsOf(o *Overview, now time.Time) []Flag {
 		if m.Stages > 0 && float64(m.Empty)/float64(m.Stages) > 0.5 && m.Output != "text" {
 			fl = append(fl, Flag{Level: "info", Kind: "model_mostly_empty", Subject: m.Name, Value: float64(m.Empty) / float64(m.Stages)})
 		}
-		if total := m.Day + m.Night; total >= 100 && (float64(m.Night)/float64(total) < 0.1 || float64(m.Day)/float64(total) < 0.1) {
-			fl = append(fl, Flag{Level: "info", Kind: "model_light_skewed", Subject: m.Name, Value: float64(m.Night) / float64(total)})
+		// The scarce side, by name: a model with no night is not one with
+		// no day.
+		if total := m.Day + m.Night; total >= fewLightMin {
+			if night := float64(m.Night) / float64(total); night < fewLight {
+				fl = append(fl, Flag{Level: "info", Kind: "model_few_night", Subject: m.Name, Value: night})
+			} else if day := float64(m.Day) / float64(total); day < fewLight {
+				fl = append(fl, Flag{Level: "info", Kind: "model_few_day", Subject: m.Name, Value: day})
+			}
 		}
 	}
 	rank := map[string]int{"critical": 0, "warning": 1, "info": 2}
@@ -537,9 +564,8 @@ func (s *Store) minFree() uint64 {
 // tally counts what the cameras' addresses answered, by route and status,
 // since the process started.
 type tally struct {
-	mu    sync.Mutex
-	since time.Time
-	n     map[string]map[string]int64
+	mu sync.Mutex
+	n  map[string]map[string]int64
 }
 
 func (t *tally) add(route string, status int) {
@@ -547,7 +573,6 @@ func (t *tally) add(route string, status int) {
 	defer t.mu.Unlock()
 	if t.n == nil {
 		t.n = map[string]map[string]int64{}
-		t.since = time.Now().UTC()
 	}
 	if t.n[route] == nil {
 		t.n[route] = map[string]int64{}
@@ -558,7 +583,7 @@ func (t *tally) add(route string, status int) {
 func (t *tally) read() OverviewAnswers {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	a := OverviewAnswers{Since: t.since, Enrol: map[string]int64{}, Upload: map[string]int64{}}
+	a := OverviewAnswers{Since: processStart, Enrol: map[string]int64{}, Upload: map[string]int64{}}
 	for k, v := range t.n["enrol"] {
 		a.Enrol[k] = v
 	}
