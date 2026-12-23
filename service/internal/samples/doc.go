@@ -1,10 +1,12 @@
 // Package samples is what cameras send to train their models on: a frame one
 // of their models was unsure about, the regions each model saw, and what
 // each found -- its stages. A camera sends them only once its owner enrolled
-// it with a code from /club, and they are private: no address serves one,
-// nobody reviews or labels them -- the training machines take them (openipc
-// samples export) and label them with larger models -- and the owner deletes
-// theirs when they like.
+// it with a code from /club, and they are private: only OpenIPC's maintainers
+// look at them, signed in (gallery.go; ShowFrom says which). The training
+// machines take them (openipc samples export) and label them with larger
+// models; people check labels only on a small test set. The owner deletes
+// theirs when they like, and the copies on the training machines go within a
+// day (the privacy page says so).
 //
 // Nothing here knows what a model is for. A stage is one model's results,
 // typed by output -- boxes, quads, text, classes or mask -- and the model is

@@ -328,15 +328,17 @@ restores the image but never the schema, so keep migrations additive.
   `POST /api/v1/samples/enrol` for its own token (stored as its sha256), and
   sends `POST /api/v1/samples` with it (multipart: `sample` = sample.json,
   `frame`, `region` with filename `regions/<n>.jpg`). Files in
-  `SAMPLES_ROOT/<id>/`, private, never served, never backed up. 2,500 samples and 500 MB
+  `SAMPLES_ROOT/<id>/`, private, served to maintainers only, never backed up. 2,500 samples and 500 MB
   a camera a day, 2 GB a member (revoked cameras' too), and nothing while the
   disk has under 10 GB free (503). A stage with logic `lpr-aim` (cameras sent the
   aimed vehicle as if the detector had found it, OpenIPC/majestic#448) is cut
   on arrival, whatever the camera's version (`samples.BrokenAim`); migration
-  063 cut it from those kept before. **No human in the loop:** nobody reviews, accepts or
-  labels samples, and no address serves one, maintainers' included; the
-  training machines take `openipc samples export` and label them with larger
-  models. The owner revokes a camera and deletes all their samples from
+  063 cut it from those kept before. Maintainers look through them at
+  `/club/training` (those sent before 24 December 2026 only if the owner
+  agreed: `samples.ShowFrom`, `shown_all`); training labels come from larger
+  models on the training machines, which take `openipc samples export`, and
+  people check labels only on a small test set. A copy anywhere must lose
+  what an owner deletes within a day: the privacy page promises it. The owner revokes a camera and deletes all their samples from
   `/club`; `openipc samples takedown` for a request.
 - `internal/tools`, `internal/nfsro` — **ipctool for stock firmware**, which
   has no curl and no TLS. ipctool's release job pushes each build to
