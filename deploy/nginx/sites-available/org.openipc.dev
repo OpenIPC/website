@@ -503,7 +503,7 @@ server {
         proxy_request_buffering off;
         proxy_read_timeout 300;
         proxy_send_timeout 300;
-        limit_req zone=club_samples burst=100 nodelay;
+        limit_req zone=club_samples burst=600 nodelay;
         limit_req_status 429;
         proxy_pass http://127.0.0.1:3012;
         proxy_set_header Host $host;
