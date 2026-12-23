@@ -28,7 +28,7 @@ const reportsUsage = `usage: openipc reports
                                                   --soc <SoC> and --kind board|camera|recorder|doorbell|base_station
                                                 --alias: a further marking as printed (repeatable): the new board's,
                                                   or else the one --model board's
-                                                a flash dump shared publicly is read first, and kept private
+                                                a flash dump shared publicly, or firmware, is read first, and kept private
                                                 when it holds secrets (see scan-backups)
   reject <id> [--by who] [--note text]
   ask <id> --note question [--by who]           ask the sender instead of deciding: a member is told (bot or mail),
@@ -55,7 +55,7 @@ const reportsUsage = `usage: openipc reports
                                                 (fractions of the photo, upright), nothing (not the
                                                 sender's unit), or the photo as sent
   file <id> <position> private|as_sent [--override-check]
-                                                the same for a flash dump its sender shared publicly:
+                                                the same for a flash dump its sender shared publicly, or firmware:
                                                 keep it private (it holds what identifies the camera),
                                                 or publish it again as they chose -- after the backup
                                                 check, which refuses one it finds secrets in unless
@@ -68,7 +68,7 @@ const reportsUsage = `usage: openipc reports
                                                 today's rules, and strip the metadata (EXIF: GPS) from
                                                 photos published as sent (every report when no id is
                                                 named), and say what changed (JSON)
-  scan-backups [<id>...] [--dry-run]            read each flash dump shared publicly (of every report when no id
+  scan-backups [<id>...] [--dry-run]            read each flash dump shared publicly, and firmware (of every report when no id
                                                 is named) for the owner's secrets -- a Wi-Fi password, a cloud's
                                                 keys or credentials, the camera's cloud ID, a private key -- and
                                                 keep each that holds any private, as publishing does; say which

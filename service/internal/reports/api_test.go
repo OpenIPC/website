@@ -901,7 +901,7 @@ func TestAPublishedReportsDumpIsLinkedOrCounted(t *testing.T) {
 
 // A vendor's stock firmware as downloaded (#600) -- an update archive, or
 // the images it unpacks to -- is served as sent once the report is
-// published, and to nobody before. It is not a photo a reviewer decides on.
+// published, and to nobody before. A reviewer may keep it private.
 // A picture sent as firmware was picked in the wrong place.
 func TestStockFirmwareIsServedOncePublished(t *testing.T) {
 	e := newEnv(t)
@@ -946,14 +946,65 @@ func TestStockFirmwareIsServedOncePublished(t *testing.T) {
 			t.Errorf("published firmware %s answered %d %v", pos, rec.Code, rec.Header())
 		}
 	}
-	if err := e.api.DecidePhoto(ctx, id, 1, PhotoAsSent, nil, "test"); !errors.Is(err, ErrNotPhoto) {
-		t.Errorf("publishing firmware as sent: %v", err)
+	for _, d := range []struct {
+		action string
+		code   int
+	}{{PhotoPrivate, 404}, {PhotoAsSent, 200}} {
+		if err := e.api.DecidePhoto(ctx, id, 1, d.action, nil, "test"); err != nil {
+			t.Fatalf("%s: %v", d.action, err)
+		}
+		if rec, _ := e.get(t, "/api/v1/reports/"+id+"/files/1"); rec.Code != d.code {
+			t.Errorf("firmware made %s answered %d", d.action, rec.Code)
+		}
+	}
+	if err := e.api.DecidePhoto(ctx, id, 1, PhotoBlur, []Region{{X: 0, Y: 0, W: 0.5, H: 0.5}}, "test"); !errors.Is(err, ErrNotPhoto) {
+		t.Errorf("blurring firmware: %v", err)
 	}
 
 	if rec, out := e.post(t, upload{fields: map[string]string{"channel": "web", "model": "xiongmai-50h20l"},
 		files: map[string][]byte{"firmware": jpeg}}, "203.0.113.61"); rec.Code != 415 {
 		t.Errorf("a photo as firmware: %d %v", rec.Code, out)
 	}
+}
+
+// A whole dump of the sender's camera sent as firmware (r-8dms3edt) is read as
+// a backup is: publishing keeps one with the owner's secrets private, and a
+// reviewer publishes it only over what the check found.
+func TestFirmwareWithSecretsIsKeptPrivate(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	// Made up, as every secret in a test.
+	dump := append(bytes.Repeat([]byte{0xff}, 4096), "bootdelay=1\x00wlanssid=TestNet\x00wlanpass=not-a-real-passphrase\x00"...)
+	rec, out := e.post(t, upload{
+		fields: map[string]string{"channel": "web", "model": "xiongmai-50h20l"},
+		files:  map[string][]byte{"firmware": dump},
+	}, "203.0.113.62")
+	if rec.Code != 201 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	id := out["id"].(string)
+	d, err := e.api.store().Decide(ctx, id, "publish", "test", "", nil, Basis{}, nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(d.Backups) != 1 || !d.Backups[0].MadePrivate {
+		t.Errorf("the check on publishing: %+v", d.Backups)
+	}
+	answers := func(want int) {
+		t.Helper()
+		if rec, _ := e.get(t, "/api/v1/reports/"+id+"/files/1"); rec.Code != want {
+			t.Errorf("the dump answered %d, want %d", rec.Code, want)
+		}
+	}
+	answers(404)
+	if err := e.api.DecidePhoto(ctx, id, 1, PhotoAsSent, nil, "test"); !errors.As(err, new(ErrBackupSecrets)) {
+		t.Errorf("published as sent without the override: %v", err)
+	}
+	answers(404)
+	if err := e.api.DecidePhotoOver(ctx, id, 1, PhotoAsSent, nil, "test", true); err != nil {
+		t.Fatal(err)
+	}
+	answers(200)
 }
 
 // A file's name can carry the camera's MAC (r-8dms3edt sent its stock dump

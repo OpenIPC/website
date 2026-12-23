@@ -224,7 +224,7 @@ function Item({ q, listed, locale, t, onDone }: { q: Queued; listed: Set<string>
             {f.private && f.kind !== 'photo' && <span class="rounded-full bg-[#eef0fc] px-2 text-[11.5px] font-semibold text-[#3d4dad]">{t('club.private')}</span>}
             <PartStars points={f.points} reason={f.reason} t={t} />
             {f.kind === 'photo' && <PhotoTools id={q.id} f={f} t={t} onDone={onDone} />}
-            {f.kind === 'backup' && q.backup_consent === 'public' && <BackupTools id={q.id} f={f} t={t} onDone={onDone} />}
+            {(f.kind === 'firmware' || (f.kind === 'backup' && q.backup_consent === 'public')) && <BackupTools id={q.id} f={f} t={t} onDone={onDone} />}
           </li>
         ))}
       </ul>
