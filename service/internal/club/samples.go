@@ -12,8 +12,8 @@ import (
 
 // Samples for training the cameras' models (internal/samples): a member
 // enrolling cameras, seeing how many they sent, revoking them and deleting
-// it all. Nobody else reads them here: they go to the training machines
-// (openipc samples export). The cameras' own addresses are the samples
+// it all; and the maintainers' look at them. They also go to the training
+// machines (openipc samples export). The cameras' own addresses are the samples
 // package's.
 
 func (a *API) sampleHandlers() map[string]http.Handler {
