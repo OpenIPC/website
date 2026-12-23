@@ -2,7 +2,9 @@
  * A maintainer's tokens for their own tools: the agents and the analysis on
  * their machine read the flash dumps owners sent at /api/v1/maint/dumps
  * with one, instead of a browser session. A dump is sent as it was sent;
- * every dump asked for is written down. The token is shown once, when it is made.
+ * every dump asked for is written down. One made for the training samples
+ * reads those at /api/v1/maint/samples and no dump. The token is shown once,
+ * when it is made.
  */
 import { useEffect, useState } from 'preact/hooks';
 import type { BoardsT } from '../../lib/boards-i18n';
@@ -16,6 +18,7 @@ export default function Tokens({ locale, t }: { locale: Locale; t: BoardsT }) {
   const [days, setDays] = useState(90);
   const [cidr, setCidr] = useState('');
   const [correct, setCorrect] = useState(false);
+  const [samples, setSamples] = useState(false);
   const [fresh, setFresh] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -49,7 +52,7 @@ export default function Tokens({ locale, t }: { locale: Locale; t: BoardsT }) {
       <form class="grid gap-1.5" onSubmit={(e) => {
         e.preventDefault();
         setError(null);
-        mintToken(name, days, cidr, correct).then((r) => { setFresh(r.token); setName(''); setCidr(''); setCorrect(false); return load(); })
+        mintToken(name, days, cidr, correct && !samples, samples).then((r) => { setFresh(r.token); setName(''); setCidr(''); setCorrect(false); setSamples(false); return load(); })
           .catch((err: Error) => setError(err.message));
       }}>
         <label class="grid gap-0.5">
@@ -70,7 +73,11 @@ export default function Tokens({ locale, t }: { locale: Locale; t: BoardsT }) {
           </label>
         </div>
         <label class="flex items-start gap-1.5">
-          <input type="checkbox" checked={correct} onChange={(e) => setCorrect((e.target as HTMLInputElement).checked)} class="mt-0.5" />
+          <input type="checkbox" checked={samples} onChange={(e) => setSamples((e.target as HTMLInputElement).checked)} class="mt-0.5" />
+          <span>{t('club.tokens_samples')}</span>
+        </label>
+        <label class="flex items-start gap-1.5">
+          <input type="checkbox" checked={correct && !samples} disabled={samples} onChange={(e) => setCorrect((e.target as HTMLInputElement).checked)} class="mt-0.5" />
           <span>{t('club.tokens_correct')}</span>
         </label>
         <button type="submit" class="site-btn site-btn-primary site-btn-sm w-fit">{t('club.tokens_mint')}</button>
@@ -85,6 +92,7 @@ export default function Tokens({ locale, t }: { locale: Locale; t: BoardsT }) {
                 <span class="text-[12px] text-body-secondary">
                   {t('club.tokens_until', { date: date(k.expires_at) })}
                   {k.scope.includes('reports:correct') && ` · ${t('club.tokens_corrects')}`}
+                  {k.scope === 'samples:read' && ` · ${t('club.tokens_reads_samples')}`}
                   {k.allowed_cidr && ` · ${k.allowed_cidr}`}
                   {' · '}{k.last_used_at ? t('club.tokens_used', { date: date(k.last_used_at) }) : t('club.tokens_unused')}
                 </span>

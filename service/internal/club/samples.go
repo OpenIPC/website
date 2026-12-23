@@ -13,7 +13,7 @@ import (
 // Samples for training the cameras' models (internal/samples): a member
 // enrolling cameras, seeing how many they sent, revoking them and deleting
 // it all; and the maintainers' look at them. They also go to the training
-// machines (openipc samples export). The cameras' own addresses are the samples
+// machines (samplemirror.go, or openipc samples export). The cameras' own addresses are the samples
 // package's.
 
 func (a *API) sampleHandlers() map[string]http.Handler {
@@ -28,6 +28,8 @@ func (a *API) sampleHandlers() map[string]http.Handler {
 		"GET /api/v1/club/samples/{id}":                 http.HandlerFunc(a.sampleOne),
 		"GET /api/v1/club/samples/{id}/files/{file...}": http.HandlerFunc(a.sampleFile),
 		"POST /api/v1/club/samples/cameras/{id}/shown":  a.post(a.showSampleCamera),
+		"GET /api/v1/maint/samples":                     http.HandlerFunc(a.maintSamples),
+		"POST /api/v1/maint/samples/archive":            http.HandlerFunc(a.maintSampleArchive),
 	}
 }
 

@@ -615,6 +615,8 @@ zh:
       tokens_mint: '创建令牌'
       tokens_correct: '还可以根据报告内容（设备树、启动日志）更正其芯片'
       tokens_corrects: '可更正芯片'
+      tokens_samples: '读取摄像头发送的训练样本，而不是转储（tools/sample-mirror）'
+      tokens_reads_samples: '读取训练样本'
       tokens_until: '有效期至 {date}'
       tokens_used: '上次使用 {date}'
       tokens_unused: '从未使用'

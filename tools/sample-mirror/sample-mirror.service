@@ -1,0 +1,8 @@
+[Unit]
+Description=Mirror openipc.org's training samples, deletions included
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/sample-mirror sync
+TimeoutStartSec=3h

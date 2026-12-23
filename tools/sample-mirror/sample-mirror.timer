@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly mirror of openipc.org's training samples
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

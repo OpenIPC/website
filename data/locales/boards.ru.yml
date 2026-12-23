@@ -673,6 +673,8 @@ ru:
       tokens_mint: 'Создать токен'
       tokens_correct: 'Может также исправлять чип в отчёте по тому, что он показывает (дерево устройств, лог загрузки)'
       tokens_corrects: 'исправляет чипы'
+      tokens_samples: 'Читает примеры для обучения, присланные камерами, а не дампы (tools/sample-mirror)'
+      tokens_reads_samples: 'читает примеры для обучения'
       tokens_until: 'до {date}'
       tokens_used: 'использован {date}'
       tokens_unused: 'не использовался'

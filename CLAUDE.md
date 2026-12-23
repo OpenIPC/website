@@ -330,16 +330,21 @@ restores the image but never the schema, so keep migrations additive.
   `frame`, `region` with filename `regions/<n>.jpg`). Files in
   `SAMPLES_ROOT/<id>/`, private, served to maintainers only, never backed up. 2,500 samples and 500 MB
   a camera a day, 2 GB a member (revoked cameras' too), and nothing while the
-  disk has under 10 GB free (503). A stage with logic `lpr-aim` (cameras sent the
-  aimed vehicle as if the detector had found it, OpenIPC/majestic#448) is cut
-  on arrival, whatever the camera's version (`samples.BrokenAim`); migration
-  063 cut it from those kept before. Maintainers look through them at
+  disk has under 10 GB free (503). A stage with logic `lpr-aim` (cameras sent
+  the aimed vehicle as if the detector had found it, OpenIPC/majestic#448) is
+  cut on arrival, whatever the camera's version (`samples.BrokenAim`);
+  migration 063 cut it from those kept before. Maintainers look through them at
   `/club/training` (those sent before 24 December 2026 only if the owner
   agreed: `samples.ShowFrom`, `shown_all`); training labels come from larger
-  models on the training machines, which take `openipc samples export`, and
-  people check labels only on a small test set. A copy anywhere must lose
-  what an owner deletes within a day: the privacy page promises it. The owner revokes a camera and deletes all their samples from
-  `/club`; `openipc samples takedown` for a request.
+  models on the training machines, and people check labels only on a small test
+  set. A copy anywhere must lose what an owner deletes within a day: the
+  privacy page promises it. They read them with a maintainer's token made for
+  samples (scope `samples:read`, migration 069, which reads no dumps) at
+  `/api/v1/maint/samples`, each request a row in append-only `sample_access`;
+  `tools/sample-mirror` is the puller, and what is made of samples is kept
+  inside its directory, so a deletion reaches it. The owner revokes a camera
+  and deletes all their samples from `/club`; `openipc samples takedown` for a
+  request.
 - `internal/tools`, `internal/nfsro` — **ipctool for stock firmware**, which
   has no curl and no TLS. ipctool's release job pushes each build to
   `PUT /api/v1/tools/{name}` (OIDC, `internal/tools/PUSH.md`); nginx serves
