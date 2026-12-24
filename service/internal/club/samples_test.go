@@ -96,6 +96,7 @@ func (e *env) upload(t *testing.T, token, doc string, parts map[string][]byte) (
 func TestSamplesFromAnEnrolledCameraGoOnlyToTheTrainingAndTheOwnerDeletesThem(t *testing.T) {
 	e := newEnv(t)
 	st := e.withSamples(t)
+	st.ShowFrom = time.Now().Add(time.Hour) // everything sent here is from before
 	owner := e.signedIn(t, 101, "owner", "203.0.113.1")
 
 	code, out := owner.json(t, "POST", "/api/v1/club/samples/code", nil)

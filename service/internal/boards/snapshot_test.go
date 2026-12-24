@@ -1339,6 +1339,44 @@ func TestMigration056PutsTheRostelecomCamerasInOrder(t *testing.T) {
 	}
 }
 
+// Migration 070 parts the two Huishi cameras marked MF5XG53N-V1 (#699): the
+// FH8852V201 one gets a board that never answers for the FH8852V200's SoC.
+func TestMigration070PartsTheHuishiBoards(t *testing.T) {
+	pool, _ := imported(t)
+	ctx := context.Background()
+	sql, err := os.ReadFile("../db/migrations/070_board_huishi_mf5xg53n.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		string(sql), // a catalogue without the board: nothing to do
+		`INSERT INTO board_manufacturers (id, name) VALUES ('fullhan', 'Fullhan'), ('huishi', 'Huishi')`,
+		`INSERT INTO board_sources (id, name, url, note, ref, position) VALUES ('contributor', 'Board owners', 'https://x', '', '', 90) ON CONFLICT DO NOTHING`,
+		`INSERT INTO board_models (id, manufacturer_id, model, soc, soc_label) VALUES
+			('mf5xgs3n-v1', 'huishi', 'MF5XGS3N-V1', 'fh8852v200', 'Fullhan FH8852V200')`,
+		`INSERT INTO board_model_aliases (maker_id, code_norm, model_id, source, code_as_printed) VALUES
+			('fullhan', 'MF5XGS3N-V1', 'mf5xgs3n-v1', 'club', 'MF5XGS3N-V1'),
+			('fullhan', 'PS03H', 'mf5xgs3n-v1', 'club', 'PS03H'),
+			('fullhan', 'H41', 'mf5xgs3n-v1', 'club', 'H41')`,
+		string(sql), string(sql),
+	} {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for q, want := range map[string]string{
+		`SELECT string_agg(concat_ws(' ', id, model, coalesce(soc, '-'), soc_label), ',' ORDER BY id) FROM board_models WHERE manufacturer_id = 'huishi'`: "huishi-ps03h PS03H - FH8852V201,mf5xgs3n-v1 MF5XG53N-V1 fh8852v200 Fullhan FH8852V200",
+		`SELECT string_agg(concat_ws(' ', maker_id, code_norm, model_id), ',' ORDER BY code_norm) FROM board_model_aliases
+			WHERE model_id IN ('mf5xgs3n-v1', 'huishi-ps03h')`: "huishi H41 huishi-ps03h,huishi MF5XG53N-V1 mf5xgs3n-v1,huishi PS03H huishi-ps03h",
+		`SELECT string_agg(model_id || ' ' || locale, ',' ORDER BY model_id, locale) FROM board_model_texts WHERE source = 'contributor'`: "huishi-ps03h en,huishi-ps03h ru,huishi-ps03h zh,mf5xgs3n-v1 en,mf5xgs3n-v1 ru,mf5xgs3n-v1 zh",
+	} {
+		var got string
+		if err := pool.QueryRow(ctx, q).Scan(&got); err != nil || got != want {
+			t.Errorf("%s: %q (%v), want %q", q, got, err, want)
+		}
+	}
+}
+
 // Migration 014 drops the family links relate() wrote once per source, and
 // only those: a related link a source brings itself stays, and outranks a
 // generated copy of it.
