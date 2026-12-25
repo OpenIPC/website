@@ -324,6 +324,7 @@ ru:
     snapshot:
       link_to_camera: Постоянная ссылка на эту камеру
       owner: 'Участник клуба OpenIPC · на стене {days} дн.'
+      board: 'Плата'
       join_club: 'Хотите, чтобы здесь была ваша камера с вашим именем?'
       join_club_link: 'Вступите в клуб OpenIPC'
   snapshots:

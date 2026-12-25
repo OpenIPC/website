@@ -26,6 +26,7 @@ import { type Locale } from '../../lib/i18n';
 import { boxFor, type FrameVariant } from '../../lib/wall-sizes';
 import { paintFrame } from '../../lib/wall-decode';
 import Frame from './Frame';
+import OwnText from './OwnText';
 
 interface Card {
   id: string;
@@ -42,6 +43,8 @@ interface Card {
   camera?: string;
   /** The club member who linked the camera and chose to be named on it. */
   owner?: { name: string; stars: number; days: number };
+  /** What the member who linked the camera says of it, and its board in the catalogue. */
+  about?: { text?: string; board?: { id: string; name: string } };
 }
 
 interface Icon { id: string; at: number }
@@ -351,6 +354,10 @@ function Snapshot({ data, t, p, register }: {
         <p>{t('snapshots.show.uptime')}: {card.uptime}.
           {card.soc_temperature && ` ${t('snapshots.show.temperature')}: ${card.soc_temperature}°C.`}</p>
         {card.caption && <p class="mt-2">{card.caption}</p>}
+        {card.about?.text && <OwnText text={card.about.text} class="mt-2" />}
+        {card.about?.board && (
+          <p class="mt-2">{t('site.snapshot.board')}: <a href={p(`/cameras/boards/${card.about.board.id}`)}>{card.about.board.name}</a></p>
+        )}
         {card.owner && (
           <p class="mt-3 flex items-center gap-3 rounded-lg border border-hairline px-3 py-2">
             <span class="grid size-9 shrink-0 place-items-center rounded-full bg-ink-2 font-semibold text-accent" aria-hidden="true">

@@ -10,6 +10,7 @@ import { useState } from 'preact/hooks';
 import type { BoardsT } from '../../lib/boards-i18n';
 import { pathFor, type Locale } from '../../lib/i18n';
 import { newCameraCode, showOwner, STARS, unlinkCamera, type Camera, type Cameras as Data } from '../../lib/club';
+import CameraAbout from './CameraAbout';
 import { Stars } from './parts';
 
 const TONE: Record<Camera['status'], string> = {
@@ -82,6 +83,7 @@ function CameraRow({ cam, max, locale, t, onChange }: { cam: Camera; max: number
         {cam.status === 'silent' && <p class="m-0 text-[13px] text-body-secondary">{t('club.cam_silent_help', { n: silentDays(cam) })}</p>}
         {cam.status === 'limit' && <p class="m-0 text-[13px] text-body-secondary">{t('club.cam_limit_help', { max })}</p>}
         {cam.status === 'revoked' && <p class="m-0 text-[13px] text-body-secondary">{t('club.cam_revoked_help')}</p>}
+        {cam.status !== 'revoked' && <CameraAbout cam={cam} locale={locale} t={t} onChange={onChange} />}
       </div>
       <div class="grid content-start gap-1 text-[13px] sm:justify-items-end sm:text-right">
         <Stars n={cam.stars} />

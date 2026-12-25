@@ -50,6 +50,13 @@ export function searchBoards(q: string, scope: Scope, soc: string | null, signal
   return json<SearchResult>(`/api/v1/boards/search?${p.toString()}`, signal);
 }
 
+export interface WallCamera { camera: string; caption: string | null; soc: string | null; sensor: string | null }
+
+/** The cameras on the Open Wall whose owners say they are this board. */
+export function fetchBoardCameras(id: string): Promise<{ cameras: WallCamera[] }> {
+  return once<{ cameras: WallCamera[] }>(`/api/v1/wall/board/${encodeURIComponent(id)}.json`);
+}
+
 /** What a device ID read off a camera can be flashed with, and the boards known to run it. */
 export function fetchDevice(id: string): Promise<DeviceAnswer> {
   return once<DeviceAnswer>(`/api/v1/vendor-firmware/${encodeURIComponent(id.toUpperCase())}`);

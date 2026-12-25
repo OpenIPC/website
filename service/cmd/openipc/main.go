@@ -111,7 +111,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: openipc serve --role web|firmware | migrate | purge [--snapshots] [--firmware] [--builds] | probe | builds import-history|import-uboot | boards import-openhisiipcam | boards import-snapshot | reports list|show|publish|reject|ask|link|unlink|takedown|verify | club settle-wall|wall-revoke|wall-unlink | crashes list|show|status|settle|takedown | samples list|takedown|export | routes --json | version")
+	fmt.Fprintln(os.Stderr, "usage: openipc serve --role web|firmware | migrate | purge [--snapshots] [--firmware] [--builds] | probe | builds import-history|import-uboot | boards import-openhisiipcam | boards import-snapshot | reports list|show|publish|reject|ask|link|unlink|takedown|verify | club settle-wall|wall-revoke|wall-unlink|wall-about | crashes list|show|status|settle|takedown | samples list|takedown|export | routes --json | version")
 	os.Exit(2)
 }
 
@@ -165,6 +165,7 @@ var routes = []Route{
 	{"web", "GET", "/api/v1/wall/snapshot/{file}"},
 	{"web", "GET", "/api/v1/wall/snapshot/{id}/{file}"},
 	{"web", "GET", "/api/v1/wall/camera/{file}"},
+	{"web", "GET", "/api/v1/wall/board/{file}"},
 	{"web", "GET", "/open-wall/camera/{token}"},
 	{"web", "GET", "/{locale}/open-wall/camera/{token}"},
 	{"firmware", "GET", "/api/v1/hardware/availability.json"},
@@ -225,6 +226,7 @@ var routes = []Route{
 	{"web", "POST", "/api/v1/club/cameras/code"},
 	{"web", "POST", "/api/v1/club/cameras/{camera}/unlink"},
 	{"web", "POST", "/api/v1/club/cameras/{camera}/owner"},
+	{"web", "POST", "/api/v1/club/cameras/{camera}/about"},
 	{"web", "POST", "/api/v1/club/listed"},
 	{"web", "GET", "/api/v1/club/leaderboard"},
 	{"web", "POST", "/api/v1/club/crashes"},
@@ -524,7 +526,15 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 				return nil, err
 			}
 			return &wall.Owner{Name: o.Name, Stars: o.Stars, Days: o.Days}, nil
-		}}
+		},
+		About: func(ctx context.Context, macKey string) (*wall.About, error) {
+			a, err := wallStars.AboutOf(ctx, macKey)
+			if a == nil || err != nil {
+				return nil, err
+			}
+			return &wall.About{Text: a.Text, Board: (*wall.Board)(a.Board)}, nil
+		},
+		OnBoard: wallStars.OnBoard}
 	for k, h := range wallAPI.Handlers() {
 		handlers[k] = h
 	}

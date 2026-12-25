@@ -22,6 +22,7 @@ func (a *API) wallHandlers() map[string]http.Handler {
 		"POST /api/v1/club/cameras/code":            a.post(a.cameraCode),
 		"POST /api/v1/club/cameras/{camera}/unlink": a.post(a.unlinkCamera),
 		"POST /api/v1/club/cameras/{camera}/owner":  a.post(a.cameraOwner),
+		"POST /api/v1/club/cameras/{camera}/about":  a.post(a.cameraAbout),
 		"POST /api/v1/club/listed":                  a.post(a.listed),
 		"GET /api/v1/club/leaderboard":              http.HandlerFunc(a.leaderboard),
 	}
@@ -111,6 +112,35 @@ func (a *API) cameraOwner(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"show": in.Show})
+}
+
+// cameraAbout is POST /api/v1/club/cameras/{camera}/about
+// {"text": "...", "board": "<board id>"}: what the camera's wall page says of
+// it, replaced whole.
+func (a *API) cameraAbout(w http.ResponseWriter, r *http.Request) {
+	m, ok := a.signedIn(w, r)
+	if !ok {
+		return
+	}
+	var in struct {
+		Text  string `json:"text"`
+		Board string `json:"board"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&in); err != nil {
+		a.refuse(w, http.StatusBadRequest, `send {"text": "...", "board": ""}`)
+		return
+	}
+	done, err := a.Wall.SetAbout(r.Context(), m.ID, r.PathValue("camera"), in.Text, in.Board)
+	switch {
+	case errors.Is(err, wallstars.ErrAboutTooLong), errors.Is(err, wallstars.ErrAboutLink), errors.Is(err, wallstars.ErrAboutBoard):
+		a.refuse(w, http.StatusUnprocessableEntity, err.Error())
+	case err != nil:
+		a.fail(w, "the description", err)
+	case !done:
+		a.refuse(w, http.StatusNotFound, "that camera is not linked to you")
+	default:
+		writeJSON(w, http.StatusOK, map[string]any{"saved": true})
+	}
 }
 
 // listed is POST /api/v1/club/listed {"listed": true}: on the leaderboard or off.

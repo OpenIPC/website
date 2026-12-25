@@ -287,6 +287,11 @@ restores the image but never the schema, so keep migrations additive.
   `wall_notices` for the next run. `openipc club wall-revoke` takes a faked
   camera's stars back. The owner's name on the camera's wall page is opt-in;
   the leaderboard (`/club/leaderboard`) is opt-out (migration 027).
+  What a member writes about a linked camera and the board they pick for it
+  (`about.go`, migration 072) are on the camera's page, and the camera on its
+  board's; plain text whose links go only to openipc.org, openipc.ru and
+  github.com/OpenIPC, checked by the service and again by the page
+  (`lib/own-links.ts`). `openipc club wall-about` hides one.
 - `internal/crashes` -- **kernel crashes cameras recovered from**: the
   bundle the firmware's `S98crashlog` makes of pstore's records after an
   oops or a panic, which the WebUI offers its owner. Sent by the WebUI to

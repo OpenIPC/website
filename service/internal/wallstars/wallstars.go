@@ -312,6 +312,10 @@ type Camera struct {
 	// (MaxJoins were paid).
 	Bonus     string `json:"bonus"`
 	ShowOwner bool   `json:"show_owner"`
+	// About is what its owner says of it on its page; AboutHidden is why a
+	// maintainer took it off, "" when none did.
+	About       About  `json:"about"`
+	AboutHidden string `json:"about_hidden,omitempty"`
 
 	macKey     string
 	member     string
@@ -361,9 +365,13 @@ func (s *Store) load(ctx context.Context, member string, now time.Time) ([]*Came
 		          AND d.day >= (l.counted_since AT TIME ZONE 'UTC')::date)::int,
 		       last.day, coalesce(last.lit, false),
 		       EXISTS (SELECT 1 FROM wall_revoked r WHERE r.mac_key = l.mac_key),
-		       coalesce(f.caption, l.name), f.soc, f.sensor, f.firmware, f.created_at
+		       coalesce(f.caption, l.name), f.soc, f.sensor, f.firmware, f.created_at,
+		       l.about, b.id, `+boardName+`,
+		       coalesce((SELECT h.reason FROM wall_about_hidden h WHERE h.mac_key = l.mac_key), '')
 		FROM camera_links l
 		JOIN cameras c ON c.mac_key = l.mac_key
+		LEFT JOIN board_models b ON b.id = l.about_board
+		LEFT JOIN board_manufacturers mf ON mf.id = b.manufacturer_id
 		LEFT JOIN LATERAL (SELECT day, lit FROM camera_days d WHERE d.mac_key = l.mac_key ORDER BY day DESC LIMIT 1) last ON true
 		LEFT JOIN LATERAL (SELECT caption, soc, sensor, firmware, created_at FROM snapshots s
 			WHERE s.mac_key = l.mac_key AND s.width IS NOT NULL ORDER BY created_at DESC, id DESC LIMIT 1) f ON true
@@ -375,10 +383,11 @@ func (s *Store) load(ctx context.Context, member string, now time.Time) ([]*Came
 	var out []*Camera
 	for rows.Next() {
 		c := &Camera{paid: map[string]bool{}}
-		var caption, soc, sensor, firmware *string
+		var caption, soc, sensor, firmware, board, boardName *string
 		if err := rows.Scan(&c.macKey, &c.member, &c.LinkedAt, &c.countedAt, &c.ShowOwner, &c.milestone, &c.silentDay,
 			&c.FirstSeen, &c.WallDays, &c.Days, &c.lastDay, &c.lastLit, &c.revoked,
-			&caption, &soc, &sensor, &firmware, &c.LastFrame); err != nil {
+			&caption, &soc, &sensor, &firmware, &c.LastFrame,
+			&c.About.Text, &board, &boardName, &c.AboutHidden); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -386,6 +395,7 @@ func (s *Store) load(ctx context.Context, member string, now time.Time) ([]*Came
 		if c.lastDay != nil {
 			c.LastDay = c.lastDay.Format(time.DateOnly)
 		}
+		c.About.Board = boardOf(board, boardName)
 		k := s.kindOf(c.SoC, c.Sensor)
 		c.kindSoC, c.kindSensor = k.soc, k.sensor
 		c.Token = s.Token(c.macKey)
