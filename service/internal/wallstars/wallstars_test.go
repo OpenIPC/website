@@ -487,6 +487,25 @@ func TestRare(t *testing.T) {
 	}
 }
 
+// A chip under another of its names is not a rare one.
+func TestAnAliasIsNotRare(t *testing.T) {
+	r := newRig(t)
+	r.store.SoC = func(name string) string {
+		if name == "t21n" {
+			return "t21"
+		}
+		return strings.ToLower(name)
+	}
+	r.member("m-alice00000", "Alice")
+	r.camera(macN("18", 9), 90, 60, "T21", "sc2235", "")
+	r.camera(macN("18", 1), 60, wallstars.JoinDays, "t21n", "SC2235", "")
+	r.link(macN("18", 1), "m-alice00000", 10)
+	r.settle()
+	if n := r.stars("m-alice00000"); n != wallstars.JoinStars {
+		t.Errorf("%d stars", n)
+	}
+}
+
 // A revoked camera's stars are taken back from whoever was paid, and it earns
 // nothing more; its credit leaves its wall page.
 func TestRevoke(t *testing.T) {

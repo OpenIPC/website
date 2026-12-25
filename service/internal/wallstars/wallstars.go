@@ -335,6 +335,16 @@ type kind struct{ soc, sensor string }
 
 func (c *Camera) kind() kind { return kind{c.kindSoC, c.kindSensor} }
 
+// kindOf is the hardware an upload names: the chip as the catalogue has it,
+// "" when it has none.
+func (s *Store) kindOf(soc, sensor string) kind {
+	k := kind{strings.ToLower(soc), strings.ToLower(sensor)}
+	if s.SoC != nil && soc != "" {
+		k.soc = s.SoC(soc)
+	}
+	return k
+}
+
 // joins is what a member was already paid joins for.
 type joins struct {
 	n     int
@@ -376,10 +386,8 @@ func (s *Store) load(ctx context.Context, member string, now time.Time) ([]*Came
 		if c.lastDay != nil {
 			c.LastDay = c.lastDay.Format(time.DateOnly)
 		}
-		c.kindSoC, c.kindSensor = strings.ToLower(c.SoC), strings.ToLower(c.Sensor)
-		if s.SoC != nil && c.SoC != "" {
-			c.kindSoC = s.SoC(c.SoC)
-		}
+		k := s.kindOf(c.SoC, c.Sensor)
+		c.kindSoC, c.kindSensor = k.soc, k.sensor
 		c.Token = s.Token(c.macKey)
 		c.since = c.FirstSeen
 		start := now // not counting yet: no days, no age
