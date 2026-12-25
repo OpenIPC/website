@@ -137,8 +137,9 @@ func (s *Store) Settle(ctx context.Context, now time.Time) (*Settled, error) {
 			}
 		}
 		// The milestones and silences are told whether or not the camera counts.
+		// One reached before the camera was linked again was told then.
 		for _, m := range Milestones {
-			if c.Days >= m && c.milestone < m {
+			if c.Days >= m && c.milestone < m && c.credit < m {
 				if _, err := conn.Exec(ctx, `UPDATE camera_links SET milestone = $2 WHERE mac_key = $1`, c.macKey, m); err != nil {
 					return nil, err
 				}

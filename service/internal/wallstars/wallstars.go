@@ -46,6 +46,7 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -447,8 +448,8 @@ func (s *Store) credit(ctx context.Context, byKey map[string]*Camera) error {
 	rows, err := s.DB.Query(ctx, `
 		SELECT l.mac_key, count(*) FILTER (WHERE w.reason LIKE 'month:%')::int
 		FROM camera_links l JOIN wall_stars w ON w.mac_key = l.mac_key AND w.member_id = l.member_id
-		WHERE w.kind = 'award' AND w.at < l.counted_since
-		GROUP BY l.mac_key`)
+		WHERE w.kind = 'award' AND w.at < l.counted_since AND l.mac_key = ANY($1)
+		GROUP BY l.mac_key`, slices.Collect(maps.Keys(byKey)))
 	if err != nil {
 		return err
 	}

@@ -451,14 +451,14 @@ func TestARelinkedCameraGoesOn(t *testing.T) {
 	ctx := context.Background()
 	r.member("m-alice00000", "Alice")
 	mac := macN("15", 1)
-	r.camera(mac, 120, wallstars.JoinDays+2*wallstars.MonthDays, "ssc335", "gc2053", "")
+	r.camera(mac, 150, wallstars.JoinDays+3*wallstars.MonthDays, "ssc335", "gc2053", "")
 	r.link(mac, "m-alice00000", 0)
 	r.settle()
 	paid := r.stars("m-alice00000")
 	r.store.Unlink(ctx, "m-alice00000", r.snaps.CameraToken(mac))
 	r.exec(`INSERT INTO camera_links (mac_key, member_id, linked_at, counted_since) VALUES ($1, 'm-alice00000', now(), now())`, snapshots.MACKey(mac))
-	if res := r.settle(); res.Awarded != 0 || r.stars("m-alice00000") != paid {
-		t.Errorf("paid %d for linking it again", res.Awarded)
+	if res := r.settle(); res.Awarded != 0 || len(res.Notices) != 0 || r.stars("m-alice00000") != paid {
+		t.Errorf("paid %d for linking it again, and told %+v", res.Awarded, res.Notices)
 	}
 	cams, _ := r.store.Cameras(ctx, "m-alice00000", r.now)
 	if c := cams[0]; c.Status != "joined" || c.NextStar != wallstars.MonthDays-1 || c.Bonus != "paid" {
