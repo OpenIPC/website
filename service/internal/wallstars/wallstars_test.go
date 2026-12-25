@@ -382,12 +382,65 @@ func TestALongSilentCameraGivesUpItsSlot(t *testing.T) {
 	if a, b := status(0), status(last); a.Status != "silent" || b.Status != "counting" {
 		t.Errorf("silent camera %s, last camera %s", a.Status, b.Status)
 	}
-	r.settle()
-	// A slot is free when it is back: its ten days are still there.
-	r.store.Unlink(ctx, "m-alice00000", r.snaps.CameraToken(macN("14", last)))
+	if a, b := status(0), status(last); a.Counts || !b.Counts {
+		t.Errorf("the silent camera holds a slot (%v), the last does not (%v)", a.Counts, b.Counts)
+	}
 	r.exec(`INSERT INTO camera_days (mac_key, day, frames, lit, varied, first_hash) VALUES ($1, current_date, 1, true, true, 1)`, silent)
-	if c := status(0); c.Status == "silent" || c.Status == "limit" || c.Days != 11 {
-		t.Errorf("back on the wall: %s with %d days", c.Status, c.Days)
+	r.exec(`UPDATE camera_links SET counted_since = NULL WHERE mac_key = $1`, silent) // as the settlement left it
+	if a, b := status(0), status(last); a.Status != "limit" || !b.Counts || b.Days != 10 {
+		t.Errorf("back on the wall: %s; the camera in its slot: %s with %d days", a.Status, b.Status, b.Days)
+	}
+}
+
+// The settlement takes a long silent camera's days only when another camera
+// has its slot; otherwise it goes on from them.
+func TestALongSilentCameraKeepsItsDaysWhileItsSlotIsFree(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	r.member("m-alice00000", "Alice")
+	silent := snapshots.MACKey(macN("16", 0))
+	add := func(i int) {
+		r.camera(macN("16", i), 60, 10, "ssc335", "gc2053", "")
+		r.link(macN("16", i), "m-alice00000", 100-i)
+	}
+	counting := func() bool {
+		var on bool
+		r.pool.QueryRow(ctx, `SELECT counted_since IS NOT NULL FROM camera_links WHERE mac_key = $1`, silent).Scan(&on)
+		return on
+	}
+	for i := range wallstars.MaxCameras {
+		add(i)
+	}
+	r.exec(`UPDATE camera_days SET day = day - 40 WHERE mac_key = $1`, silent)
+	r.settle()
+	if !counting() {
+		t.Error("its days were taken with its slot free")
+	}
+	add(wallstars.MaxCameras)
+	r.settle()
+	if counting() {
+		t.Error("it still counts with its slot taken")
+	}
+}
+
+// A join recorded under a chip's former name is a join for the chip.
+func TestAJoinOutlivesAChipsRename(t *testing.T) {
+	r := newRig(t)
+	r.store.SoC = func(name string) string {
+		if name == "oldname" {
+			return "newname"
+		}
+		return name
+	}
+	r.member("m-alice00000", "Alice")
+	for i := range 2 {
+		r.camera(macN("17", i), 60, wallstars.JoinDays, "newname", "gc2053", "")
+		r.link(macN("17", i), "m-alice00000", 10-i)
+	}
+	r.exec(`INSERT INTO wall_stars (member_id, mac_key, kind, reason, points) VALUES ('m-alice00000', $1, 'award', 'join', 5)`, snapshots.MACKey(macN("17", 0)))
+	r.exec(`INSERT INTO wall_join_hardware (mac_key, soc, sensor) VALUES ($1, 'oldname', 'gc2053')`, snapshots.MACKey(macN("17", 0)))
+	if res := r.settle(); res.Awarded != 0 {
+		t.Errorf("paid %d again", res.Awarded)
 	}
 }
 

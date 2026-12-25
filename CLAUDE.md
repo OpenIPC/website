@@ -277,7 +277,8 @@ restores the image but never the schema, so keep migrations additive.
   `keyframe.Luma.Hash`), so a looped stock picture earns nothing. Only days
   since the link count, and the month runs from the link, so linking an
   established camera pays nothing at once; a camera unlinked, or
-  silent for 30 days, gives up its slot, and one that counts again goes on
+  silent for 30 days, gives up its slot (the silent one has it back if no
+  other camera took it), and one that counts again goes on
   from what it was paid. A code never moves a camera linked to another member
   (anyone can upload as any MAC): it is marked blocked, and the owner or
   `openipc club wall-unlink` frees the camera. Claim, each award and revoke

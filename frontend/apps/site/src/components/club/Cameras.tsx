@@ -24,7 +24,7 @@ const TONE: Record<Camera['status'], string> = {
 export default function Cameras({ data, locale, t, onChange }: {
   data: Data; locale: Locale; t: BoardsT; onChange: () => void;
 }) {
-  const counting = data.cameras.filter((c) => c.status !== 'limit' && c.status !== 'revoked').length;
+  const counting = data.cameras.filter((c) => c.counts).length;
   return (
     <section id="cameras" class="grid gap-3 border-b border-hairline px-4 py-4" aria-labelledby="club-cameras">
       <div class="flex flex-wrap items-baseline justify-between gap-2">

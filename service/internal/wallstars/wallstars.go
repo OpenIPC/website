@@ -28,8 +28,9 @@
 // nothing. Only days since the camera was linked count, and its month on the
 // wall runs from the later of its first frame and its link, so linking an
 // established camera pays nothing until it has earned it. A member has
-// MaxCameras slots, the earliest linked cameras first; an unlinked camera
-// holds none, nor does one silent for ReleaseDays, until it sends again. An
+// MaxCameras slots, given to the earliest linked first; an unlinked camera
+// holds none, nor does one silent for ReleaseDays, which has it back when it
+// sends again if no other camera took it. An
 // award is paid once per camera and reason, ever, and a camera that starts
 // counting again goes on from the awards its member was paid for it.
 //
@@ -296,6 +297,8 @@ type Camera struct {
 	// MaxCameras), dark (its last day's frames had nothing in them), silent
 	// (no frame for SilentDays), revoked.
 	Status string `json:"status"`
+	// Counts: it holds one of its member's slots.
+	Counts bool `json:"counts"`
 	// NeedDays and NeedAge: qualifying days and calendar days still missing
 	// before the join; NextStar: qualifying days to the next month's star.
 	NeedDays int  `json:"need_days"`
@@ -487,6 +490,12 @@ func (s *Store) joinsOf(ctx context.Context, members []string) (map[string]*join
 			out[m] = &joins{kinds: map[kind]bool{}}
 		}
 		out[m].n++
+		if s.SoC != nil {
+			// As the catalogue names it now: a chip may have been renamed.
+			if slug := s.SoC(k.soc); slug != "" {
+				k.soc = slug
+			}
+		}
 		if k.soc != "" {
 			out[m].kinds[k] = true
 		}
@@ -516,7 +525,18 @@ func (c *Camera) released(now time.Time) bool { return c.silentFor(now) >= Relea
 // joins are still to be paid. The list is ordered by member, then by when
 // each camera was linked; had is the joins each member was already paid.
 func (s *Store) judge(cams []*Camera, had map[string]*joins, now time.Time) {
+	// The cameras that hold a slot keep it; what is left goes to the others.
+	// So one back after giving its slot up does not take it from the camera
+	// that has it now.
 	counted := map[string]int{}
+	for _, holding := range []bool{true, false} {
+		for _, c := range cams {
+			if (c.countedAt != nil) == holding && !c.revoked && !c.released(now) && counted[c.member] < MaxCameras {
+				counted[c.member]++
+				c.counted, c.Counts = true, true
+			}
+		}
+	}
 	for _, c := range cams {
 		joined := c.joined(now)
 		if !joined {
@@ -524,10 +544,6 @@ func (s *Store) judge(cams []*Camera, had map[string]*joins, now time.Time) {
 			c.NeedAge = max(0, int((JoinAge-now.Sub(c.since)+24*time.Hour-1)/(24*time.Hour)))
 		} else {
 			c.NextStar = MonthDays - (c.Days-JoinDays)%MonthDays
-		}
-		if !c.revoked && !c.released(now) && counted[c.member] < MaxCameras {
-			counted[c.member]++
-			c.counted = true
 		}
 		switch {
 		case c.revoked:

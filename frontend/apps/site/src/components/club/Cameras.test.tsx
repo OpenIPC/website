@@ -18,7 +18,7 @@ const member = { id: 'm-1', name: 'Andrei', maintainer: false, quiet: false, ide
 const cam = (over: Partial<Camera>): Camera => ({
   token: '0123456789abcdef', name: 'Garden, Tbilisi', soc: 'gk7205v300', sensor: 'sc223a', firmware: '2.6.10.04-lite',
   linked_at: '2026-09-01T00:00:00Z', first_seen: '2026-06-01T00:00:00Z', last_frame: new Date(Date.now() - 6 * 60_000).toISOString(),
-  last_day: new Date().toISOString().slice(0, 10), days: 50, wall_days: 120, stars: 7, status: 'joined', need_days: 0, need_age: 0,
+  last_day: new Date().toISOString().slice(0, 10), days: 50, wall_days: 120, stars: 7, status: 'joined', counts: true, need_days: 0, need_age: 0,
   next_star: 10, rare: true, bonus: 'paid', show_owner: false, ...over,
 });
 
@@ -43,6 +43,7 @@ test('each camera says what it earns, or why not', async () => {
     cam({}),
     cam({ token: '1111111111111111', name: '', status: 'counting', days: 12, need_days: 8, stars: 0, rare: false, bonus: 'open' }),
     cam({ token: '2222222222222222', name: 'Garage', status: 'dark', stars: 0, rare: false }),
+    cam({ token: '3333333333333333', name: 'Attic', status: 'silent', counts: false, rare: false }),
   ]);
   const { findByText, getByText, getAllByText } = render(<Club locale="en" />);
   expect(await findByText('My cameras on the Open Wall')).toBeTruthy();
