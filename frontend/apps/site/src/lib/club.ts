@@ -359,7 +359,14 @@ export interface Camera {
   /** Its +5: still to be earned, paid, or why it earns none. */
   bonus: 'open' | 'paid' | 'same' | 'unknown' | 'max';
   show_owner: boolean;
+  /** What its wall page says of it, in the member's words, and its board in the catalogue. */
+  about: { text?: string; board?: { id: string; name: string } };
+  /** Why a maintainer took that off the page. */
+  about_hidden?: string;
 }
+
+/** The service's limit, wallstars.MaxAbout. */
+export const MAX_ABOUT = 1000;
 
 export interface LinkCode { code: string; expires_at: string; blocked?: boolean }
 
@@ -372,6 +379,9 @@ export const newCameraCode = () => post<{ code: LinkCode }>('/cameras/code');
 export const unlinkCamera = (token: string) => post<{ unlinked: boolean }>(`/cameras/${encodeURIComponent(token)}/unlink`);
 
 export const showOwner = (token: string, show: boolean) => post<{ show: boolean }>(`/cameras/${encodeURIComponent(token)}/owner`, { show });
+
+export const describeCamera = (token: string, text: string, board: string) =>
+  post<{ saved: boolean }>(`/cameras/${encodeURIComponent(token)}/about`, { text, board });
 
 export const setListed = (listed: boolean) => post<{ listed: boolean }>('/listed', { listed });
 

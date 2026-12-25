@@ -47,6 +47,11 @@
   {
     "role": "web",
     "method": "GET",
+    "path": "/api/v1/wall/board/{file}"
+  },
+  {
+    "role": "web",
+    "method": "GET",
     "path": "/open-wall/camera/{token}"
   },
   {
@@ -343,6 +348,11 @@
     "role": "web",
     "method": "POST",
     "path": "/api/v1/club/cameras/{camera}/owner"
+  },
+  {
+    "role": "web",
+    "method": "POST",
+    "path": "/api/v1/club/cameras/{camera}/about"
   },
   {
     "role": "web",

@@ -16,6 +16,7 @@ import type { BoardFile, BoardLink, LinkKind, ModelDetail, Source } from '../../
 import { fetchModel } from '../../lib/boards/api';
 import Firmware, { BoardCoupler } from './Firmware';
 import ModelFirmware from './ModelFirmware';
+import WallCameras from './WallCameras';
 import OwnerReports from '../reports/OwnerReports';
 import LinkCertainty from '../reports/LinkCertainty';
 import SendForm, { type SendKind } from '../club/SendForm';
@@ -323,6 +324,8 @@ export default function BoardPanel({ id, entry, all, loaded, locale, t, sources,
             })}
           </section>
         )}
+
+        {(entry || loaded) && <WallCameras model={id} locale={locale} t={t} />}
 
         {(entry || loaded) && <OwnerReports model={id} locale={locale} t={t} />}
 

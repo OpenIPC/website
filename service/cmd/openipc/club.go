@@ -138,6 +138,7 @@ const clubUsage = `usage: openipc club
   settle-wall                          pay what linked cameras earned on the Open Wall, and tell their owners (also run by purge)
   wall-revoke <camera> --reason text   a camera found faked, by its public name or MAC: it earns nothing more, and its stars are taken back
   wall-unlink <camera>                 unlink a camera someone else linked first, so its owner can link it; what it earned stays
+  wall-about <camera> --hide text      take what a camera's owner says of it off its page, telling them why; --show puts it back
   merge <from> <into> --reason text [--dry-run]
                                        make two accounts of one person one, once they have shown both are theirs:
                                        everything of <from> becomes <into>'s, stars included, and <from> is deleted;
@@ -183,6 +184,23 @@ func clubCommand(ctx context.Context, cfg *config.Config, log *slog.Logger, args
 			return err
 		}
 		log.Info("wallstars: camera unlinked", "camera", args[1], "was_linked", done)
+		return nil
+	case "wall-about":
+		fs := flag.NewFlagSet("club wall-about", flag.ExitOnError)
+		hide := fs.String("hide", "", "why, as its owner is told")
+		show := fs.Bool("show", false, "put it back")
+		pos, err := parseInterleaved(fs, args[1:])
+		if err != nil {
+			return err
+		}
+		if len(pos) != 1 || (*hide == "") != *show {
+			return errors.New(clubUsage)
+		}
+		st := &wallstars.Store{DB: pool, Token: (&snapshots.Store{TokenKey: cfg.CameraTokenKey}).CameraToken}
+		if err := st.HideAbout(ctx, pos[0], *hide); err != nil {
+			return err
+		}
+		log.Info("wallstars: camera's description", "camera", pos[0], "hidden", !*show)
 		return nil
 	case "merge":
 		fs := flag.NewFlagSet("club merge", flag.ExitOnError)

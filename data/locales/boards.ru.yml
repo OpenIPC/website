@@ -508,6 +508,7 @@ ru:
     inside_issue_title: "Что внутри {device}"
     inside_issue_body: "Устройство: {device} ({id})\n\nКод, напечатанный на плате внутри:\n\nФото платы с обеих сторон (перетащите сюда):\n\n"
     found_in_title: Встречается в
+    on_wall_title: 'На Open Wall'
     card_inside_likely: "Скорее всего внутри:"
     card_inside_confirmed: "Внутри:"
     source_note_jftech: "Каталог продукции JFTech: линейка Xiongmai под её текущим брендом, с теми же кодами модулей и прошивками с тех же серверов загрузки (сохранён в 2026 году)."
@@ -829,6 +830,18 @@ ru:
       cam_revoked_help: 'Эта камера оказалась ненастоящей и ничего не приносит.'
       cam_next_star: 'следующая ★ через {n} дн.'
       cam_show_owner: 'Показывать моё имя на её странице'
+      about_add: 'Описать камеру'
+      about_edit: 'Изменить описание'
+      about_text: 'Об этой камере'
+      about_public: 'Это увидят все на странице камеры. Не пишите адрес и ничего, что выдаёт, где вы живёте.'
+      about_links: 'До 1000 символов. Ссылки только на openipc.org, openipc.ru и github.com/OpenIPC.'
+      about_board: 'Плата'
+      about_board_find: 'Её плата в нашем каталоге'
+      about_board_clear: 'Выбрать другую'
+      about_board_none: 'Такой платы в каталоге нет.'
+      about_board_failed: 'Не удалось загрузить каталог. Нажмите на поле, чтобы попробовать ещё раз.'
+      about_hidden: 'Мейнтейнер убрал это описание со страницы камеры: {reason}'
+      about_save: 'Сохранить'
       cam_open: 'Её страница на стене'
       cam_unlink: 'Отвязать'
       cam_unlink_confirm: 'Отвязать? Звёзды останутся у вас'

@@ -454,6 +454,7 @@ en:
     inside_issue_title: "What's inside {device}"
     inside_issue_body: "Device: {device} ({id})\n\nThe code printed on the board inside:\n\nPhotos of the board, both sides (drag them here):\n\n"
     found_in_title: Found in
+    on_wall_title: 'On the Open Wall'
     card_inside_likely: "Most likely inside:"
     card_inside_confirmed: "Inside:"
     source_note_jftech: "JFTech's product catalogue: Xiongmai's product line under its current brand, with the same module codes and firmware from the same download servers (captured 2026)."
@@ -776,6 +777,18 @@ en:
       cam_revoked_help: 'This camera was found not to be a real one, and earns nothing.'
       cam_next_star: 'next ★ in {n} days'
       cam_show_owner: 'Show my name on its wall page'
+      about_add: 'Describe this camera'
+      about_edit: 'Edit the description'
+      about_text: 'About this camera'
+      about_public: 'Everyone can read this on the camera''s page. Do not write an address or anything that shows where you live.'
+      about_links: 'Up to 1,000 characters. Links only to openipc.org, openipc.ru and github.com/OpenIPC.'
+      about_board: 'Board'
+      about_board_find: 'Its board in our catalogue'
+      about_board_clear: 'Pick another'
+      about_board_none: 'No such board in the catalogue.'
+      about_board_failed: 'The catalogue could not be loaded. Click the field to try again.'
+      about_hidden: 'A maintainer took this description off the camera''s page: {reason}'
+      about_save: 'Save'
       cam_open: 'Its wall page'
       cam_unlink: 'Unlink'
       cam_unlink_confirm: 'Unlink it? Its stars stay yours'

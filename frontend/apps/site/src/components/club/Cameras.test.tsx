@@ -19,7 +19,7 @@ const cam = (over: Partial<Camera>): Camera => ({
   token: '0123456789abcdef', name: 'Garden, Tbilisi', soc: 'gk7205v300', sensor: 'sc223a', firmware: '2.6.10.04-lite',
   linked_at: '2026-09-01T00:00:00Z', first_seen: '2026-06-01T00:00:00Z', last_frame: new Date(Date.now() - 6 * 60_000).toISOString(),
   last_day: new Date().toISOString().slice(0, 10), days: 50, wall_days: 120, stars: 7, status: 'joined', counts: true, need_days: 0, need_age: 0,
-  next_star: 10, rare: true, bonus: 'paid', show_owner: false, ...over,
+  next_star: 10, rare: true, bonus: 'paid', show_owner: false, about: {}, ...over,
 });
 
 function stub(cameras: Camera[], code: LinkCode | null = null) {
@@ -153,4 +153,27 @@ test('a code a camera linked elsewhere sent says why nothing happened', async ()
   stub([], { code: 'club-7K3Q-9XPA', expires_at: '2026-10-05T07:00:00Z', blocked: true });
   const { findByRole } = render(<Club locale="en" />);
   expect((await findByRole('alert')).textContent).toContain('linked to another account');
+});
+
+test('a member describes a camera and picks its board', async () => {
+  const calls = stub([cam({ about_hidden: 'an address' })]);
+  const club = globalThis.fetch;
+  const model = { id: 'acme-b1', model: 'B1', soc: 'gk7205v300', soc_label: 'GK7205V300', tags: [], aliases: [], units: [], summary: null, coverage: {}, sources: [] };
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => (url.startsWith('/api/v1/boards')
+    ? new Response(JSON.stringify({ manufacturers: [{ id: 'acme', name: 'Acme', aliases: [], models: [model] }], sources: [] }))
+    : club(url, init))));
+  const { findByRole, findByText, getByLabelText, getByText, getByRole } = render(<Club locale="en" />);
+  expect(await findByText(/A maintainer took this description off the camera's page: an address/)).toBeTruthy();
+  fireEvent.click(await findByRole('button', { name: 'Describe this camera' }));
+  expect(getByText(/Everyone can read this/)).toBeTruthy();
+  const text = getByLabelText('About this camera');
+  fireEvent.input(text, { target: { value: 'see https://evil.example/' } });
+  fireEvent.click(getByRole('button', { name: 'Save' }));
+  expect(calls.some((c) => c.includes('/about'))).toBe(false);
+  expect(getByRole('alert')).toBeTruthy();
+  fireEvent.input(text, { target: { value: 'PTZ, 2.8 mm' } });
+  fireEvent.input(getByLabelText('Its board in our catalogue'), { target: { value: 'acme b1' } });
+  fireEvent.click(await findByRole('button', { name: /Acme B1/ }));
+  fireEvent.click(getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(calls).toContain('POST /api/v1/club/cameras/0123456789abcdef/about {"text":"PTZ, 2.8 mm","board":"acme-b1"}'));
 });

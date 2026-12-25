@@ -297,6 +297,18 @@ func TestCameraOwnerCredit(t *testing.T) {
 				return &wall.Owner{Name: "Andrei", Stars: 37, Days: 142}, nil
 			}
 			return nil, nil
+		},
+		About: func(_ context.Context, macKey string) (*wall.About, error) {
+			if macKey == credited {
+				return &wall.About{Text: "PTZ", Board: &wall.Board{ID: "acme-b1", Name: "Acme B1"}}, nil
+			}
+			return nil, nil
+		},
+		OnBoard: func(_ context.Context, board string, _ int) ([]string, error) {
+			if board == "acme-b1" {
+				return []string{store.CameraToken("aa:bb:cc:00:00:31"), "0123456789abcdef"}, nil // the second has no picture
+			}
+			return nil, nil
 		}}
 	mux := http.NewServeMux()
 	api.Routes(mux)
@@ -305,11 +317,17 @@ func TestCameraOwnerCredit(t *testing.T) {
 	seed(t, store, "aa:bb:cc:00:00:32", 60, &gk)
 
 	with := get(t, mux, "/api/v1/wall/camera/"+store.CameraToken("aa:bb:cc:00:00:31")+".json").Body.String()
-	if !strings.Contains(with, `"camera":"`+store.CameraToken("aa:bb:cc:00:00:31")+`","owner":{"name":"Andrei","stars":37,"days":142}}`) {
+	if !strings.Contains(with, `"camera":"`+store.CameraToken("aa:bb:cc:00:00:31")+`","owner":{"name":"Andrei","stars":37,"days":142},"about":{"text":"PTZ","board":{"id":"acme-b1","name":"Acme B1"}}}`) {
 		t.Errorf("credited camera: %s", with)
 	}
+	if got := get(t, mux, "/api/v1/wall/board/acme-b1.json").Body.String(); strings.Count(got, `"camera":`) != 1 || !strings.Contains(got, store.CameraToken("aa:bb:cc:00:00:31")) {
+		t.Errorf("the board's cameras: %s", got)
+	}
+	if got := get(t, mux, "/api/v1/wall/board/other.json").Body.String(); got != `{"cameras":[]}` {
+		t.Errorf("another board's cameras: %s", got)
+	}
 	without := get(t, mux, "/api/v1/wall/camera/"+store.CameraToken("aa:bb:cc:00:00:32")+".json").Body.String()
-	if strings.Contains(without, `"owner"`) || !strings.Contains(without, `"camera":"`+store.CameraToken("aa:bb:cc:00:00:32")+`"},`) {
+	if strings.Contains(without, `"owner"`) || strings.Contains(without, `"about"`) || !strings.Contains(without, `"camera":"`+store.CameraToken("aa:bb:cc:00:00:32")+`"},`) {
 		t.Errorf("uncredited camera: %s", without)
 	}
 }

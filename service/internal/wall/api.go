@@ -45,6 +45,24 @@ type API struct {
 	// Owner is who a camera's page credits, nil when nobody: a club member
 	// who linked the camera and chose to be named (internal/wallstars).
 	Owner func(ctx context.Context, macKey string) (*Owner, error)
+	// About is what the member who linked a camera says of it, nil when
+	// nothing (internal/wallstars).
+	About func(ctx context.Context, macKey string) (*About, error)
+	// OnBoard is the public names of the cameras whose owners say they are
+	// a board of the catalogue (internal/wallstars).
+	OnBoard func(ctx context.Context, board string, limit int) ([]string, error)
+}
+
+// About is an owner's words on a camera's page, and its board in the catalogue.
+type About struct {
+	Text  string `json:"text,omitempty"`
+	Board *Board `json:"board,omitempty"`
+}
+
+// Board is a board's page and what to call it.
+type Board struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // Owner is the credit on a camera's page.
@@ -66,6 +84,7 @@ func (a *API) Handlers() map[string]http.HandlerFunc {
 		"GET /api/v1/wall/snapshot/{file}":      a.snapshot,
 		"GET /api/v1/wall/snapshot/{id}/{file}": a.snapshotDay,
 		"GET /api/v1/wall/camera/{file}":        a.camera,
+		"GET /api/v1/wall/board/{file}":         a.board,
 	}
 }
 
@@ -107,10 +126,11 @@ type detail struct {
 	Caption *string `json:"caption"`
 	Camera  string  `json:"camera"`
 	Owner   *Owner  `json:"owner,omitempty"`
+	About   *About  `json:"about,omitempty"`
 }
 
 // MarshalJSON keeps detail's keys in a fixed order: the card's, then caption
-// and camera, then the owner when the camera has one to credit. Embedding
+// and camera, then the owner when the camera has one to credit and what they say of it. Embedding
 // alone would do that too; this makes it explicit.
 func (d detail) MarshalJSON() ([]byte, error) {
 	c, err := json.Marshal(d.card)
@@ -121,7 +141,8 @@ func (d detail) MarshalJSON() ([]byte, error) {
 		Caption *string `json:"caption"`
 		Camera  string  `json:"camera"`
 		Owner   *Owner  `json:"owner,omitempty"`
-	}{d.Caption, d.Camera, d.Owner})
+		About   *About  `json:"about,omitempty"`
+	}{d.Caption, d.Camera, d.Owner, d.About})
 	if err != nil {
 		return nil, err
 	}
@@ -305,6 +326,46 @@ func (a *API) camera(w http.ResponseWriter, r *http.Request) {
 	a.renderSnapshot(w, r, subject)
 }
 
+var boardID = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,127}$`)
+
+// boardCameras is how many cameras a board's page links to.
+const boardCameras = 24
+
+// board is the cameras on the wall whose owners say they are one board; a
+// board nobody named has none, whether or not the catalogue has it.
+func (a *API) board(w http.ResponseWriter, r *http.Request) {
+	id, ok := jsonStem(r.PathValue("file"))
+	if !ok || !boardID.MatchString(id) {
+		http.NotFound(w, r)
+		return
+	}
+	type camera struct {
+		Camera  string  `json:"camera"`
+		Caption *string `json:"caption"`
+		SoC     *string `json:"soc"`
+		Sensor  *string `json:"sensor"`
+	}
+	cameras := []camera{}
+	if a.OnBoard != nil {
+		tokens, err := a.OnBoard(r.Context(), id, boardCameras)
+		if err != nil {
+			a.fail(w, err)
+			return
+		}
+		for _, token := range tokens {
+			s, err := a.Store.ByCameraToken(r.Context(), token)
+			if err != nil {
+				a.fail(w, err)
+				return
+			}
+			if s != nil {
+				cameras = append(cameras, camera{token, snapshots.Presence(s.Caption), s.SoC, s.Sensor})
+			}
+		}
+	}
+	a.render(w, r, map[string]any{"cameras": cameras})
+}
+
 // renderSnapshot is the frame itself and the first screenful of its camera's
 // day. STRIP_EAGER + 1 rows and no COUNT: the extra row is how strip_more is
 // known.
@@ -317,6 +378,13 @@ func (a *API) renderSnapshot(w http.ResponseWriter, r *http.Request, subject *sn
 	var owner *Owner
 	if a.Owner != nil {
 		if owner, err = a.Owner(r.Context(), subject.MACKey); err != nil {
+			a.fail(w, err)
+			return
+		}
+	}
+	var about *About
+	if a.About != nil {
+		if about, err = a.About(r.Context(), subject.MACKey); err != nil {
 			a.fail(w, err)
 			return
 		}
@@ -334,7 +402,7 @@ func (a *API) renderSnapshot(w http.ResponseWriter, r *http.Request, subject *sn
 		StripMore    bool    `json:"strip_more"`
 		Grant        *string `json:"grant"`
 	}{"fullhd", "icon2",
-		detail{card: toCard(subject), Caption: snapshots.Presence(subject.Caption), Camera: subject.CameraToken, Owner: owner},
+		detail{card: toCard(subject), Caption: snapshots.Presence(subject.Caption), Camera: subject.CameraToken, Owner: owner, About: about},
 		icons, len(rows) > StripEager,
 		a.Granter.Issue(append(pairs(strip, "icon2"), Pair(subject.PublicID, "fullhd")))})
 }

@@ -450,6 +450,7 @@ zh:
     inside_issue_title: "{device} 内部是什么主板"
     inside_issue_body: "设备：{device}（{id}）\n\n内部主板上印的型号：\n\n主板正反两面的照片（拖到这里）：\n\n"
     found_in_title: 用于以下设备
+    on_wall_title: '在 Open Wall 上'
     card_inside_likely: "很可能内置："
     card_inside_confirmed: "内置："
     source_note_jftech: "JFTech 的产品目录：雄迈产品线的当前品牌，模组型号相同，固件来自相同的下载服务器（2026 年存档）。"
@@ -771,6 +772,18 @@ zh:
       cam_revoked_help: '这台摄像头被认定为伪造，不计入任何星星。'
       cam_next_star: '{n} 天后获得下一颗 ★'
       cam_show_owner: '在它的墙页面上显示我的名字'
+      about_add: '介绍这台摄像头'
+      about_edit: '修改介绍'
+      about_text: '关于这台摄像头'
+      about_public: '所有人都能在摄像头页面上看到这段文字。请不要填写地址或任何会暴露你住处的内容。'
+      about_links: '最多 1000 个字符。链接只能指向 openipc.org、openipc.ru 和 github.com/OpenIPC。'
+      about_board: '电路板'
+      about_board_find: '它在我们目录中的电路板'
+      about_board_clear: '另选一个'
+      about_board_none: '目录中没有这样的电路板。'
+      about_board_failed: '目录加载失败。请点击输入框重试。'
+      about_hidden: '维护者已将这段介绍从摄像头页面移除：{reason}'
+      about_save: '保存'
       cam_open: '它的墙页面'
       cam_unlink: '解除绑定'
       cam_unlink_confirm: '确定解除绑定？星星仍归你所有'

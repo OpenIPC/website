@@ -93,6 +93,21 @@ func TestAMemberLinksACameraAndEarnsStars(t *testing.T) {
 		t.Errorf("show owner: %d", code)
 	}
 
+	// Nor to describe; a link to elsewhere is refused.
+	about := map[string]string{"text": "On the roof, 2.8 mm"}
+	if code, _ := mallory.json(t, "POST", "/api/v1/club/cameras/"+token+"/about", about); code != http.StatusNotFound {
+		t.Errorf("another member described it: %d", code)
+	}
+	if code, _ := b.json(t, "POST", "/api/v1/club/cameras/"+token+"/about", map[string]string{"text": "https://example.com/"}); code != http.StatusUnprocessableEntity {
+		t.Errorf("a link elsewhere: %d", code)
+	}
+	if code, _ := b.json(t, "POST", "/api/v1/club/cameras/"+token+"/about", about); code != 200 {
+		t.Errorf("describing it: %d", code)
+	}
+	if a, _ := e.api.Wall.AboutOf(ctx, key); a == nil || a.Text != about["text"] {
+		t.Errorf("about %+v", a)
+	}
+
 	res, err := e.api.SettleWall(ctx)
 	if err != nil {
 		t.Fatal(err)
