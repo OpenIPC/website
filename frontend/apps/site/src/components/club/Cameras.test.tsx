@@ -18,8 +18,8 @@ const member = { id: 'm-1', name: 'Andrei', maintainer: false, quiet: false, ide
 const cam = (over: Partial<Camera>): Camera => ({
   token: '0123456789abcdef', name: 'Garden, Tbilisi', soc: 'gk7205v300', sensor: 'sc223a', firmware: '2.6.10.04-lite',
   linked_at: '2026-09-01T00:00:00Z', first_seen: '2026-06-01T00:00:00Z', last_frame: new Date(Date.now() - 6 * 60_000).toISOString(),
-  last_day: new Date().toISOString().slice(0, 10), days: 50, wall_days: 120, stars: 7, status: 'joined', need_days: 0, need_age: 0,
-  next_star: 10, rare: true, show_owner: false, ...over,
+  last_day: new Date().toISOString().slice(0, 10), days: 50, wall_days: 120, stars: 7, status: 'joined', counts: true, need_days: 0, need_age: 0,
+  next_star: 10, rare: true, bonus: 'paid', show_owner: false, ...over,
 });
 
 function stub(cameras: Camera[], code: LinkCode | null = null) {
@@ -28,7 +28,7 @@ function stub(cameras: Camera[], code: LinkCode | null = null) {
     calls.push(`${init?.method ?? 'GET'} ${url}${init?.body ? ' ' + String(init.body) : ''}`);
     if (url === '/api/v1/club/me') return new Response(JSON.stringify({ member, sign_in: { telegram: null, github: false, email: true } }));
     if (url === '/api/v1/club/reports') return new Response(JSON.stringify({ member, reports: [] }));
-    if (url === '/api/v1/club/cameras') return new Response(JSON.stringify({ cameras, code, listed: false, max_cameras: 3 }));
+    if (url === '/api/v1/club/cameras') return new Response(JSON.stringify({ cameras, code, listed: false, max_cameras: 10 }));
     if (url === '/api/v1/club/cameras/code') {
       code = { code: 'club-7K3Q-9XPA', expires_at: '2026-10-05T07:00:00Z' };
       return new Response(JSON.stringify({ code }));
@@ -41,8 +41,9 @@ function stub(cameras: Camera[], code: LinkCode | null = null) {
 test('each camera says what it earns, or why not', async () => {
   stub([
     cam({}),
-    cam({ token: '1111111111111111', name: '', status: 'counting', days: 12, need_days: 8, stars: 0, rare: false }),
+    cam({ token: '1111111111111111', name: '', status: 'counting', days: 12, need_days: 8, stars: 0, rare: false, bonus: 'open' }),
     cam({ token: '2222222222222222', name: 'Garage', status: 'dark', stars: 0, rare: false }),
+    cam({ token: '3333333333333333', name: 'Attic', status: 'silent', counts: false, rare: false }),
   ]);
   const { findByText, getByText, getAllByText } = render(<Club locale="en" />);
   expect(await findByText('My cameras on the Open Wall')).toBeTruthy();
@@ -53,11 +54,19 @@ test('each camera says what it earns, or why not', async () => {
   expect(getByText('It earns +5 ★ after 8 more days with real pictures.')).toBeTruthy();
   expect(getByText('Camera without a caption')).toBeTruthy();
   expect(getByText('Not counting: dark pictures')).toBeTruthy();
-  expect(getByText('3 of 3 count towards stars')).toBeTruthy();
+  expect(getByText('3 of 10 count towards stars')).toBeTruthy();
   // Each links to its own wall page; the pictures are not on /club.
   expect(getAllByText('Its wall page')[0].getAttribute('href')).toBe('/open-wall/camera/0123456789abcdef');
   // Where the total comes from.
   expect(getByText('From the Open Wall')).toBeTruthy();
+});
+
+test('a camera with no bonus to earn says why, and what it earns instead', async () => {
+  stub([cam({ status: 'counting', days: 12, need_days: 8, stars: 0, rare: false, bonus: 'same' })]);
+  const { findByText, queryByText } = render(<Club locale="en" />);
+  expect(await findByText('No +5 ★ for this one: another of your cameras has the same chip and sensor.')).toBeTruthy();
+  expect(await findByText(/it earns \+1 ★ for every further 30 days/)).toBeTruthy();
+  expect(queryByText(/It earns \+5/)).toBeNull();
 });
 
 test('a code links a camera, and naming oneself on its page is a separate choice', async () => {

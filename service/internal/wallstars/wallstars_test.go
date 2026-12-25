@@ -3,6 +3,8 @@ package wallstars_test
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -247,22 +249,220 @@ func TestOnlyQualifyingDaysCount(t *testing.T) {
 	}
 }
 
+func macN(prefix string, i int) string { return fmt.Sprintf("02:00:00:00:%s:%02x", prefix, i) }
+
 // At most MaxCameras of a member's cameras earn, the earliest linked first.
 func TestTheCap(t *testing.T) {
 	r := newRig(t)
 	r.member("m-alice00000", "Alice")
 	for i := range wallstars.MaxCameras + 1 {
-		mac := []string{"02:00:00:00:04:01", "02:00:00:00:04:02", "02:00:00:00:04:03", "02:00:00:00:04:04"}[i]
-		r.camera(mac, 60, wallstars.JoinDays, "ssc335", "gc2053", "")
-		r.link(mac, "m-alice00000", 100-i)
+		r.camera(macN("04", i), 90, wallstars.JoinDays+wallstars.MonthDays, "ssc335", "gc2053", "")
+		r.link(macN("04", i), "m-alice00000", 100-i)
 	}
 	r.settle()
-	if want := wallstars.MaxCameras * wallstars.JoinStars; r.stars("m-alice00000") < want || r.stars("m-alice00000") > want+wallstars.RareStars {
-		t.Errorf("%d stars from %d cameras", r.stars("m-alice00000"), wallstars.MaxCameras+1)
+	// Identical cameras: each its month, and one join between them (nothing
+	// rare: the camera over the cap is the same).
+	if want := wallstars.MaxCameras*wallstars.MonthStars + wallstars.JoinStars; r.stars("m-alice00000") != want {
+		t.Errorf("%d stars from %d cameras, want %d", r.stars("m-alice00000"), wallstars.MaxCameras+1, want)
 	}
 	cams, _ := r.store.Cameras(context.Background(), "m-alice00000", r.now)
 	if cams[len(cams)-1].Status != "limit" || cams[0].Status != "joined" {
 		t.Errorf("statuses %s .. %s", cams[0].Status, cams[len(cams)-1].Status)
+	}
+	if cams[0].Bonus != "paid" || cams[1].Bonus != "same" {
+		t.Errorf("bonuses %s, %s", cams[0].Bonus, cams[1].Bonus)
+	}
+}
+
+// The join is paid once per member for a chip and sensor, to whichever camera
+// earns it first, and only for a chip the catalogue has. The snapshots that
+// named the paid camera's hardware may be long gone.
+func TestTheJoinIsPaidOncePerHardware(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	r.store.SoC = func(name string) string {
+		if name == "nosuchchip" {
+			return ""
+		}
+		return strings.ToLower(name)
+	}
+	r.member("m-alice00000", "Alice")
+	r.member("m-bob0000000", "Bob")
+	r.camera(macN("12", 9), 90, 60, "ssc335", "gc2053", "") // nothing rare about it
+	r.camera(macN("12", 1), 10, 10, "ssc335", "gc2053", "") // linked first, not there yet
+	r.link(macN("12", 1), "m-alice00000", 60*24*60)
+	r.exec(`UPDATE camera_links SET counted_since = now() - interval '10 days' WHERE mac_key = $1`, snapshots.MACKey(macN("12", 1)))
+	r.camera(macN("12", 2), 60, wallstars.JoinDays, "SSC335", "GC2053", "")
+	r.link(macN("12", 2), "m-alice00000", 0)
+	r.camera(macN("12", 3), 60, wallstars.JoinDays, "nosuchchip", "gc2053", "")
+	r.link(macN("12", 3), "m-alice00000", 0)
+	r.camera(macN("12", 4), 60, wallstars.JoinDays, "ssc335", "gc2053", "")
+	r.link(macN("12", 4), "m-bob0000000", 0)
+
+	bonus := func() map[string]string {
+		cams, err := r.store.Cameras(ctx, "m-alice00000", r.now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := map[string]string{}
+		for _, c := range cams {
+			out[c.Token] = c.Bonus
+		}
+		return out
+	}
+	check := func(when string, want ...string) {
+		t.Helper()
+		got := bonus()
+		for i, w := range want {
+			if b := got[r.snaps.CameraToken(macN("12", i+1))]; b != w {
+				t.Errorf("%s: camera %d's bonus is %q, want %q", when, i+1, b, w)
+			}
+		}
+	}
+	check("before", "same", "open", "unknown")
+	r.settle()
+	check("after", "same", "paid", "unknown")
+	if a, b := r.stars("m-alice00000"), r.stars("m-bob0000000"); a != wallstars.JoinStars || b != wallstars.JoinStars {
+		t.Errorf("Alice %d, Bob %d", a, b)
+	}
+	// The paid camera unlinked and its snapshots purged: its hardware is
+	// still paid for.
+	r.store.Unlink(ctx, "m-alice00000", r.snaps.CameraToken(macN("12", 2)))
+	r.exec(`DELETE FROM snapshots WHERE mac_key = $1`, snapshots.MACKey(macN("12", 2)))
+	check("unlinked", "same")
+}
+
+// Cameras swapped for new ones are paid MaxJoins joins between them.
+func TestJoinsAreLimitedForGood(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	r.member("m-alice00000", "Alice")
+	r.camera(macN("13", 99), 90, 60, "ssc335", "gc2053", "")
+	joins := 0
+	for i := range wallstars.MaxJoins + 2 {
+		r.camera(macN("13", i), 60, wallstars.JoinDays, "ssc335", fmt.Sprintf("made-up-%d", i), "")
+		r.link(macN("13", i), "m-alice00000", 0)
+		for _, n := range r.settle().Notices {
+			if n.Join {
+				joins++
+			}
+		}
+		r.store.Unlink(ctx, "m-alice00000", r.snaps.CameraToken(macN("13", i)))
+	}
+	if joins != wallstars.MaxJoins {
+		t.Errorf("%d joins paid", joins)
+	}
+}
+
+// A camera silent for ReleaseDays gives up its slot, and goes on from where
+// it was when it sends again.
+func TestALongSilentCameraGivesUpItsSlot(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	r.member("m-alice00000", "Alice")
+	silent := snapshots.MACKey(macN("14", 0))
+	for i := range wallstars.MaxCameras + 1 {
+		r.camera(macN("14", i), 60, 10, "ssc335", "gc2053", "")
+		r.link(macN("14", i), "m-alice00000", 100-i)
+	}
+	status := func(i int) *wallstars.Camera {
+		cams, err := r.store.Cameras(ctx, "m-alice00000", r.now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return cams[i]
+	}
+	last := wallstars.MaxCameras
+	r.exec(`UPDATE camera_days SET day = day - ($2::int - 1) WHERE mac_key = $1`, silent, wallstars.ReleaseDays)
+	if s := status(last).Status; s != "limit" {
+		t.Errorf("a day before the release the last camera is %s", s)
+	}
+	r.exec(`UPDATE camera_days SET day = day - 1000 WHERE mac_key = $1`, silent)
+	r.exec(`UPDATE camera_days SET day = day + 999 WHERE mac_key = $1`, silent)
+	if a, b := status(0), status(last); a.Status != "silent" || b.Status != "counting" {
+		t.Errorf("silent camera %s, last camera %s", a.Status, b.Status)
+	}
+	if a, b := status(0), status(last); a.Counts || !b.Counts {
+		t.Errorf("the silent camera holds a slot (%v), the last does not (%v)", a.Counts, b.Counts)
+	}
+	r.exec(`INSERT INTO camera_days (mac_key, day, frames, lit, varied, first_hash) VALUES ($1, current_date, 1, true, true, 1)`, silent)
+	r.exec(`UPDATE camera_links SET counted_since = NULL WHERE mac_key = $1`, silent) // as the settlement left it
+	if a, b := status(0), status(last); a.Status != "limit" || !b.Counts || b.Days != 10 {
+		t.Errorf("back on the wall: %s; the camera in its slot: %s with %d days", a.Status, b.Status, b.Days)
+	}
+}
+
+// The settlement takes a long silent camera's days only when another camera
+// has its slot; otherwise it goes on from them.
+func TestALongSilentCameraKeepsItsDaysWhileItsSlotIsFree(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	r.member("m-alice00000", "Alice")
+	silent := snapshots.MACKey(macN("16", 0))
+	add := func(i int) {
+		r.camera(macN("16", i), 60, 10, "ssc335", "gc2053", "")
+		r.link(macN("16", i), "m-alice00000", 100-i)
+	}
+	counting := func() bool {
+		var on bool
+		r.pool.QueryRow(ctx, `SELECT counted_since IS NOT NULL FROM camera_links WHERE mac_key = $1`, silent).Scan(&on)
+		return on
+	}
+	for i := range wallstars.MaxCameras {
+		add(i)
+	}
+	r.exec(`UPDATE camera_days SET day = day - 40 WHERE mac_key = $1`, silent)
+	r.settle()
+	if !counting() {
+		t.Error("its days were taken with its slot free")
+	}
+	add(wallstars.MaxCameras)
+	r.settle()
+	if counting() {
+		t.Error("it still counts with its slot taken")
+	}
+}
+
+// A join recorded under a chip's former name is a join for the chip.
+func TestAJoinOutlivesAChipsRename(t *testing.T) {
+	r := newRig(t)
+	r.store.SoC = func(name string) string {
+		if name == "oldname" {
+			return "newname"
+		}
+		return name
+	}
+	r.member("m-alice00000", "Alice")
+	for i := range 2 {
+		r.camera(macN("17", i), 60, wallstars.JoinDays, "newname", "gc2053", "")
+		r.link(macN("17", i), "m-alice00000", 10-i)
+	}
+	r.exec(`INSERT INTO wall_stars (member_id, mac_key, kind, reason, points) VALUES ('m-alice00000', $1, 'award', 'join', 5)`, snapshots.MACKey(macN("17", 0)))
+	r.exec(`INSERT INTO wall_join_hardware (mac_key, soc, sensor) VALUES ($1, 'oldname', 'gc2053')`, snapshots.MACKey(macN("17", 0)))
+	if res := r.settle(); res.Awarded != 0 {
+		t.Errorf("paid %d again", res.Awarded)
+	}
+}
+
+// A camera linked again by the member it was paid to goes on from its last
+// award: the next star is a month away, not the whole way again.
+func TestARelinkedCameraGoesOn(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	r.member("m-alice00000", "Alice")
+	mac := macN("15", 1)
+	r.camera(mac, 150, wallstars.JoinDays+3*wallstars.MonthDays, "ssc335", "gc2053", "")
+	r.link(mac, "m-alice00000", 0)
+	r.settle()
+	paid := r.stars("m-alice00000")
+	r.store.Unlink(ctx, "m-alice00000", r.snaps.CameraToken(mac))
+	r.exec(`INSERT INTO camera_links (mac_key, member_id, linked_at, counted_since) VALUES ($1, 'm-alice00000', now(), now())`, snapshots.MACKey(mac))
+	if res := r.settle(); res.Awarded != 0 || len(res.Notices) != 0 || r.stars("m-alice00000") != paid {
+		t.Errorf("paid %d for linking it again, and told %+v", res.Awarded, res.Notices)
+	}
+	cams, _ := r.store.Cameras(ctx, "m-alice00000", r.now)
+	if c := cams[0]; c.Status != "joined" || c.NextStar != wallstars.MonthDays-1 || c.Bonus != "paid" {
+		t.Errorf("%+v", c)
 	}
 }
 
@@ -327,7 +527,7 @@ func TestLedgerGuard(t *testing.T) {
 	r := newRig(t)
 	ctx := context.Background()
 	r.member("m-alice00000", "Alice")
-	r.camera("02:00:00:00:07:01", 60, wallstars.JoinDays, "", "", "")
+	r.camera("02:00:00:00:07:01", 60, wallstars.JoinDays, "ssc335", "gc2053", "")
 	r.link("02:00:00:00:07:01", "m-alice00000", 10)
 	r.settle()
 	if _, err := r.pool.Exec(ctx, `UPDATE wall_stars SET points = 100`); err == nil {
@@ -454,32 +654,6 @@ func TestHistoryBeforeTheLinkDoesNotPay(t *testing.T) {
 	}
 }
 
-// A camera that was paid keeps its member's slot after it is unlinked.
-func TestUnlinkingAPaidCameraDoesNotFreeItsSlot(t *testing.T) {
-	r := newRig(t)
-	ctx := context.Background()
-	r.member("m-alice00000", "Alice")
-	macs := []string{"02:00:00:00:0c:01", "02:00:00:00:0c:02", "02:00:00:00:0c:03", "02:00:00:00:0c:04"}
-	for i, mac := range macs[:3] {
-		r.camera(mac, 60, wallstars.JoinDays, "ssc335", "gc2053", "")
-		r.link(mac, "m-alice00000", 100-i)
-	}
-	r.settle()
-	paid := r.stars("m-alice00000")
-	if done, _ := r.store.Unlink(ctx, "m-alice00000", r.snaps.CameraToken(macs[0])); !done {
-		t.Fatal("unlink")
-	}
-	r.camera(macs[3], 60, wallstars.JoinDays, "ssc335", "gc2053", "")
-	r.link(macs[3], "m-alice00000", 0)
-	if res := r.settle(); res.Awarded != 0 || r.stars("m-alice00000") != paid {
-		t.Errorf("a fourth camera was paid %d after the first was unlinked", res.Awarded)
-	}
-	cams, _ := r.store.Cameras(ctx, "m-alice00000", r.now)
-	if cams[len(cams)-1].Status != "limit" {
-		t.Errorf("the fourth camera is %s", cams[len(cams)-1].Status)
-	}
-}
-
 // Undelivered notices stay pending until marked delivered, for a week.
 func TestNoticesWaitForDelivery(t *testing.T) {
 	r := newRig(t)
@@ -512,21 +686,23 @@ func TestACameraOverTheCapBuildsUpNothing(t *testing.T) {
 	r := newRig(t)
 	ctx := context.Background()
 	r.member("m-alice00000", "Alice")
-	macs := []string{"02:00:00:00:10:01", "02:00:00:00:10:02", "02:00:00:00:10:03", "02:00:00:00:10:04"}
-	for i, mac := range macs[:3] {
-		r.camera(mac, 10, 10, "ssc335", "gc2053", "") // too young to have been paid
-		r.link(mac, "m-alice00000", 100-i)
+	var macs []string
+	for i := range wallstars.MaxCameras {
+		macs = append(macs, macN("10", i))
+		r.camera(macs[i], 10, 10, "ssc335", "gc2053", "") // too young to have been paid
+		r.link(macs[i], "m-alice00000", 100-i)
 	}
-	r.camera(macs[3], 90, 80, "ssc335", "gc2053", "") // established, but over the cap
-	r.link(macs[3], "m-alice00000", 0)
-	r.exec(`UPDATE camera_links SET linked_at = now() + interval '1 minute' WHERE mac_key = $1`, snapshots.MACKey(macs[3]))
+	over := macN("10", wallstars.MaxCameras)
+	r.camera(over, 90, 80, "ssc335", "gc2053", "") // established, but over the cap
+	r.link(over, "m-alice00000", 0)
+	r.exec(`UPDATE camera_links SET linked_at = now() + interval '1 minute' WHERE mac_key = $1`, snapshots.MACKey(over))
 	r.settle()
 	var counted *time.Time
-	r.pool.QueryRow(ctx, `SELECT counted_since FROM camera_links WHERE mac_key = $1`, snapshots.MACKey(macs[3])).Scan(&counted)
+	r.pool.QueryRow(ctx, `SELECT counted_since FROM camera_links WHERE mac_key = $1`, snapshots.MACKey(over)).Scan(&counted)
 	if counted != nil {
 		t.Fatal("a camera over the cap is still counting")
 	}
-	// An unpaid camera's slot frees when it is unlinked; the fourth takes it,
+	// A slot frees when its camera is unlinked; the one over the cap takes it,
 	// and starts from nothing.
 	r.store.Unlink(ctx, "m-alice00000", r.snaps.CameraToken(macs[0]))
 	if res := r.settle(); res.Awarded != 0 {

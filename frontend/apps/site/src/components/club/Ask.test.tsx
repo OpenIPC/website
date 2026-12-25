@@ -110,7 +110,7 @@ test('a member reads the question on /club and answers by editing', async () => 
         review_note: 'Please send a photo of the board\'s markings (PCB code / sticker).', files: [], stars: 0, pending: 1,
       }] }));
     }
-    if (url === '/api/v1/club/cameras') return new Response(JSON.stringify({ cameras: [], code: null, listed: true, max_cameras: 3 }));
+    if (url === '/api/v1/club/cameras') return new Response(JSON.stringify({ cameras: [], code: null, listed: true, max_cameras: 10 }));
     return new Response(JSON.stringify({}));
   }));
   const { findByText, getByText, container } = render(<Club locale="en" />);

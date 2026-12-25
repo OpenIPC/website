@@ -199,6 +199,8 @@ func TestAnUndeliveredNoticeIsSentByTheNextRun(t *testing.T) {
 	e.exec(t, `INSERT INTO camera_days (mac_key, day, frames, lit, varied, first_hash)
 		SELECT $1, current_date - i, 96, true, true, 1 FROM generate_series(0, 39) i`, key)
 	e.exec(t, `INSERT INTO camera_links (mac_key, member_id, linked_at, counted_since) VALUES ($1, $2, now() - interval '45 days', now() - interval '45 days')`, key, member)
+	e.exec(t, `INSERT INTO snapshots (public_id, mac_address, camera_token, content_type, byte_size, soc, sensor, width, height, variants_generated_at)
+		VALUES ($1, '02:00:00:00:f0:01', 'x', 'image/heif', 1, 'gk7205v300', 'sc223a', 640, 360, now())`, snapshots.NewPublicID())
 
 	before := e.tg.count()
 	e.tg.setFail(true)

@@ -53,6 +53,26 @@ func (s *Store) Settle(ctx context.Context, now time.Time) (*Settled, error) {
 	if err != nil {
 		return nil, err
 	}
+	// A camera silent for ReleaseDays keeps its days until another takes its
+	// slot; then it starts anew, behind the one that has it.
+	held := map[string]int{}
+	for _, c := range cams {
+		if c.counted {
+			held[c.member]++
+		}
+	}
+	for _, c := range cams {
+		if c.revoked || c.countedAt == nil || !c.released(now) {
+			continue
+		}
+		if held[c.member] < MaxCameras {
+			held[c.member]++
+			continue
+		}
+		if _, err := conn.Exec(ctx, `UPDATE camera_links SET counted_since = NULL WHERE mac_key = $1 AND member_id = $2`, c.macKey, c.member); err != nil {
+			return nil, err
+		}
+	}
 	out := &Settled{Cameras: len(cams)}
 	today := day(now)
 	for _, c := range cams {
@@ -71,7 +91,7 @@ func (s *Store) Settle(ctx context.Context, now time.Time) (*Settled, error) {
 				return nil, err
 			}
 			c.counted = false // its days start today: nothing to pay this run
-		case !c.counted && c.countedAt != nil:
+		case !c.counted && c.countedAt != nil && !c.released(now):
 			if _, err := conn.Exec(ctx, `UPDATE camera_links SET counted_since = NULL WHERE mac_key = $1 AND member_id = $2`, c.macKey, c.member); err != nil {
 				return nil, err
 			}
@@ -79,23 +99,25 @@ func (s *Store) Settle(ctx context.Context, now time.Time) (*Settled, error) {
 		if c.counted {
 			n := Notice{Member: c.member, Kind: "stars", Camera: name, Token: c.Token, Days: c.Days}
 			if c.joined(now) {
-				paid, err := s.award(ctx, conn, c, "join", JoinStars)
-				if err != nil {
-					return nil, err
-				}
-				if paid {
-					n.Points += JoinStars
-					n.Join = true
-					rare, err := s.rare(ctx, conn, c, now)
+				if c.Bonus == "open" {
+					paid, err := s.award(ctx, conn, c, "join", JoinStars)
 					if err != nil {
 						return nil, err
 					}
-					if rare {
-						if paid, err := s.award(ctx, conn, c, "rare", RareStars); err != nil {
+					if paid {
+						n.Points += JoinStars
+						n.Join = true
+						rare, err := s.rare(ctx, conn, c, now)
+						if err != nil {
 							return nil, err
-						} else if paid {
-							n.Points += RareStars
-							n.Rare = true
+						}
+						if rare {
+							if paid, err := s.award(ctx, conn, c, "rare", RareStars); err != nil {
+								return nil, err
+							} else if paid {
+								n.Points += RareStars
+								n.Rare = true
+							}
 						}
 					}
 				}
@@ -115,8 +137,9 @@ func (s *Store) Settle(ctx context.Context, now time.Time) (*Settled, error) {
 			}
 		}
 		// The milestones and silences are told whether or not the camera counts.
+		// One reached before the camera was linked again was told then.
 		for _, m := range Milestones {
-			if c.Days >= m && c.milestone < m {
+			if c.Days >= m && c.milestone < m && c.credit < m {
 				if _, err := conn.Exec(ctx, `UPDATE camera_links SET milestone = $2 WHERE mac_key = $1`, c.macKey, m); err != nil {
 					return nil, err
 				}
@@ -199,8 +222,18 @@ func (s *Store) award(ctx context.Context, conn *pgxpool.Conn, c *Camera, reason
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}
-		paid = err == nil
-		return err
+		if err != nil {
+			return err
+		}
+		if reason == "join" {
+			if _, err := tx.Exec(ctx, `INSERT INTO wall_join_hardware (mac_key, soc, sensor) VALUES ($1, $2, $3)
+				ON CONFLICT (mac_key) DO UPDATE SET soc = excluded.soc, sensor = excluded.sensor`,
+				c.macKey, c.kindSoC, c.kindSensor); err != nil {
+				return err
+			}
+		}
+		paid = true
+		return nil
 	})
 	if err != nil {
 		return false, err

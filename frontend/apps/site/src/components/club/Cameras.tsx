@@ -24,7 +24,7 @@ const TONE: Record<Camera['status'], string> = {
 export default function Cameras({ data, locale, t, onChange }: {
   data: Data; locale: Locale; t: BoardsT; onChange: () => void;
 }) {
-  const counting = data.cameras.filter((c) => c.status !== 'limit' && c.status !== 'revoked').length;
+  const counting = data.cameras.filter((c) => c.counts).length;
   return (
     <section id="cameras" class="grid gap-3 border-b border-hairline px-4 py-4" aria-labelledby="club-cameras">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -67,11 +67,16 @@ function CameraRow({ cam, max, locale, t, onChange }: { cam: Camera; max: number
               <i class="block h-full rounded bg-brand-blue" style={{ width: `${Math.min(100, (100 * cam.days) / (cam.days + cam.need_days || 1))}%` }} />
             </div>
             <p class="m-0 text-[13px] text-body-secondary">
-              {cam.need_days > 0
+              {cam.bonus !== 'open'
+                ? t('club.cam_counting_month_help', { month: STARS.month })
+                : cam.need_days > 0
                 ? t('club.cam_counting_help', { join: STARS.join, days: cam.need_days })
                 : t('club.cam_counting_age_help', { join: STARS.join, age: cam.need_age })}
             </p>
           </>
+        )}
+        {(cam.status === 'counting' || cam.status === 'joined') && (cam.bonus === 'same' || cam.bonus === 'unknown' || cam.bonus === 'max') && (
+          <p class="m-0 text-[13px] text-body-secondary">{t(`club.cam_bonus_${cam.bonus}`, { join: STARS.join })}</p>
         )}
         {cam.status === 'dark' && <p class="m-0 text-[13px] text-body-secondary">{t('club.cam_dark_help')}</p>}
         {cam.status === 'silent' && <p class="m-0 text-[13px] text-body-secondary">{t('club.cam_silent_help', { n: silentDays(cam) })}</p>}
