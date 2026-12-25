@@ -3,6 +3,7 @@ package wallstars
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -196,10 +197,6 @@ func (s *Store) Delivered(ctx context.Context, id int64, member string) error {
 	return err
 }
 
-type querier interface {
-	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
-}
-
 // award pays one award, unless it was paid before -- to anyone. It is paid
 // under the camera's lock, and only while the camera is still linked as the
 // settlement read it and not revoked: a link moved, removed or revoked since
@@ -243,22 +240,31 @@ func (s *Store) award(ctx context.Context, conn *pgxpool.Conn, c *Camera, reason
 }
 
 // rare: no other camera that meets the home page's bar and sent a frame in
-// the last day has this camera's chip -- or none has its sensor.
-func (s *Store) rare(ctx context.Context, q querier, c *Camera, now time.Time) (bool, error) {
-	var rare bool
-	err := q.QueryRow(ctx, `
-		WITH mature AS (
-			SELECT DISTINCT ON (s.mac_key) lower(s.soc) AS soc, lower(s.sensor) AS sensor
-			FROM snapshots s JOIN cameras c ON c.mac_key = s.mac_key
-			WHERE s.mac_key <> $1 AND s.width IS NOT NULL AND s.created_at > $4::timestamptz - interval '1 day'
-			  AND c.first_seen <= $4::timestamptz - make_interval(secs => $5) AND c.days >= $6
-			  AND NOT EXISTS (SELECT 1 FROM wall_revoked r WHERE r.mac_key = s.mac_key)
-			ORDER BY s.mac_key, s.created_at DESC
-		)
-		SELECT ($2 <> '' AND NOT EXISTS (SELECT 1 FROM mature WHERE soc = lower($2)))
-		    OR ($3 <> '' AND NOT EXISTS (SELECT 1 FROM mature WHERE sensor = lower($3)))`,
-		c.macKey, c.SoC, c.Sensor, now, JoinAge.Seconds(), JoinDays).Scan(&rare)
-	return rare, err
+// the last day has this camera's chip -- or none has its sensor. Chips are
+// compared as the catalogue names them.
+func (s *Store) rare(ctx context.Context, conn *pgxpool.Conn, c *Camera, now time.Time) (bool, error) {
+	rows, err := conn.Query(ctx, `
+		SELECT DISTINCT ON (s.mac_key) coalesce(s.soc, ''), coalesce(s.sensor, '')
+		FROM snapshots s JOIN cameras c ON c.mac_key = s.mac_key
+		WHERE s.mac_key <> $1 AND s.width IS NOT NULL AND s.created_at > $2::timestamptz - interval '1 day'
+		  AND c.first_seen <= $2::timestamptz - make_interval(secs => $3) AND c.days >= $4
+		  AND NOT EXISTS (SELECT 1 FROM wall_revoked r WHERE r.mac_key = s.mac_key)
+		ORDER BY s.mac_key, s.created_at DESC`,
+		c.macKey, now, JoinAge.Seconds(), JoinDays)
+	if err != nil {
+		return false, err
+	}
+	defer rows.Close()
+	chip, sensor := c.kindSoC != "", c.kindSensor != ""
+	for rows.Next() {
+		var soc, sens string
+		if err := rows.Scan(&soc, &sens); err != nil {
+			return false, err
+		}
+		chip = chip && s.kindOf(soc, "").soc != c.kindSoC
+		sensor = sensor && strings.ToLower(sens) != c.kindSensor
+	}
+	return chip || sensor, rows.Err()
 }
 
 func joinNonEmpty(parts ...string) string {

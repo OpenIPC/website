@@ -181,6 +181,8 @@ socs:
   linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
   notes: ''
   urlname: hi3516cv610-20s
+  reported_as:
+  - hi3516cv613
   formerly:
   - hi3516cv610-ddr3-128m
   featured: false
@@ -556,6 +558,8 @@ socs:
   linux_filename: openipc.hi3521a-nor-lite.tgz
   notes: ''
   urlname: hi3521a
+  reported_as:
+  - hi3521av100
   featured: false
   segment: cctv
 - family: ''
@@ -598,6 +602,8 @@ socs:
   linux_filename: openipc.hi3531a-nor-lite.tgz
   notes: ''
   urlname: hi3531a
+  reported_as:
+  - hi3531av100
   featured: false
   segment: cctv
 - family: ''
@@ -612,6 +618,8 @@ socs:
   linux_filename: openipc.hi3535-nor-lite.tgz
   notes: ''
   urlname: hi3535
+  reported_as:
+  - hi3535v100
   featured: false
   segment: cctv
 - family: HI3536DV100
