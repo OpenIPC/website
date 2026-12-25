@@ -354,6 +354,8 @@ export interface Camera {
   need_age: number;
   next_star: number;
   rare: boolean;
+  /** Its +5: still to be earned, paid, or why it earns none. */
+  bonus: 'open' | 'paid' | 'same' | 'unknown' | 'max';
   show_owner: boolean;
 }
 

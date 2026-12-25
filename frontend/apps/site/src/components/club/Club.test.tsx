@@ -37,7 +37,7 @@ test('signed out, the page says to sign in the old way first; adding a way in do
   const member = { id: 'm-1', name: 'Ivan', maintainer: false, quiet: false, identities: [{ provider: 'email', handle: 'ivan@example.org' }], stars: 0, report_stars: 0, wall_stars: 0, pending: 0 };
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     if (url === '/api/v1/club/reports') return new Response(JSON.stringify({ member, reports: [] }));
-    if (url === '/api/v1/club/cameras') return new Response(JSON.stringify({ cameras: [], code: null, listed: true, max_cameras: 3 }));
+    if (url === '/api/v1/club/cameras') return new Response(JSON.stringify({ cameras: [], code: null, listed: true, max_cameras: 10 }));
     return new Response(JSON.stringify({ member, sign_in: { telegram: null, github: true, email: true } }));
   }));
   const signedIn = render(<Club locale="en" />);

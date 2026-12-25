@@ -71,14 +71,16 @@ func MoveMember(ctx context.Context, tx pgx.Tx, from, into string) (moved map[st
 	return moved, stars, nil
 }
 
-// Cameras is how many cameras hold a slot of the member's: linked now, or
-// paid for and unlinked since, and not revoked -- what MaxCameras caps.
+// Cameras is how many cameras want a slot of the member's: linked, not
+// revoked, and not silent for ReleaseDays -- what MaxCameras caps.
 func Cameras(ctx context.Context, tx pgx.Tx, member string) (int, error) {
 	var n int
 	err := tx.QueryRow(ctx, `
-		SELECT count(*) FROM (
-			SELECT mac_key FROM camera_links WHERE member_id = $1
-			UNION SELECT mac_key FROM wall_stars WHERE member_id = $1 AND kind = 'award'
-		) c WHERE NOT EXISTS (SELECT 1 FROM wall_revoked r WHERE r.mac_key = c.mac_key)`, member).Scan(&n)
+		SELECT count(*) FROM camera_links l
+		WHERE l.member_id = $1
+		  AND NOT EXISTS (SELECT 1 FROM wall_revoked r WHERE r.mac_key = l.mac_key)
+		  AND coalesce((SELECT max(day) FROM camera_days d WHERE d.mac_key = l.mac_key),
+		               (l.linked_at AT TIME ZONE 'UTC')::date) > (now() AT TIME ZONE 'UTC')::date - $2::int`,
+		member, ReleaseDays).Scan(&n)
 	return n, err
 }

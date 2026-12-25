@@ -8,11 +8,13 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/OpenIPC/website/service/internal/boards"
+	"github.com/OpenIPC/website/service/internal/catalogue"
 	"github.com/OpenIPC/website/service/internal/club"
 	"github.com/OpenIPC/website/service/internal/config"
 	"github.com/OpenIPC/website/service/internal/crashes"
@@ -225,11 +227,31 @@ func askClub(cfg *config.Config, log *slog.Logger, pool *pgxpool.Pool) *club.API
 	return api
 }
 
+// uploadSoC maps a chip as a camera's upload names it to the catalogue's
+// slug, "" when the catalogue has none.
+func uploadSoC(cat *catalogue.Catalogue) func(string) string {
+	return func(name string) string {
+		slug := strings.ToLower(name)
+		if s := cat.SoC(slug); s != nil {
+			return s.URLName
+		}
+		if s := cat.Renamed(slug); s != nil {
+			return s.URLName
+		}
+		return ""
+	}
+}
+
 // settleWall is the nightly settlement of the Open Wall's stars. The bot
 // writes to the owners when it is configured; it is not started here (no
 // webhook is set), it only sends.
 func settleWall(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpool.Pool) error {
-	st := &wallstars.Store{DB: pool, Token: (&snapshots.Store{TokenKey: cfg.CameraTokenKey}).CameraToken}
+	// Without the catalogue the run pays nothing; the next one pays it all.
+	cat, err := catalogue.Load(cfg.CatalogueDir)
+	if err != nil {
+		return err
+	}
+	st := &wallstars.Store{DB: pool, Token: (&snapshots.Store{TokenKey: cfg.CameraTokenKey}).CameraToken, SoC: uploadSoC(cat)}
 	api := &club.API{DB: pool, Log: log, Reports: &reports.API{DB: pool}, Wall: st,
 		Crashes: &crashes.API{DB: pool, Log: log}, Cfg: club.Config{SiteURL: cfg.ClubSiteURL}}
 	if cfg.TelegramBotToken != "" {

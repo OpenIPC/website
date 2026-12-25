@@ -67,11 +67,16 @@ function CameraRow({ cam, max, locale, t, onChange }: { cam: Camera; max: number
               <i class="block h-full rounded bg-brand-blue" style={{ width: `${Math.min(100, (100 * cam.days) / (cam.days + cam.need_days || 1))}%` }} />
             </div>
             <p class="m-0 text-[13px] text-body-secondary">
-              {cam.need_days > 0
+              {cam.bonus !== 'open'
+                ? t('club.cam_counting_month_help', { month: STARS.month })
+                : cam.need_days > 0
                 ? t('club.cam_counting_help', { join: STARS.join, days: cam.need_days })
                 : t('club.cam_counting_age_help', { join: STARS.join, age: cam.need_age })}
             </p>
           </>
+        )}
+        {(cam.status === 'counting' || cam.status === 'joined') && (cam.bonus === 'same' || cam.bonus === 'unknown' || cam.bonus === 'max') && (
+          <p class="m-0 text-[13px] text-body-secondary">{t(`club.cam_bonus_${cam.bonus}`, { join: STARS.join })}</p>
         )}
         {cam.status === 'dark' && <p class="m-0 text-[13px] text-body-secondary">{t('club.cam_dark_help')}</p>}
         {cam.status === 'silent' && <p class="m-0 text-[13px] text-body-secondary">{t('club.cam_silent_help', { n: silentDays(cam) })}</p>}

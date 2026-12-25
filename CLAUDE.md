@@ -269,13 +269,16 @@ restores the image but never the schema, so keep migrations additive.
   camera what it earned and not yet been paid (`wall_stars`, append-only,
   guarded like `report_stars`): 5 when it meets the home page's bar, 1 per
   further 30 qualifying days, 2 with the join for the first camera on the
-  wall with its chip or sensor; at most 3 cameras per member. A qualifying
+  wall with its chip or sensor. At most 10 cameras per member count, and the
+  5 is paid once per member for each chip (one the catalogue has) and sensor
+  (`wall_join_hardware`, migration 071), at most 10 times (#701). A qualifying
   day (`camera_days`, written by `MarkGenerated`) had a picture with
   something in it and pictures that changed (a difference hash,
   `keyframe.Luma.Hash`), so a looped stock picture earns nothing. Only days
   since the link count, and the month runs from the link, so linking an
-  established camera pays nothing at once; a paid camera keeps its slot after
-  it is unlinked. A code never moves a camera linked to another member
+  established camera pays nothing at once; a camera unlinked, or
+  silent for 30 days, gives up its slot, and one that counts again goes on
+  from what it was paid. A code never moves a camera linked to another member
   (anyone can upload as any MAC): it is marked blocked, and the owner or
   `openipc club wall-unlink` frees the camera. Claim, each award and revoke
   hold the camera's advisory lock; a claim that failed is retried by the

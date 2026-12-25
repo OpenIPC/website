@@ -23,7 +23,7 @@ test('the sender sees their note beside the report on /club', async () => {
         proposal: { maker: 'Jooan', board: 'Q9' }, files: [], stars: 0, pending: 1,
       }] }));
     }
-    if (url === '/api/v1/club/cameras') return new Response(JSON.stringify({ cameras: [], code: null, listed: true, max_cameras: 3 }));
+    if (url === '/api/v1/club/cameras') return new Response(JSON.stringify({ cameras: [], code: null, listed: true, max_cameras: 10 }));
     return new Response(JSON.stringify({}));
   }));
   const { findByText } = render(<Club locale="en" />);

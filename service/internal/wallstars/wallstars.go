@@ -15,7 +15,10 @@
 //   - JoinStars once the camera meets the home page's bar: uploading for
 //     snapshots.ShowcaseMinAge, on snapshots.ShowcaseMinDays qualifying days.
 //     That bar exists so a new camera cannot deface the front page; here it
-//     makes a faked camera cost a month of keeping it alive.
+//     makes a faked camera cost a month of keeping it alive. A member is
+//     paid it once for each chip and sensor (#701), at most MaxJoins times:
+//     the chip has to be one the catalogue knows, but a sensor is whatever
+//     the upload says.
 //   - MonthStars for every further MonthDays qualifying days.
 //   - RareStars with the join, when no other mature camera on the wall has
 //     its chip, or none has its sensor.
@@ -25,8 +28,10 @@
 // nothing. Only days since the camera was linked count, and its month on the
 // wall runs from the later of its first frame and its link, so linking an
 // established camera pays nothing until it has earned it. A member has
-// MaxCameras slots, and a camera that was paid keeps its slot after it is
-// unlinked; an award is paid once per camera and reason, ever.
+// MaxCameras slots, the earliest linked cameras first; an unlinked camera
+// holds none, nor does one silent for ReleaseDays, until it sends again. An
+// award is paid once per camera and reason, ever, and a camera that starts
+// counting again goes on from the awards its member was paid for it.
 //
 // A code never moves a camera that is linked to another member: anyone can
 // upload as any MAC, so the owner unlinks it first (or a maintainer does).
@@ -36,9 +41,11 @@
 package wallstars
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"errors"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -56,7 +63,10 @@ const (
 	// MonthDays: qualifying days per further star.
 	MonthDays = 30
 	// MaxCameras: how many of one member's cameras earn stars.
-	MaxCameras = 3
+	MaxCameras = 10
+	// MaxJoins: how many joins one member is ever paid. Slots free up, so
+	// without it cameras swapped every month would each be paid one.
+	MaxJoins = 10
 	// CodeTTL: how long a code from /club can link a camera.
 	CodeTTL = 24 * time.Hour
 	// CodesPerDay: how many codes a member may ask for in a day.
@@ -64,6 +74,9 @@ const (
 	// SilentDays: a linked camera with no frame for this long is reported
 	// to its owner, once per silence.
 	SilentDays = 2
+	// ReleaseDays: a linked camera with no frame for this long gives up its
+	// slot until it sends again.
+	ReleaseDays = 30
 )
 
 // JoinDays and JoinAge are the home page's bar (snapshots.Showcase).
@@ -80,6 +93,9 @@ type Store struct {
 	DB *pgxpool.Pool
 	// Token is the camera's public name (snapshots.Store.CameraToken).
 	Token func(mac string) string
+	// SoC is the catalogue's slug for a chip as an upload names it, "" when
+	// the catalogue has none. Unset, every name is taken as it is.
+	SoC func(name string) string
 }
 
 // ErrTooMany is a member asking for more codes than CodesPerDay.
@@ -282,11 +298,16 @@ type Camera struct {
 	Status string `json:"status"`
 	// NeedDays and NeedAge: qualifying days and calendar days still missing
 	// before the join; NextStar: qualifying days to the next month's star.
-	NeedDays  int  `json:"need_days"`
-	NeedAge   int  `json:"need_age"`
-	NextStar  int  `json:"next_star"`
-	Rare      bool `json:"rare"`
-	ShowOwner bool `json:"show_owner"`
+	NeedDays int  `json:"need_days"`
+	NeedAge  int  `json:"need_age"`
+	NextStar int  `json:"next_star"`
+	Rare     bool `json:"rare"`
+	// Bonus is where the camera's join stands: open (still to be earned),
+	// paid, same (another of the member's cameras has it for this chip and
+	// sensor, or will first), unknown (the catalogue has no such chip) or max
+	// (MaxJoins were paid).
+	Bonus     string `json:"bonus"`
+	ShowOwner bool   `json:"show_owner"`
 
 	macKey     string
 	member     string
@@ -300,6 +321,20 @@ type Camera struct {
 	silentDay  *time.Time
 	paid       map[string]bool
 	joinedPaid bool
+	credit     int    // qualifying days its member was paid for before it began to count again
+	kindSoC    string // the catalogue's slug for its chip, "" when unknown
+	kindSensor string
+}
+
+// kind is the hardware a join is paid for.
+type kind struct{ soc, sensor string }
+
+func (c *Camera) kind() kind { return kind{c.kindSoC, c.kindSensor} }
+
+// joins is what a member was already paid joins for.
+type joins struct {
+	n     int
+	kinds map[kind]bool
 }
 
 // load reads linked cameras with what Settle and /club both need: one
@@ -336,6 +371,10 @@ func (s *Store) load(ctx context.Context, member string, now time.Time) ([]*Came
 		c.Name, c.SoC, c.Sensor, c.Firmware = deref(caption), deref(soc), deref(sensor), deref(firmware)
 		if c.lastDay != nil {
 			c.LastDay = c.lastDay.Format(time.DateOnly)
+		}
+		c.kindSoC, c.kindSensor = strings.ToLower(c.SoC), strings.ToLower(c.Sensor)
+		if s.SoC != nil && c.SoC != "" {
+			c.kindSoC = s.SoC(c.SoC)
 		}
 		c.Token = s.Token(c.macKey)
 		c.since = c.FirstSeen
@@ -387,66 +426,115 @@ func (s *Store) load(ctx context.Context, member string, now time.Time) ([]*Came
 	if err := paid.Err(); err != nil {
 		return nil, err
 	}
-	// A camera a member was paid for keeps its slot after it is unlinked.
-	used := map[string]int{}
-	slots, err := s.DB.Query(ctx, `
-		SELECT w.member_id, count(DISTINCT w.mac_key)::int FROM wall_stars w
-		WHERE w.kind = 'award' AND w.member_id = ANY($1)
-		  AND NOT EXISTS (SELECT 1 FROM camera_links l WHERE l.mac_key = w.mac_key AND l.member_id = w.member_id)
-		  AND NOT EXISTS (SELECT 1 FROM wall_revoked r WHERE r.mac_key = w.mac_key)
-		GROUP BY w.member_id`, members(out))
+	if err := s.credit(ctx, byKey); err != nil {
+		return nil, err
+	}
+	had, err := s.joinsOf(ctx, members(out))
 	if err != nil {
 		return nil, err
 	}
-	for slots.Next() {
-		var m string
-		var n int
-		if err := slots.Scan(&m, &n); err != nil {
-			slots.Close()
-			return nil, err
-		}
-		used[m] = n
+	s.judge(out, had, now)
+	return out, nil
+}
+
+// credit gives each camera the days its member was already paid for before
+// it began to count again (relinked, or back in a slot it had lost): it goes
+// on from its last award rather than earning the ones it has over again.
+func (s *Store) credit(ctx context.Context, byKey map[string]*Camera) error {
+	rows, err := s.DB.Query(ctx, `
+		SELECT l.mac_key, count(*) FILTER (WHERE w.reason LIKE 'month:%')::int
+		FROM camera_links l JOIN wall_stars w ON w.mac_key = l.mac_key AND w.member_id = l.member_id
+		WHERE w.kind = 'award' AND w.at < l.counted_since
+		GROUP BY l.mac_key`)
+	if err != nil {
+		return err
 	}
-	slots.Close()
-	if err := slots.Err(); err != nil {
+	defer rows.Close()
+	for rows.Next() {
+		var key string
+		var months int
+		if err := rows.Scan(&key, &months); err != nil {
+			return err
+		}
+		if c := byKey[key]; c != nil {
+			c.credit = JoinDays + months*MonthDays
+			c.Days += c.credit
+		}
+	}
+	return rows.Err()
+}
+
+// joinsOf is the joins each member was paid and has not had taken back, for
+// cameras still linked or not.
+func (s *Store) joinsOf(ctx context.Context, members []string) (map[string]*joins, error) {
+	rows, err := s.DB.Query(ctx, `
+		SELECT w.member_id, coalesce(h.soc, ''), coalesce(h.sensor, '')
+		FROM wall_stars w LEFT JOIN wall_join_hardware h ON h.mac_key = w.mac_key
+		WHERE w.kind = 'award' AND w.reason = 'join' AND w.member_id = ANY($1)
+		  AND NOT EXISTS (SELECT 1 FROM wall_revoked r WHERE r.mac_key = w.mac_key)`, members)
+	if err != nil {
 		return nil, err
 	}
-	s.judge(out, used, now)
-	return out, nil
+	defer rows.Close()
+	out := map[string]*joins{}
+	for rows.Next() {
+		var m string
+		var k kind
+		if err := rows.Scan(&m, &k.soc, &k.sensor); err != nil {
+			return nil, err
+		}
+		if out[m] == nil {
+			out[m] = &joins{kinds: map[kind]bool{}}
+		}
+		out[m].n++
+		if k.soc != "" {
+			out[m].kinds[k] = true
+		}
+	}
+	return out, rows.Err()
 }
 
 // joined: the camera has met the home page's bar since it was linked.
 func (c *Camera) joined(now time.Time) bool {
-	return now.Sub(c.since) >= JoinAge && c.Days >= JoinDays
+	return c.credit > 0 || now.Sub(c.since) >= JoinAge && c.Days >= JoinDays
 }
 
-// judge decides which cameras count and what each one's status is. The list
-// is ordered by member, then by when each camera was linked; used is the
-// slots each member's unlinked, paid cameras still hold.
-func (s *Store) judge(cams []*Camera, used map[string]int, now time.Time) {
-	counted := map[string]int{}
-	for m, n := range used {
-		counted[m] = n
+// silentFor is how many days ago the camera's last frame was -- or, with no
+// day on record, its link.
+func (c *Camera) silentFor(now time.Time) int {
+	last := day(c.LinkedAt)
+	if c.lastDay != nil {
+		last = *c.lastDay
 	}
-	today := day(now)
+	return int(day(now).Sub(last) / (24 * time.Hour))
+}
+
+// released: silent for so long that it holds no slot.
+func (c *Camera) released(now time.Time) bool { return c.silentFor(now) >= ReleaseDays }
+
+// judge decides which cameras count, what each one's status is and which
+// joins are still to be paid. The list is ordered by member, then by when
+// each camera was linked; had is the joins each member was already paid.
+func (s *Store) judge(cams []*Camera, had map[string]*joins, now time.Time) {
+	counted := map[string]int{}
 	for _, c := range cams {
-		age := now.Sub(c.since)
 		joined := c.joined(now)
-		c.NeedDays = max(0, JoinDays-c.Days)
-		c.NeedAge = max(0, int((JoinAge-age+24*time.Hour-1)/(24*time.Hour)))
-		if joined {
+		if !joined {
+			c.NeedDays = max(0, JoinDays-c.Days)
+			c.NeedAge = max(0, int((JoinAge-now.Sub(c.since)+24*time.Hour-1)/(24*time.Hour)))
+		} else {
 			c.NextStar = MonthDays - (c.Days-JoinDays)%MonthDays
 		}
-		if !c.revoked && counted[c.member] < MaxCameras {
+		if !c.revoked && !c.released(now) && counted[c.member] < MaxCameras {
 			counted[c.member]++
 			c.counted = true
 		}
 		switch {
 		case c.revoked:
 			c.Status = "revoked"
-		case !c.counted:
+		case !c.counted && !c.released(now):
 			c.Status = "limit"
-		case c.lastDay == nil || today.Sub(*c.lastDay) >= SilentDays*24*time.Hour:
+		case c.lastDay == nil || c.silentFor(now) >= SilentDays:
 			c.Status = "silent"
 		case !c.lastLit:
 			c.Status = "dark"
@@ -454,6 +542,40 @@ func (s *Store) judge(cams []*Camera, used map[string]int, now time.Time) {
 			c.Status = "joined"
 		default:
 			c.Status = "counting"
+		}
+	}
+	judgeBonus(cams, had)
+}
+
+// judgeBonus says which cameras' joins are still to be paid: one for each
+// chip and sensor of a member's, to the camera nearest to earning it, the
+// earlier linked first.
+func judgeBonus(cams []*Camera, had map[string]*joins) {
+	order := slices.Clone(cams)
+	slices.SortStableFunc(order, func(a, b *Camera) int {
+		return cmp.Compare(max(a.NeedDays, a.NeedAge), max(b.NeedDays, b.NeedAge))
+	})
+	for _, c := range order {
+		h := had[c.member]
+		if h == nil {
+			h = &joins{kinds: map[kind]bool{}}
+			had[c.member] = h
+		}
+		switch {
+		case c.joinedPaid:
+			c.Bonus = "paid"
+		case c.kindSoC == "":
+			c.Bonus = "unknown"
+		case h.kinds[c.kind()]:
+			c.Bonus = "same"
+		case h.n >= MaxJoins:
+			c.Bonus = "max"
+		default:
+			c.Bonus = "open"
+			if c.counted {
+				h.n++
+				h.kinds[c.kind()] = true
+			}
 		}
 	}
 }

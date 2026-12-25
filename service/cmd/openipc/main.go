@@ -416,8 +416,10 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 		AccelPrefix: cfg.ReportsAccelPrefix, Log: log}
 	// A board a review adds keeps its SoC as written; with the catalogue it
 	// is also filed under the SoC's slug, as the importers file theirs.
+	wallStars := &wallstars.Store{DB: pool, Token: store.CameraToken}
 	if cat, err := catalogue.Load(cfg.CatalogueDir); err == nil {
 		ownerReports.SoC = socResolver(cat)
+		wallStars.SoC = uploadSoC(cat)
 	} else {
 		log.Warn("reports: no catalogue; a board a review adds keeps only its SoC's label", "err", err)
 	}
@@ -425,7 +427,6 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 	// own reports and cameras, and the maintainers' review. Each way in only
 	// when set. Built before the variant workers start, because a published
 	// frame may link a camera and the club tells its member.
-	wallStars := &wallstars.Store{DB: pool, Token: store.CameraToken}
 	clubAPI := newClub(bg, cfg, log, pool, ownerReports, wallStars)
 	// Kernel crashes cameras recovered from (internal/crashes): sent by the
 	// WebUI or from /club, triaged by the maintainers in the club.
