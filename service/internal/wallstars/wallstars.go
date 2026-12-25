@@ -95,8 +95,8 @@ type Store struct {
 	DB *pgxpool.Pool
 	// Token is the camera's public name (snapshots.Store.CameraToken).
 	Token func(mac string) string
-	// SoC is the catalogue's slug for a chip as an upload names it, "" when
-	// the catalogue has none. Unset, every name is taken as it is.
+	// SoC is the catalogue's name for a chip as an upload names it, "" when
+	// the catalogue has none (catalogue.Reported). Unset, every name is taken as it is.
 	SoC func(name string) string
 }
 

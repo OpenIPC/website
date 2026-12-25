@@ -419,7 +419,7 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 	wallStars := &wallstars.Store{DB: pool, Token: store.CameraToken}
 	if cat, err := catalogue.Load(cfg.CatalogueDir); err == nil {
 		ownerReports.SoC = socResolver(cat)
-		wallStars.SoC = uploadSoC(cat)
+		wallStars.SoC = cat.Reported
 	} else {
 		log.Warn("reports: no catalogue; a board a review adds keeps only its SoC's label", "err", err)
 	}

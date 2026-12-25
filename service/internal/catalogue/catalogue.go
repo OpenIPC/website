@@ -67,7 +67,11 @@ type SoC struct {
 	// renamed. The service answers an address with one by a redirect to
 	// this SoC's (Renamed), so a download link or a wizard document from
 	// before the rename keeps working; nginx's route map does the pages.
-	Formerly    []string `yaml:"formerly"`
+	Formerly []string `yaml:"formerly"`
+	// ReportedAs are the names a camera with this SoC may give it, where
+	// ipctool's is not the slug: a T21 says which T21 it is, an
+	// HI3516CV610-20S may say HI3516CV613. Names only, never addresses.
+	ReportedAs  []string `yaml:"reported_as"`
 	LoadAddress string   `yaml:"load_address"`
 	Vendor      *Vendor  `yaml:"-"`
 }
@@ -82,6 +86,9 @@ type Catalogue struct {
 	Vendors []*Vendor
 	bySlug  map[string]*SoC
 	former  map[string]*SoC
+	// reported is by ReportedAs; families are the family names, lower-cased.
+	reported map[string]*SoC
+	families map[string]bool
 }
 
 // Load reads every vendor file in dir. A duplicate SoC slug is an error: the
@@ -97,7 +104,8 @@ func Load(dir string) (*Catalogue, error) {
 		return nil, fmt.Errorf("no catalogue files in %s", dir)
 	}
 	sort.Strings(files)
-	c := &Catalogue{bySlug: map[string]*SoC{}, former: map[string]*SoC{}}
+	c := &Catalogue{bySlug: map[string]*SoC{}, former: map[string]*SoC{},
+		reported: map[string]*SoC{}, families: map[string]bool{}}
 	for _, file := range files {
 		raw, err := os.ReadFile(file)
 		if err != nil {
@@ -137,6 +145,18 @@ func Load(dir string) (*Catalogue, error) {
 				}
 				c.former[old] = s
 			}
+			for _, name := range s.ReportedAs {
+				if !slugShape.MatchString(name) {
+					return nil, fmt.Errorf("%s: SoC %q: reported_as %q is not [a-z0-9][a-z0-9._-]*", filepath.Base(file), s.URLName, name)
+				}
+				if _, dup := c.reported[name]; dup {
+					return nil, fmt.Errorf("%s: %q is reported_as of two SoCs", filepath.Base(file), name)
+				}
+				c.reported[name] = s
+			}
+			if s.Family != "" {
+				c.families[strings.ToLower(s.Family)] = true
+			}
 		}
 		c.Vendors = append(c.Vendors, v)
 	}
@@ -146,7 +166,30 @@ func Load(dir string) (*Catalogue, error) {
 			return nil, fmt.Errorf("SoC %q: formerly %q, which is a SoC's slug", s.URLName, old)
 		}
 	}
+	// Nor may a reported name be an address, a SoC's or a former one.
+	for name, s := range c.reported {
+		if c.bySlug[name] != nil || c.former[name] != nil {
+			return nil, fmt.Errorf("SoC %q: reported_as %q, which is a SoC's slug", s.URLName, name)
+		}
+	}
 	return c, nil
+}
+
+// Reported is what the catalogue calls the chip a camera names, in whatever
+// case: a SoC's slug, or the family where the name says no more than that
+// (HI3516CV610, whose SoCs are its -10B, -20S and the rest). "" when the
+// catalogue has neither.
+func (c *Catalogue) Reported(name string) string {
+	name = strings.ToLower(name)
+	for _, by := range []map[string]*SoC{c.bySlug, c.former, c.reported} {
+		if s := by[name]; s != nil {
+			return s.URLName
+		}
+	}
+	if c.families[name] {
+		return name
+	}
+	return ""
 }
 
 // SoC finds one by its slug; nil when there is none.
