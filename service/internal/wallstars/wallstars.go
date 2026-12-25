@@ -65,7 +65,7 @@ const (
 	// MonthDays: qualifying days per further star.
 	MonthDays = 30
 	// MaxCameras: how many of one member's cameras earn stars.
-	MaxCameras = 10
+	MaxCameras = 20
 	// MaxJoins: how many joins one member is ever paid. Slots free up, so
 	// without it cameras swapped every month would each be paid one.
 	MaxJoins = 10
