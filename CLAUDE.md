@@ -269,7 +269,7 @@ restores the image but never the schema, so keep migrations additive.
   camera what it earned and not yet been paid (`wall_stars`, append-only,
   guarded like `report_stars`): 5 when it meets the home page's bar, 1 per
   further 30 qualifying days, 2 with the join for the first camera on the
-  wall with its chip or sensor. At most 10 cameras per member count, and the
+  wall with its chip or sensor. At most 20 cameras per member count, and the
   5 is paid once per member for each chip (one the catalogue has) and sensor
   (`wall_join_hardware`, migration 071), at most 10 times (#701). A qualifying
   day (`camera_days`, written by `MarkGenerated`) had a picture with
