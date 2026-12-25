@@ -78,6 +78,9 @@ func TestAbout(t *testing.T) {
 
 	// The board leaves the catalogue; the text stays.
 	r.exec(`DELETE FROM board_models WHERE id = 'acme-b1'`)
+	if got := on(); len(got) != 0 {
+		t.Errorf("a removed board has cameras: %v", got)
+	}
 	if a := page(); a == nil || a.Board != nil {
 		t.Errorf("without its board: %+v", a)
 	}

@@ -48,8 +48,8 @@ func cleanAbout(text string) (string, error) {
 		switch {
 		case r == '\n':
 			return r
-		case r == '\t':
-			return ' '
+		case unicode.IsSpace(r), r == '\ufeff':
+			return ' ' // a link ends at any of them in a browser, and only at ASCII's here
 		case unicode.IsControl(r), unicode.Is(unicode.Bidi_Control, r):
 			return -1
 		}
@@ -151,7 +151,8 @@ func (s *Store) AboutOf(ctx context.Context, macKey string) (*About, error) {
 func (s *Store) OnBoard(ctx context.Context, board string, limit int) ([]string, error) {
 	rows, err := s.DB.Query(ctx, `
 		SELECT l.mac_key FROM camera_links l
-		WHERE l.about_board = $1 AND `+aboutShown+`
+		JOIN board_models b ON b.id = l.about_board
+		WHERE b.id = $1 AND `+aboutShown+`
 		  AND EXISTS (SELECT 1 FROM camera_days d WHERE d.mac_key = l.mac_key AND d.day >= (now() AT TIME ZONE 'UTC')::date - 2)
 		ORDER BY l.linked_at LIMIT $2`, board, limit)
 	if err != nil {

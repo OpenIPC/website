@@ -20,6 +20,7 @@ func TestOnlyTheProjectsOwnLinks(t *testing.T) {
 		"https://github.com/OpenIPCevil/x", "https://github.com/evil/OpenIPC", "https://github.com/OpenIPC/../evil",
 		"https://github.com/OpenIPC/%2e%2e/evil", `https://github.com/OpenIPC/..\evil`, "www.evil.com",
 		"javascript://openipc.org/%0aalert(1)", "ftp://openipc.org/", "https://",
+		"https://openipc.org/a\u00a0https://evil.example", "https://openipc.org/a\ufeffhttps://evil.example",
 	} {
 		if _, err := cleanAbout("see " + bad); err != ErrAboutLink {
 			t.Errorf("%q: %v", bad, err)
