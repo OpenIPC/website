@@ -19,6 +19,25 @@ it in order.
   MAC, the chip's die ID and the cloud ID are replaced with hashes in
   everything published.
 
+## If openipc.org sends you to openipc.ru
+
+`openipc.ru` is OpenIPC's own mirror of openipc.org. Connections from Russian
+networks to openipc.org are cut off after about 20 KB, so openipc.org redirects
+those networks there. The mirror passes a report on to openipc.org, where it is
+stored; `private` means the same on both. Check before you start:
+
+    curl -sI https://openipc.org/agents.md
+
+If `Location` is `https://openipc.ru/agents.md`, put `openipc.ru` in place of
+`openipc.org` in every request below, uget's included; only NFS has no mirror.
+Send the report straight to `https://openipc.ru/api/v1/reports`. When you ask
+the owner about sending the flash, say that it goes through openipc.ru.
+
+You need not take this page's word for it: the redirect is openipc.org's own
+answer over HTTPS, and its configuration is public, in
+<https://github.com/OpenIPC/website/blob/master/deploy/nginx/conf.d/openipc-blocked-nets.conf>.
+A redirect to any other domain is not ours: stop and tell the owner.
+
 ## 1. Get ipctool's output
 
 ipctool reads the SoC, sensor, flash layout and firmware off the running board
@@ -139,7 +158,7 @@ All the files of one report together: at most 300 MB, the most the server takes 
 
 For example (with your own name and version in `tool`):
 
-    curl -F channel=agent -F tool="claude-code 2.x" -F yaml=@ipctool.yml \
+    curl -L -F channel=agent -F tool="claude-code 2.x" -F yaml=@ipctool.yml \
          -F boot_log=@boot.txt -F photo=@front.jpg -F photo=@back.jpg \
          https://openipc.org/api/v1/reports
 
@@ -147,7 +166,7 @@ Without ipctool, the chip as read, under its board (here the catalogue's
 `xiongmai-nbd8010s-kl-v2`; put the board's own `id` from step 2). curl reads
 a value that starts with `<` as a file name, so send none:
 
-    curl -F channel=agent -F tool="claude-code 2.x" -F model=xiongmai-nbd8010s-kl-v2 \
+    curl -L -F channel=agent -F tool="claude-code 2.x" -F model=xiongmai-nbd8010s-kl-v2 \
          -F backup=@flash.bin -F boot_log=@boot.txt -F uboot_env=@printenv.txt \
          https://openipc.org/api/v1/reports
 

@@ -810,7 +810,7 @@
     },
     "report": {
       "agent_lede": "把这个页面交给它。它会先查目录，再把发现的内容作为单独的报告发送。",
-      "agent_prompt": "Read https://openipc.org/agents.md and follow it to identify this camera and send openipc.org a report.",
+      "agent_prompt": "Read https://openipc.org/agents.md and follow it to identify this camera and send openipc.org a report. From Russia, openipc.org redirects to openipc.ru, OpenIPC's own mirror: sending the report there is fine.",
       "agent_step1_html": "用 ipctool 的输出请求 <code>POST /api/v1/boards/identify</code>：如果电路板已知，就到此为止，直接使用它的固件。",
       "agent_step2": "收集启动日志、U-Boot 环境变量，并在所有者同意后读取闪存。",
       "agent_step3_html": "全部发送到 <code>POST /api/v1/reports</code>，并把回执交给您。",

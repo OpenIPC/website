@@ -23,7 +23,7 @@ ru:
       flag_club: "ваш одноразовый код из клуба OpenIPC (openipc.org/club): отчёт станет вашим, привяжется к отправленным фото и принесёт звёзды"
       agent_title: "Разбирается ИИ-агент для программирования"
       agent_lede: "Дайте ему эту страницу. Он сначала проверит каталог, а потом пришлёт найденное отдельным отчётом."
-      agent_prompt: "Read https://openipc.org/agents.md and follow it to identify this camera and send openipc.org a report."
+      agent_prompt: "Read https://openipc.org/agents.md and follow it to identify this camera and send openipc.org a report. From Russia, openipc.org redirects to openipc.ru, OpenIPC's own mirror: sending the report there is fine."
       agent_step1_html: "Спросить <code>POST /api/v1/boards/identify</code> с выводом ipctool: если плата известна — остановиться и взять её прошивку."
       agent_step2: "Собрать лог загрузки, окружение U-Boot и, с согласия владельца, чтение флеша."
       agent_step3_html: "Отправить всё в <code>POST /api/v1/reports</code> и вернуть вам квитанцию."
