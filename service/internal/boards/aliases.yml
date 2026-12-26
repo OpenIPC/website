@@ -204,3 +204,8 @@
 - maker: xiongmai
   code: NBD8032RA-UL
   related: NBD8032RA-UL-V2
+# PA2 is MF5XG53N-V1's marking, chip and 4 MP; its product name was not on the
+# unit an owner sent, so the two are linked, not merged.
+- maker: huishi
+  code: PA2
+  related: MF5XG53N-V1

@@ -92,6 +92,9 @@ var makers = map[string]Manufacturer{
 	// SMTSEC (Shenzhen Shimaite, 视迈特): its IP camera modules from its site,
 	// a donor snapshot only.
 	"SMTSEC": {ID: "smtsec", Name: "SMTSEC", Aliases: []string{"视迈特", "Shimaite"}, Position: 11},
+	// Huishi, whose site is Vatilon's (深圳市华天龙): first added by owners'
+	// reports, then its IP boards and cloud modules from the site.
+	"HUISHI": {ID: "huishi", Name: "Huishi", Aliases: []string{"Vatilon", "华天龙"}, Position: 12},
 	"?":      {ID: "unknown", Name: "Unidentified maker", Position: 99},
 }
 

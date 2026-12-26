@@ -766,6 +766,7 @@
     "source_note_ruision": "睿视科技的摄像机主板：其现网站上的网络摄像机模组（照片、规格书与参数），以及 Wayback Machine 中自 2016 年起旧网站上的网络摄像机主板，注明了芯片与传感器之处一并收录（2026 年采集）。",
     "source_note_smtsec": "SMTSEC 的 IP 摄像机模组：来自其现有网站的规格和照片，以及各页面标明的芯片和传感器；另有其旧网站上的模组，取自 Wayback Machine，标为已停产。列于此处并不代表 OpenIPC 可在该模组上运行（2026 年采集）。",
     "source_note_tehno32": "雄迈的主板文档——带接口图和引脚定义的接口说明、参数表和板框图——来自 tehno32.ru 的归档（2026 年）。",
+    "source_note_vatilon": "Vatilon（华天龙，Huishi）的 IP 摄像机主板和云摄像机模组：来自其网站的照片、规格书和接口定义，芯片型号取自产品页面、厂商固件或照片。列于此处并不代表 OpenIPC 可在该主板上运行（2026 年采集）。",
     "source_note_xiongmai": "雄迈自己的产品目录，因公司网站已无法访问，于 2026 年归档。",
     "source_note_xmupdates": "仅从原厂固件得知的主板：每个雄迈固件标明的芯片和设备 ID，来自 OpenIPC/xmupdates 镜像的列表。",
     "sources_label": "主板资料来源",

@@ -857,6 +857,7 @@
     "source_note_ruision": "Ruision's camera boards: the IP camera modules on its current site (photos, spec sheets and specifications) and the IP camera boards of its earlier sites from 2016 on, from the Wayback Machine, with the chip and sensor where those name them (captured 2026).",
     "source_note_smtsec": "SMTSEC's IP camera modules: the specifications and photos of its current site, with the chip and sensor each page names, and the boards of its earlier sites from the Wayback Machine, marked discontinued. Being listed here says nothing about OpenIPC running on the module (captured 2026).",
     "source_note_tehno32": "Xiongmai's board documentation (interface descriptions with connector drawings and pinouts, parameter sheets and board outlines) from the archive kept by tehno32.ru (2026).",
+    "source_note_vatilon": "Vatilon's (Huishi's) IP camera boards and cloud camera modules: photos, specification sheets and connector pinouts from its site, with the chip its page, its firmware or the photo names. Being listed here says nothing about OpenIPC running on the board (captured 2026).",
     "source_note_xmupdates": "Boards known only from their stock firmware: the chip and device ID each Xiongmai build names, from the lists OpenIPC/xmupdates mirrors.",
     "sources_label": "Where the boards come from",
     "specs": "Specifications",

@@ -1202,6 +1202,46 @@ func TestASMTSECModuleIsFiledUnderItsMaker(t *testing.T) {
 	}
 }
 
+// Vatilon's boards join those Huishi's owners sent: by the code (H41 is
+// PS03H's other name), by the marking it carries as an alias (T41Y is MF51G03Y-V1), and PA2, only
+// probably MF5XG53N-V1, is a board of its own that the two link.
+func TestAVatilonBoardJoinsTheOneAnOwnerSent(t *testing.T) {
+	pool, root := imported(t)
+	im := &Importer{Pool: pool, Log: quiet(), Root: root, Resolve: supported}
+	ctx := context.Background()
+	for _, q := range []string{
+		`INSERT INTO board_manufacturers (id, name) VALUES ('huishi', 'Huishi')`,
+		`INSERT INTO board_models (id, manufacturer_id, model) VALUES
+			('huishi-ps03h', 'huishi', 'PS03H'), ('huishi-mf51g03y-v1', 'huishi', 'MF51G03Y-V1'), ('mf5xgs3n-v1', 'huishi', 'MF5XG53N-V1')`,
+		`INSERT INTO board_model_aliases (maker_id, code_norm, code_as_printed, model_id, source) VALUES
+			('huishi', 'PS03H', 'PS03H', 'huishi-ps03h', 'contributor'), ('huishi', 'H41', 'H41', 'huishi-ps03h', 'contributor'),
+			('huishi', 'MF51G03Y-V1', 'MF51G03Y-V1', 'huishi-mf51g03y-v1', 'contributor'),
+			('huishi', 'MF5XG53N-V1', 'MF5XG53N-V1', 'mf5xgs3n-v1', 'contributor')`,
+	} {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	created, err := im.FromSnapshot(ctx, donor(t, "vatilon",
+		model("huishi", "H41", nil), model("huishi", "T41Y", map[string]any{"aliases": []string{"MF51G03Y-V1"}}), model("huishi", "PA2", nil),
+		model("huishi", "H54", map[string]any{"soc_label": "Hi3516CV610", "sensor": ""})))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if created != 2 {
+		t.Errorf("%d boards created, want PA2 and H54", created)
+	}
+	for code, want := range map[string]string{"H41": "huishi-ps03h", "T41Y": "huishi-mf51g03y-v1", "PA2": "huishi-pa2", "H54": "huishi-h54"} {
+		if n := count(t, pool, `SELECT count(*) FROM board_units WHERE source = 'vatilon' AND model_id = $1`, want); n != 1 {
+			t.Errorf("%s: %d units on %s, want 1", code, n, want)
+		}
+	}
+	if n := count(t, pool, `SELECT count(*) FROM board_links WHERE kind = 'related' AND
+		(model_id, target_model_id) IN (('huishi-pa2', 'mf5xgs3n-v1'), ('mf5xgs3n-v1', 'huishi-pa2'))`); n != 2 {
+		t.Errorf("PA2 and MF5XG53N-V1: %d links, want one each way", n)
+	}
+}
+
 // A Hikvision page covers several sub-models, and the catalogue has to answer
 // to each: an owner of a DS-2CD2423G0-IW sends that marking and lands on the
 // page's camera, not on a twin. The pages name no chip, so a
