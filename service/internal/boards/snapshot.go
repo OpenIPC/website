@@ -96,6 +96,11 @@ var Snapshots = map[string]string{
 	// in 2016-2023, with specifications only (the archive kept none of their
 	// pictures).
 	"smtsec": "ac73de877bbc6048eeae27940c36889b70db1e0031e24b6e1a80944f82fcb177",
+	// boards-donors/vatilon/snapshot-2884eee42399.tar: Vatilon's (Huishi's) 27 IP
+	// camera boards and 10 cloud modules from its site: 146 photos, specification
+	// sheets and pinouts, and the chip of 33, which the page, Vatilon's firmware
+	// or the photo names.
+	"vatilon": "2884eee423994f9cbe237f5cbb669509be2468ac066df06f548f8cbc3a1cb794",
 }
 
 type Snapshot struct {
