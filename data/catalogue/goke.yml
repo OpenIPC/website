@@ -177,7 +177,7 @@ socs:
   linux_filename: openipc.gk7205v200-nor-lite.tgz
   notes: ''
   urlname: gk7205v200
-  featured: true
+  featured: false
   segment: cctv
 - family: GK7205V200
   model: GK7205V210
@@ -192,7 +192,7 @@ socs:
   linux_filename: openipc.gk7205v210-nor-lite.tgz
   notes: ''
   urlname: gk7205v210
-  featured: true
+  featured: false
   segment: cctv
 - family: GK7205V200
   model: GK7205V300
@@ -207,7 +207,7 @@ socs:
   linux_filename: openipc.gk7205v300-nor-lite.tgz
   notes: ''
   urlname: gk7205v300
-  featured: true
+  featured: false
   segment: cctv
 - family: GK7205V500
   model: GK7205V500
@@ -237,7 +237,10 @@ socs:
   linux_filename: openipc.gk7205v500-nor-lite.tgz
   notes: ''
   urlname: gk7205v510
-  featured: false
+  featured: true
+  ram_mb: 128
+  npu_tops: 1
+  object_detection: yes
   segment: cctv
 - family: GK7205V500
   model: GK7205V530
@@ -294,7 +297,10 @@ socs:
   linux_filename: openipc.gk7206v11a-nor-lite.tgz
   notes: 1Gb DDR3L in the package; XMedia Lotus SDK, kernel 5.10
   urlname: gk7206v11
-  featured: false
+  featured: true
+  ram_mb: 128
+  npu_tops: 1
+  object_detection: not_yet
   segment: cctv
 - family: GK7206V1
   model: GK7206V11A
@@ -308,7 +314,10 @@ socs:
   linux_filename: openipc.gk7206v11a-nor-lite.tgz
   notes: 1Gb DDR3L in the package; XMedia Lotus SDK, kernel 5.10
   urlname: gk7206v11a
-  featured: false
+  featured: true
+  ram_mb: 128
+  npu_tops: 1
+  object_detection: not_yet
   segment: cctv
 - family: GK7206V1
   model: GK7206V11AT
@@ -322,7 +331,10 @@ socs:
   linux_filename: openipc.gk7206v11a-nor-lite.tgz
   notes: 1Gb DDR3L in the package; XMedia Lotus SDK, kernel 5.10
   urlname: gk7206v11at
-  featured: false
+  featured: true
+  ram_mb: 128
+  npu_tops: 1
+  object_detection: not_yet
   segment: cctv
 - family: GK7206V1
   model: GK7206V12A
@@ -336,7 +348,10 @@ socs:
   linux_filename: openipc.gk7206v11a-nor-lite.tgz
   notes: 2Gb DDR3L in the package; XMedia Lotus SDK, kernel 5.10
   urlname: gk7206v12a
-  featured: false
+  featured: true
+  ram_mb: 256
+  npu_tops: 1
+  object_detection: not_yet
   segment: cctv
 - family: GK7205V200
   model: GK7605V100
@@ -351,5 +366,5 @@ socs:
   linux_filename: openipc.gk7605v100-nor-lite.tgz
   notes: ''
   urlname: gk7605v100
-  featured: true
+  featured: false
   segment: cctv

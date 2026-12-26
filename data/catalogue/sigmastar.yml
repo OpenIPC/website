@@ -328,7 +328,7 @@ socs:
   linux_filename: openipc.ssc30kd-nor-ultimate-split.tgz
   notes: Infinity6e (SSC33X), SDK name - Pudding
   urlname: ssc30kd
-  featured: true
+  featured: false
   segment: null
   community_notes:
     by: Tino Darkness
@@ -370,7 +370,7 @@ socs:
   linux_filename: openipc.ssc30kq-nor-ultimate-split.tgz
   notes: ''
   urlname: ssc30kq
-  featured: true
+  featured: false
   segment: fpv
   community_notes:
     by: Tino Darkness
@@ -625,7 +625,7 @@ socs:
   linux_filename: openipc.ssc333-nor-lite.tgz
   notes: ''
   urlname: ssc333
-  featured: true
+  featured: false
   segment: null
   community_notes:
     by: Tino Darkness
@@ -662,7 +662,7 @@ socs:
   linux_filename: openipc.ssc335-nor-lite.tgz
   notes: ''
   urlname: ssc335
-  featured: true
+  featured: false
   segment: null
   community_notes:
     by: Tino Darkness
@@ -698,7 +698,7 @@ socs:
   linux_filename: openipc.ssc335de-nor-lite.tgz
   notes: ''
   urlname: ssc335de
-  featured: true
+  featured: false
   segment: null
   community_notes:
     by: Tino Darkness
@@ -750,7 +750,7 @@ socs:
   linux_filename: openipc.ssc337-nor-lite.tgz
   notes: ''
   urlname: ssc337
-  featured: true
+  featured: false
   segment: null
   community_notes:
     by: Tino Darkness
@@ -776,7 +776,7 @@ socs:
   linux_filename: openipc.ssc337de-nor-lite.tgz
   notes: ''
   urlname: ssc337de
-  featured: true
+  featured: false
   segment: null
   community_notes:
     by: Tino Darkness
@@ -862,7 +862,7 @@ socs:
   linux_filename: openipc.ssc338q-nor-ultimate-split.tgz
   notes: ''
   urlname: ssc338q
-  featured: true
+  featured: false
   segment: fpv
   community_notes:
     by: Tino Darkness
@@ -1150,7 +1150,7 @@ socs:
   linux_filename: openipc.ssc377-nor-lite.tgz
   notes: Infinity6c (SSC37X), SDK name - Maruko
   urlname: ssc377
-  featured: true
+  featured: false
   segment: null
   community_notes:
     by: Tino Darkness
@@ -1197,6 +1197,10 @@ socs:
   notes: Infinity6c (SSC37X), SDK name - Maruko
   urlname: ssc377d
   featured: true
+  ram_mb: 128
+  npu_tops: 1
+  npu_tops_estimated: true
+  object_detection: yes
   segment: null
   community_notes:
     by: Tino Darkness
@@ -1226,6 +1230,10 @@ socs:
   notes: Infinity6c (SSC37X), SDK name - Maruko
   urlname: ssc377de
   featured: true
+  ram_mb: 128
+  npu_tops: 1
+  npu_tops_estimated: true
+  object_detection: not_yet
   segment: null
   community_notes:
     by: Tino Darkness
@@ -1247,6 +1255,10 @@ socs:
   notes: Infinity6c (SSC37X), SDK name - Maruko
   urlname: ssc377qe
   featured: true
+  ram_mb: 256
+  npu_tops: 1
+  npu_tops_estimated: true
+  object_detection: not_yet
   segment: fpv
   community_notes:
     by: Tino Darkness
@@ -1268,6 +1280,10 @@ socs:
   notes: Infinity6c (SSC37X), SDK name - Maruko
   urlname: ssc378de
   featured: true
+  ram_mb: 128
+  npu_tops: 1
+  npu_tops_estimated: true
+  object_detection: yes
   segment: null
   community_notes:
     by: Tino Darkness
@@ -1308,6 +1324,10 @@ socs:
   notes: Infinity6c (SSC37X), SDK name - Maruko
   urlname: ssc378qe
   featured: true
+  ram_mb: 256
+  npu_tops: 1
+  npu_tops_estimated: true
+  object_detection: not_yet
   segment: fpv
   community_notes:
     by: Tino Darkness

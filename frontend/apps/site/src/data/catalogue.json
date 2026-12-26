@@ -525,7 +525,7 @@
           "urlname": "gk7205v200",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": true,
+          "featured": false,
           "segment": "cctv"
         },
         {
@@ -535,7 +535,7 @@
           "urlname": "gk7205v210",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": true,
+          "featured": false,
           "segment": "cctv"
         },
         {
@@ -545,7 +545,7 @@
           "urlname": "gk7205v300",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": true,
+          "featured": false,
           "segment": "cctv"
         },
         {
@@ -565,7 +565,10 @@
           "urlname": "gk7205v510",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": false,
+          "featured": true,
+          "ram_mb": 128,
+          "npu_tops": 1,
+          "object_detection": "yes",
           "segment": "cctv"
         },
         {
@@ -605,7 +608,10 @@
           "urlname": "gk7206v11",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": false,
+          "featured": true,
+          "ram_mb": 128,
+          "npu_tops": 1,
+          "object_detection": "not_yet",
           "segment": "cctv"
         },
         {
@@ -615,7 +621,10 @@
           "urlname": "gk7206v11a",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": false,
+          "featured": true,
+          "ram_mb": 128,
+          "npu_tops": 1,
+          "object_detection": "not_yet",
           "segment": "cctv"
         },
         {
@@ -625,7 +634,10 @@
           "urlname": "gk7206v11at",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": false,
+          "featured": true,
+          "ram_mb": 128,
+          "npu_tops": 1,
+          "object_detection": "not_yet",
           "segment": "cctv"
         },
         {
@@ -635,7 +647,10 @@
           "urlname": "gk7206v12a",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": false,
+          "featured": true,
+          "ram_mb": 256,
+          "npu_tops": 1,
+          "object_detection": "not_yet",
           "segment": "cctv"
         },
         {
@@ -645,7 +660,7 @@
           "urlname": "gk7605v100",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": true,
+          "featured": false,
           "segment": "cctv"
         }
       ]
@@ -836,7 +851,10 @@
           "urlname": "hi3516cv610-20s",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": false,
+          "featured": true,
+          "ram_mb": 128,
+          "npu_tops": 1,
+          "object_detection": "untested",
           "segment": "cctv",
           "community_notes": {
             "by": "OpenIPC",
@@ -858,7 +876,11 @@
           "urlname": "hi3516cv610-00g",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": false,
+          "featured": true,
+          "ram_mb": 512,
+          "ram_external": true,
+          "npu_tops": 1,
+          "object_detection": "untested",
           "segment": "cctv",
           "community_notes": {
             "by": "OpenIPC",
@@ -880,7 +902,10 @@
           "urlname": "hi3516cv610-20g",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": false,
+          "featured": true,
+          "ram_mb": 128,
+          "npu_tops": 1,
+          "object_detection": "untested",
           "segment": "cctv",
           "community_notes": {
             "by": "OpenIPC",
@@ -902,7 +927,11 @@
           "urlname": "hi3516cv610-00s",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": false,
+          "featured": true,
+          "ram_mb": 512,
+          "ram_external": true,
+          "npu_tops": 1,
+          "object_detection": "untested",
           "segment": "cctv",
           "community_notes": {
             "by": "OpenIPC",
@@ -981,7 +1010,7 @@
           "urlname": "hi3516ev200",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": true,
+          "featured": false,
           "segment": "cctv"
         },
         {
@@ -991,7 +1020,7 @@
           "urlname": "hi3516ev300",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": true,
+          "featured": false,
           "segment": "cctv"
         },
         {
@@ -1269,7 +1298,7 @@
           "urlname": "t21",
           "status": "done",
           "load_address": "0x80600000",
-          "featured": true,
+          "featured": false,
           "segment": "consumer"
         },
         {
@@ -1279,7 +1308,7 @@
           "urlname": "t23n",
           "status": "done",
           "load_address": "0x80600000",
-          "featured": true,
+          "featured": false,
           "segment": "consumer"
         },
         {
@@ -1369,7 +1398,7 @@
           "urlname": "t31al",
           "status": "done",
           "load_address": "0x80600000",
-          "featured": true,
+          "featured": false,
           "segment": "consumer"
         },
         {
@@ -1379,7 +1408,7 @@
           "urlname": "t31l",
           "status": "done",
           "load_address": "0x80600000",
-          "featured": true,
+          "featured": false,
           "segment": "consumer"
         },
         {
@@ -1399,7 +1428,7 @@
           "urlname": "t31n",
           "status": "done",
           "load_address": "0x80600000",
-          "featured": true,
+          "featured": false,
           "segment": "consumer"
         },
         {
@@ -1409,7 +1438,7 @@
           "urlname": "t31x",
           "status": "done",
           "load_address": "0x80600000",
-          "featured": true,
+          "featured": false,
           "segment": "consumer"
         },
         {
@@ -1419,7 +1448,7 @@
           "urlname": "t31zl",
           "status": "done",
           "load_address": "0x80600000",
-          "featured": true,
+          "featured": false,
           "segment": "consumer"
         },
         {
@@ -1429,7 +1458,7 @@
           "urlname": "t31zx",
           "status": "done",
           "load_address": "0x80600000",
-          "featured": true,
+          "featured": false,
           "segment": "consumer"
         },
         {
@@ -1459,7 +1488,7 @@
           "urlname": "t40n",
           "status": "done",
           "load_address": "0x80600000",
-          "featured": true,
+          "featured": false,
           "segment": "consumer"
         },
         {
@@ -1479,7 +1508,7 @@
           "urlname": "t40xp",
           "status": "done",
           "load_address": "0x80600000",
-          "featured": true,
+          "featured": false,
           "segment": "consumer"
         },
         {
@@ -1873,7 +1902,7 @@
           "urlname": "ssc30kd",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
+          "featured": false,
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -2138,7 +2167,7 @@
           "urlname": "ssc30kq",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
+          "featured": false,
           "segment": "fpv",
           "community_notes": {
             "by": "Tino Darkness",
@@ -2926,7 +2955,7 @@
           "urlname": "ssc333",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
+          "featured": false,
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -3071,7 +3100,7 @@
           "urlname": "ssc335",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
+          "featured": false,
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -3174,7 +3203,7 @@
           "urlname": "ssc335de",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
+          "featured": false,
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -3684,7 +3713,7 @@
           "urlname": "ssc337",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
+          "featured": false,
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -3768,7 +3797,7 @@
           "urlname": "ssc337de",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
+          "featured": false,
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -4336,7 +4365,7 @@
           "urlname": "ssc338q",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
+          "featured": false,
           "segment": "fpv",
           "community_notes": {
             "by": "Tino Darkness",
@@ -5233,7 +5262,7 @@
           "urlname": "ssc377",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
+          "featured": false,
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -5455,6 +5484,10 @@
           "status": "done",
           "load_address": "0x21000000",
           "featured": true,
+          "ram_mb": 128,
+          "npu_tops": 1,
+          "npu_tops_estimated": true,
+          "object_detection": "yes",
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -5647,6 +5680,10 @@
           "status": "done",
           "load_address": "0x21000000",
           "featured": true,
+          "ram_mb": 128,
+          "npu_tops": 1,
+          "npu_tops_estimated": true,
+          "object_detection": "not_yet",
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -5825,6 +5862,10 @@
           "status": "done",
           "load_address": "0x21000000",
           "featured": true,
+          "ram_mb": 256,
+          "npu_tops": 1,
+          "npu_tops_estimated": true,
+          "object_detection": "not_yet",
           "segment": "fpv",
           "community_notes": {
             "by": "Tino Darkness",
@@ -6003,6 +6044,10 @@
           "status": "done",
           "load_address": "0x21000000",
           "featured": true,
+          "ram_mb": 128,
+          "npu_tops": 1,
+          "npu_tops_estimated": true,
+          "object_detection": "yes",
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -6215,6 +6260,10 @@
           "status": "done",
           "load_address": "0x21000000",
           "featured": true,
+          "ram_mb": 256,
+          "npu_tops": 1,
+          "npu_tops_estimated": true,
+          "object_detection": "not_yet",
           "segment": "fpv",
           "community_notes": {
             "by": "Tino Darkness",

@@ -160,7 +160,7 @@ export function islandCatalogue(name, locale, root = REPO) {
 // Each vendor file's fields in a fixed order, vendors by name. Only the fields
 // present are written.
 
-const SOC_FIELDS = ['model', 'family', 'version', 'urlname', 'status', 'load_address', 'featured', 'segment', 'community_notes', 'install_guide'];
+const SOC_FIELDS = ['model', 'family', 'version', 'urlname', 'status', 'load_address', 'featured', 'ram_mb', 'ram_external', 'npu_tops', 'npu_tops_estimated', 'object_detection', 'segment', 'community_notes', 'install_guide'];
 const VENDOR_FIELDS = ['name', 'urlname', 'full_name', 'website_url', 'install_guide'];
 
 // install_guide is the wiki page that installs this vendor's chips (or this
@@ -171,6 +171,22 @@ const WIKI_PAGE = /^https:\/\/github\.com\/OpenIPC\/wiki\/blob\/master\/[a-z]{2}
 function checkInstallGuide(where, value) {
   if (value !== undefined && !WIKI_PAGE.test(String(value))) {
     throw new Error(`${where}: install_guide ${JSON.stringify(value)} is not a page of github.com/OpenIPC/wiki`);
+  }
+}
+
+// A recommended (featured) chip has an NPU, and says what a buyer compares it
+// by. object_detection is whether majestic finds objects on that NPU: yes, in
+// a published image and seen on a camera; untested, in a published image but
+// tried on no camera with the chip; not_yet, in no published image.
+const OBJECT_DETECTION = ['yes', 'untested', 'not_yet'];
+
+function checkRecommended(where, s) {
+  if (!s.featured) return;
+  for (const key of ['ram_mb', 'npu_tops']) {
+    if (!(Number.isFinite(s[key]) && s[key] > 0)) throw new Error(`${where}: a featured chip needs ${key}, a positive number`);
+  }
+  if (!OBJECT_DETECTION.includes(s.object_detection)) {
+    throw new Error(`${where}: a featured chip needs object_detection, one of ${OBJECT_DETECTION.join(', ')}`);
   }
 }
 
@@ -190,6 +206,7 @@ export function catalogue(root = REPO) {
       const families = familyNotes(data);
       checkInstallGuide(`data/catalogue/${data.urlname}.yml`, data.install_guide);
       for (const s of data.socs) checkInstallGuide(`data/catalogue/${data.urlname}.yml: ${s.model}`, s.install_guide);
+      for (const s of data.socs) checkRecommended(`data/catalogue/${data.urlname}.yml: ${s.model}`, s);
       return { ...pick(data, VENDOR_FIELDS), socs: data.socs.map((s) => pick(withFamilyNotes(communityNotes(data.urlname, s), families), SOC_FIELDS)) };
     });
   return { vendors };
