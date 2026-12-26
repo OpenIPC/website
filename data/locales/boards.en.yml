@@ -23,7 +23,7 @@ en:
       flag_club: "your one-time code from the OpenIPC Club (openipc.org/club): the report is yours, goes with the photos you sent, and earns stars"
       agent_title: "An AI coding agent is doing the digging"
       agent_lede: "Give it this page. It checks the catalogue first, then sends what it found as a report of its own."
-      agent_prompt: "Read https://openipc.org/agents.md and follow it to identify this camera and send openipc.org a report."
+      agent_prompt: "Read https://openipc.org/agents.md and follow it to identify this camera and send openipc.org a report. From Russia, openipc.org redirects to openipc.ru, OpenIPC's own mirror: sending the report there is fine."
       agent_step1_html: "Ask <code>POST /api/v1/boards/identify</code> with ipctool's output: if the board is known, stop there, with its firmware."
       agent_step2: "Collect the boot log, the U-Boot environment and, with the owner's say-so, a flash read."
       agent_step3_html: "Send it all to <code>POST /api/v1/reports</code> and pass the receipt back to you."
