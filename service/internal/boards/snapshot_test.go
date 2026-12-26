@@ -1419,6 +1419,13 @@ func TestMigration073LinksTheModuleToItsPCB(t *testing.T) {
 		"xiongmai-ipg-x6m-weq2 pcb IPC-RM1-BLK650V200-3MD2A-WIFI-BLE xiongmai-ipc-rm1-blk650v200-3md2a-wifi-ble"; got != want {
 		t.Errorf("links %s, want %s", got, want)
 	}
+	// The source stays while it has the links, with no unit or text left.
+	if err := im.prune(ctx, nil, true); err != nil {
+		t.Fatal(err)
+	}
+	if n := count(t, pool, `SELECT count(*) FROM board_sources WHERE id = 'contributor'`); n != 1 {
+		t.Errorf("%d contributor sources after the prune, want 1", n)
+	}
 }
 
 // Migration 014 drops the family links relate() wrote once per source, and
