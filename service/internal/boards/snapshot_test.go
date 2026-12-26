@@ -1203,7 +1203,7 @@ func TestASMTSECModuleIsFiledUnderItsMaker(t *testing.T) {
 }
 
 // Vatilon's boards join those Huishi's owners sent: by the code (H41 is
-// PS03H's other name), by the review (T41Y is MF51G03Y-V1), and PA2, only
+// PS03H's other name), by the marking it carries as an alias (T41Y is MF51G03Y-V1), and PA2, only
 // probably MF5XG53N-V1, is a board of its own that the two link.
 func TestAVatilonBoardJoinsTheOneAnOwnerSent(t *testing.T) {
 	pool, root := imported(t)
@@ -1223,7 +1223,7 @@ func TestAVatilonBoardJoinsTheOneAnOwnerSent(t *testing.T) {
 		}
 	}
 	created, err := im.FromSnapshot(ctx, donor(t, "vatilon",
-		model("huishi", "H41", nil), model("huishi", "T41Y", nil), model("huishi", "PA2", nil),
+		model("huishi", "H41", nil), model("huishi", "T41Y", map[string]any{"aliases": []string{"MF51G03Y-V1"}}), model("huishi", "PA2", nil),
 		model("huishi", "H54", map[string]any{"soc_label": "Hi3516CV610", "sensor": ""})))
 	if err != nil {
 		t.Fatal(err)

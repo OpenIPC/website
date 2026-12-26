@@ -15,7 +15,7 @@ A chip is given with where it comes from: the product's page, the marking on
 the chip in the photo, or the header of Vatilon's own firmware for the model.
 A sheet says only "Fullhan 2K"; a board none of the three names has no chip.
 
-The PCB's marking is said in words and is never an alias: Vatilon puts one
+The PCB's marking is said in words and is not an alias (but T41Y's, below): Vatilon puts one
 marking on boards with different chips (MF5XG53N-V1: #699), and an owner's
 marking would land on the wrong one. For the same reason one photo can stand
 on two pages (T41Q's is T62Q's).
@@ -105,7 +105,9 @@ BOARDS = {
     "T62Q": ("FH8852V310", PHOTO, "", FH3K + '+1/3" 6MP CMOS', DOME2, H5, "3200*1800，1-20 帧/秒", "DC12V / 150mA", "38*52.5*10mm", "MF51G03Q-V1"),
     "T62Y": ("", "", "", FH3K + '+1/3" 6MP CMOS', PTZ2, H5, "3200*1800，1-20 帧/秒", "DC5V / 350mA", "38*52.5*10mm", "MF51G03Y-V1"),
 }
-ALIASES = {"IF2653-V3": ["IF26C", "IF26N"]}
+# T41Y is the board owners sent as MF51G03Y-V1: the same marking and FH8852V201,
+# and that unit's firmware, WS03T, is Vatilon's for the T41 series.
+ALIASES = {"IF2653-V3": ["IF26C", "IF26N"], "T41Y": ["MF51G03Y-V1"]}
 
 LABELS = {"芯片组": "Chipset", "音频输入": "Audio in", "音频输出": "Audio out", "灯板功能": "Light board",
           "IO 功能": "IO", "其他": "Other", "编码格式": "Video coding", "主码流": "Main stream", "供电": "Power supply",
