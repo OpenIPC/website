@@ -185,7 +185,10 @@ socs:
   - hi3516cv613
   formerly:
   - hi3516cv610-ddr3-128m
-  featured: false
+  featured: true
+  ram_mb: 128
+  npu_tops: 1
+  object_detection: untested
   segment: cctv
 - family: HI3516CV610
   model: HI3516CV610-00G
@@ -200,7 +203,11 @@ socs:
   linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
   notes: ''
   urlname: hi3516cv610-00g
-  featured: false
+  featured: true
+  ram_mb: 512
+  ram_external: true
+  npu_tops: 1
+  object_detection: untested
   segment: cctv
 - family: HI3516CV610
   model: HI3516CV610-20G
@@ -215,7 +222,10 @@ socs:
   linux_filename: openipc.hi3516cv6xx-nor-lite.tgz
   notes: ''
   urlname: hi3516cv610-20g
-  featured: false
+  featured: true
+  ram_mb: 128
+  npu_tops: 1
+  object_detection: untested
   segment: cctv
 - family: HI3516CV610
   model: HI3516CV610-00S
@@ -232,7 +242,11 @@ socs:
   urlname: hi3516cv610-00s
   formerly:
   - hi3516cv610-ddr3-512m
-  featured: false
+  featured: true
+  ram_mb: 512
+  ram_external: true
+  npu_tops: 1
+  object_detection: untested
   segment: cctv
   community_notes:
     by: OpenIPC
@@ -328,7 +342,7 @@ socs:
   notes: f23 f37 gc2053 imx307 imx335 sc2231 sc2232h sc2239 sc2315e sc3235 sc4236 sp2305
   nor_split: true
   urlname: hi3516ev200
-  featured: true
+  featured: false
   segment: cctv
 - family: HI3516EV200
   model: HI3516EV300
@@ -343,7 +357,7 @@ socs:
   linux_filename: openipc.hi3516ev300-nor-lite.tgz
   notes: ''
   urlname: hi3516ev300
-  featured: true
+  featured: false
   segment: cctv
 - family: HI3516CV100
   model: HI3518CV100

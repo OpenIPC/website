@@ -22,7 +22,7 @@
  * answer it, and each row says whether the chip can be installed before it
  * says anything else about it.
  */
-import { allRows, featuredRows, vendorRows, vendorBySlug, fullName, socPath, vendorPath, STATUS_WORDS, VENDORS, type Availability, type Row, type Vendor } from '../../lib/hardware';
+import { allRows, featuredRows, vendorRows, vendorBySlug, fullName, socPath, vendorPath, STATUS_WORDS, VENDORS, type Availability, type Row, type Soc, type Vendor } from '../../lib/hardware';
 import availability from '../../data/availability.json';
 import { pathFor, useTranslations, type Locale } from '../../lib/i18n';
 import { Image } from 'astro:assets';
@@ -89,6 +89,10 @@ const listTitle =
  */
 const showStage = view !== 'featured';
 const showLoadAddress = view === 'full-list';
+/** The recommended list is a comparison: what a buyer chooses a chip by. */
+const showComparison = view === 'featured';
+const ramOf = (soc: Soc) => k(soc.ram_external ? 'ram_external' : 'ram_mb').replace('{size}', String(soc.ram_mb));
+const npuOf = (soc: Soc) => k(soc.npu_tops_estimated ? 'npu_tops_estimated' : 'npu_tops').replace('{tops}', String(soc.npu_tops));
 
 const p = (path: string) => pathFor(locale, path);
 
@@ -159,12 +163,19 @@ const here = p(view === 'featured' ? '/supported-hardware/featured'
     </div>
   )}
 
-  <table class="socs mb-6">
+  <table class={showComparison ? 'socs socs-compare mb-6' : 'socs mb-6'}>
     <thead>
       <tr>
         <th scope="col">{k('th_soc_model')}</th>
         {showLoadAddress && <th scope="col">{k('th_baseaddr')}</th>}
         {showStage && <th scope="col" class="stage">{k('th_stage')}</th>}
+        {showComparison && (
+          <>
+            <th scope="col">{k('th_ram')}</th>
+            <th scope="col">{k('th_npu')}</th>
+            <th scope="col">{k('th_detection')}</th>
+          </>
+        )}
         <th scope="col">{k('th_docs')}</th>
       </tr>
     </thead>
@@ -183,6 +194,15 @@ const here = p(view === 'featured' ? '/supported-hardware/featured'
             <td class="stage">
               <Image src={stageIcon(soc.status)} alt={STATUS_WORDS[soc.status]} title={STATUS_WORDS[soc.status]} width={34} height={20} />
             </td>
+          )}
+          {showComparison && (
+            <>
+              <td class="spec" data-label={k('th_ram')}>{ramOf(soc)}</td>
+              <td class="spec whitespace-nowrap" data-label={k('th_npu')}>{npuOf(soc)}</td>
+              <td class="spec" data-label={k('th_detection')}>
+                <span class={`soc-verdict soc-detection-${soc.object_detection}`}>{k(`detection_${soc.object_detection}`)}</span>
+              </td>
+            </>
           )}
           <td
             class="verdict"

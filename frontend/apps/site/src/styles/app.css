@@ -1124,13 +1124,15 @@ h1, h2, h3, h4, h5, h6 {
   vertical-align: 0.1em;
 }
 
-.soc-verdict-wizard {
+.soc-verdict-wizard,
+.soc-detection-yes {
   color: #144329;
   background-color: #d6eee1;
   border-color: #addcc2;
 }
 
-.soc-verdict-firmware_only {
+.soc-verdict-firmware_only,
+.soc-detection-untested {
   color: #5d4018;
   background-color: #faecd8;
   border-color: #f8dfc0;
@@ -1142,12 +1144,29 @@ h1, h2, h3, h4, h5, h6 {
   border-color: #c4c8cb;
 }
 
+/* The recommended list has five columns: on a tablet its cells wrap to fit. */
+@media (max-width: 991.98px) {
+  .socs-compare th,
+  .socs-compare td {
+    padding-inline: 0.75rem;
+  }
+
+  .socs-compare tbody th,
+  .socs-compare .spec .soc-verdict {
+    white-space: normal;
+  }
+
+  .socs-compare .spec .soc-verdict {
+    border-radius: 0.75rem;
+  }
+}
+
 /*
  * On a phone a row is a card: the chip, then the answer beneath it, rather
  * than three columns squeezed to a word each. The header row is kept for a
  * screen reader and hidden from sight.
  */
-@media (max-width: 575.98px) {
+@media (max-width: 767.98px) {
   .socs thead {
     position: absolute;
     width: 1px;
@@ -1199,7 +1218,8 @@ h1, h2, h3, h4, h5, h6 {
     text-align: start;
   }
 
-  .socs .addr::before {
+  .socs .addr::before,
+  .socs .spec::before {
     content: attr(data-label) ': ';
     color: var(--color-body-secondary);
   }

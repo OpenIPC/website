@@ -98,7 +98,7 @@ socs:
   - t21n
   - t21x
   - t21z
-  featured: true
+  featured: false
   segment: consumer
 - family: T23
   model: T23N
@@ -112,7 +112,7 @@ socs:
   linux_filename: openipc.t23-nor-lite.tgz
   notes: ''
   urlname: t23n
-  featured: true
+  featured: false
   segment: consumer
 - family: T23
   model: T23X
@@ -238,7 +238,7 @@ socs:
   linux_filename: openipc.t31-nor-lite.tgz
   notes: ''
   urlname: t31al
-  featured: true
+  featured: false
   segment: consumer
 - family: T31
   model: T31L
@@ -252,7 +252,7 @@ socs:
   linux_filename: openipc.t31-nor-lite.tgz
   notes: ''
   urlname: t31l
-  featured: true
+  featured: false
   segment: consumer
 - family: T31
   model: T31LC
@@ -280,7 +280,7 @@ socs:
   linux_filename: openipc.t31-nor-lite.tgz
   notes: ''
   urlname: t31n
-  featured: true
+  featured: false
   segment: consumer
 - family: T31
   model: T31X
@@ -294,7 +294,7 @@ socs:
   linux_filename: openipc.t31-nor-lite.tgz
   notes: ''
   urlname: t31x
-  featured: true
+  featured: false
   segment: consumer
 - family: T31
   model: T31ZL
@@ -308,7 +308,7 @@ socs:
   linux_filename: openipc.t31-nor-lite.tgz
   notes: ''
   urlname: t31zl
-  featured: true
+  featured: false
   segment: consumer
 - family: T31
   model: T31ZX
@@ -322,7 +322,7 @@ socs:
   linux_filename: openipc.t31-nor-lite.tgz
   notes: ''
   urlname: t31zx
-  featured: true
+  featured: false
   segment: consumer
 - family: T32
   model: T32LQ
@@ -363,7 +363,7 @@ socs:
   linux_filename: openipc.t40-nor-lite.tgz
   notes: ''
   urlname: t40n
-  featured: true
+  featured: false
   segment: consumer
 - family: T40
   model: T40NN
@@ -391,7 +391,7 @@ socs:
   linux_filename: openipc.t40-nor-lite.tgz
   notes: ''
   urlname: t40xp
-  featured: true
+  featured: false
   segment: consumer
 - family: T41
   model: T41A

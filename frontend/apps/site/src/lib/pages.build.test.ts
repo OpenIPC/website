@@ -387,7 +387,19 @@ describe('the hardware catalogue is the catalogue (#162)', () => {
     const shown = [...featured.matchAll(/<tr id="([^"]+)"/g)].map((m) => m[1]);
 
     expect(shown.sort()).toEqual(wanted.sort());
-    expect(shown.length).toBeGreaterThan(20);
+    expect(shown.length).toBeGreaterThan(0);
+  });
+
+  test('the recommended list compares RAM, NPU and object detection', () => {
+    const table = featured.slice(featured.indexOf('<table class="socs'), featured.indexOf('</table>'));
+    for (const heading of ['RAM', 'NPU', 'Object detection']) expect(table).toMatch(new RegExp(`<th scope="col"[^>]*>${heading}</th>`));
+    const row = (soc: string) => table.slice(table.indexOf(`<tr id="${soc}"`)).split('</tr>')[0];
+    expect(row('ssc378de')).toMatch(/128 MB[^]*about 1 TOPS[^]*Works/);
+    expect(row('hi3516cv610-00s')).toMatch(/up to 512 MB, on the board[^]*1 TOPS[^]*not yet tried on a camera/);
+    // What has been seen to work is what a buyer meets first.
+    const order = [...table.matchAll(/soc-detection-(\w+)/g)].map((m) => ['yes', 'untested'].indexOf(m[1]));
+    expect(order).toEqual([...order].sort());
+    expect(fullList).not.toContain('soc-detection-');
   });
 
   test('every vendor has a tab and a page behind it', () => {
@@ -409,7 +421,7 @@ describe('the hardware catalogue is the catalogue (#162)', () => {
   });
 
   test('a tab badge counts the vendor, not the rows on screen', () => {
-    // The recommended list shows 30 of 126 SoCs, and the badges count what a
+    // The recommended list shows a few of the SoCs, and the badges count what a
     // vendor has rather than what this page shows. Counting the rows gave Goke
     // 4 where the origin says 12 -- found by driving the deployed page, not by
     // reading the markup, because the refresh only runs in a browser.
@@ -460,13 +472,13 @@ describe('the hardware catalogue is the catalogue (#162)', () => {
     // /supported-hardware#<soc>, which redirects to the recommended list.
     for (const [html, list] of [[featured, '/supported-hardware/featured'], [fullList, '/supported-hardware/full-list']]) {
       const rows = [...html.matchAll(/<tr id="([^"]+)">/g)].map((m) => m[1]);
-      expect(rows.length).toBeGreaterThan(20);
+      expect(rows.length).toBeGreaterThan(0);
       for (const soc of rows) {
         expect(html, `${soc} has no link to itself on ${list}`)
           .toMatch(new RegExp(`<a class="chip-link" href="${list}#${soc}" title="Copy link to this chip"`));
       }
     }
-    expect(featured).toMatch(/<span class="sr-only">Copy link to Goke GK7205V200<\/span>/);
+    expect(featured).toMatch(/<span class="sr-only">Copy link to Goke GK7205V510<\/span>/);
   });
 
   test('the wizard is still linked', () => {
