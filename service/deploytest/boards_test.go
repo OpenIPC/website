@@ -37,6 +37,7 @@ func TestBoardCatalogueServing(t *testing.T) {
 		mustContain(t, files, "limit_conn board_files 400;", name+": the board files do not have their own concurrency zone, or it is too small for a product line's thumbnails")
 		mustNotContain(t, files, "per_subnet", name+": the board files count against the zone every other request needs")
 		mustContain(t, files, "Strict-Transport-Security", name+": add_header in /board-files/ drops the inherited HSTS")
+		mustContain(t, files, "image/webp webp;", name+": a WebP photo in /board-files/ is served as a download")
 		mustContain(t, files, "text/plain uboot", name+": a U-Boot console would download instead of opening")
 		// A missing file's 404 must not be kept for a month by a browser or a
 		// mirror: add_header without `always` leaves error answers alone.
