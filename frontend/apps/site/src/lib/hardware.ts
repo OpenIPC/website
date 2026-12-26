@@ -29,6 +29,15 @@ export interface Soc {
   status: Status;
   load_address: string;
   featured: boolean;
+  /** What a buyer compares the recommended chips by; the export requires them of every featured chip. */
+  ram_mb?: number;
+  /** The RAM is on the board rather than in the chip, and ram_mb is the most it takes. */
+  ram_external?: boolean;
+  npu_tops?: number;
+  /** The figure is not the chip maker's own. */
+  npu_tops_estimated?: boolean;
+  /** The Ultimate image detects objects on the NPU. */
+  object_detection?: boolean;
   segment: string | null;
   /** What a community expert has said about the chip, each point with its sources. */
   community_notes?: CommunityNotes;
