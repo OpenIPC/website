@@ -16,12 +16,12 @@ function exported(fields: string) {
 test.each([
   ['npu_tops', 'featured: true, ram_mb: 128, object_detection: yes'],
   ['ram_mb', 'featured: true, npu_tops: 1, object_detection: "yes"'],
-  ['object_detection', 'featured: true, ram_mb: 128, npu_tops: 1, object_detection: soon'],
+  ['object_detection', 'featured: true, ram_mb: 128, npu_tops: 1, object_detection: not_yet'],
 ])('a featured chip without a proper %s is refused', (key, fields) => {
   expect(exported(fields)).toThrow(new RegExp(key));
 });
 
 test('one with them all, or one not featured, is taken', () => {
-  expect(exported('featured: true, ram_mb: 128, npu_tops: 1, object_detection: not_yet')).not.toThrow();
+  expect(exported('featured: true, ram_mb: 128, npu_tops: 1, object_detection: untested')).not.toThrow();
   expect(exported('featured: false')).not.toThrow();
 });

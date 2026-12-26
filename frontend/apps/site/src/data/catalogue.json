@@ -608,10 +608,7 @@
           "urlname": "gk7206v11",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": true,
-          "ram_mb": 128,
-          "npu_tops": 1,
-          "object_detection": "not_yet",
+          "featured": false,
           "segment": "cctv"
         },
         {
@@ -621,10 +618,7 @@
           "urlname": "gk7206v11a",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": true,
-          "ram_mb": 128,
-          "npu_tops": 1,
-          "object_detection": "not_yet",
+          "featured": false,
           "segment": "cctv"
         },
         {
@@ -634,10 +628,7 @@
           "urlname": "gk7206v11at",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": true,
-          "ram_mb": 128,
-          "npu_tops": 1,
-          "object_detection": "not_yet",
+          "featured": false,
           "segment": "cctv"
         },
         {
@@ -647,10 +638,7 @@
           "urlname": "gk7206v12a",
           "status": "done",
           "load_address": "0x42000000",
-          "featured": true,
-          "ram_mb": 256,
-          "npu_tops": 1,
-          "object_detection": "not_yet",
+          "featured": false,
           "segment": "cctv"
         },
         {
@@ -5679,11 +5667,7 @@
           "urlname": "ssc377de",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
-          "ram_mb": 128,
-          "npu_tops": 1,
-          "npu_tops_estimated": true,
-          "object_detection": "not_yet",
+          "featured": false,
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -5861,11 +5845,7 @@
           "urlname": "ssc377qe",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
-          "ram_mb": 256,
-          "npu_tops": 1,
-          "npu_tops_estimated": true,
-          "object_detection": "not_yet",
+          "featured": false,
           "segment": "fpv",
           "community_notes": {
             "by": "Tino Darkness",
@@ -6259,11 +6239,7 @@
           "urlname": "ssc378qe",
           "status": "done",
           "load_address": "0x21000000",
-          "featured": true,
-          "ram_mb": 256,
-          "npu_tops": 1,
-          "npu_tops_estimated": true,
-          "object_detection": "not_yet",
+          "featured": false,
           "segment": "fpv",
           "community_notes": {
             "by": "Tino Darkness",

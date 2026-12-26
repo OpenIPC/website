@@ -1138,8 +1138,7 @@ h1, h2, h3, h4, h5, h6 {
   border-color: #f8dfc0;
 }
 
-.soc-verdict-none,
-.soc-detection-not_yet {
+.soc-verdict-none {
   color: #2b2f32;
   background-color: #e2e3e5;
   border-color: #c4c8cb;

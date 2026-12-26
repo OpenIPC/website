@@ -17,7 +17,6 @@ zh:
         chip_title: "已经知道芯片型号？"
         copy_link: "复制此芯片的链接"
         copy_link_to: "复制 {chip} 的链接"
-        detection_not_yet: "暂不支持"
         detection_untested: "已构建，尚未在摄像机上验证"
         detection_yes: "可用"
         featured: 推荐的
@@ -25,7 +24,7 @@ zh:
         installable_title: "{total} 款中有 {count} 款可以安装"
         link_copied: "链接已复制"
         list_featured: "推荐芯片"
-        list_featured_intro: "现在值得购买的摄像机芯片：每一款都带神经网络加速器（NPU）。目标检测在摄像机本机识别人、车辆和动物，需要 Ultimate 固件和超过 64 MB 的内存。仅有 NPU 还不够，请看“目标检测”一列。较老的芯片仍可使用，见完整列表。"
+        list_featured_intro: "现在值得购买的摄像机芯片：每一款都带神经网络加速器（NPU）。目标检测在摄像机本机识别人、车辆和动物，需要 Ultimate 固件和超过 64 MB 的内存。这里的每款芯片都有 Ultimate 构建。其他芯片见完整列表。"
         list_full: "我们已知的全部芯片"
         list_vendor: "{vendor} 芯片"
         nothing_installable_html: "{vendor} 的 {total} 款芯片目前都无法安装——它们都还没有 OpenIPC 构建。下面每一行都写明了原因，其中不少是在等一块板子或一位开发者，而不是等我们。"

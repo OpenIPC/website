@@ -22,7 +22,7 @@ export type Status = 'done' | 'mvp' | 'nos' | 'wip' | 'twin' | 'hlp' | 'neq' | '
 export type Availability = 'wizard' | 'firmware_only' | 'none';
 
 /** Whether majestic detects objects on the chip's NPU (scripts/export-data.mjs says what each means). */
-export type ObjectDetection = 'yes' | 'untested' | 'not_yet';
+export type ObjectDetection = 'yes' | 'untested';
 
 export interface Soc {
   model: string;
@@ -91,9 +91,9 @@ export function allRows(): Row[] {
   return VENDORS.flatMap((vendor) => vendor.socs.map((soc) => ({ vendor, soc })));
 }
 
-const DETECTION_ORDER: ObjectDetection[] = ['yes', 'untested', 'not_yet'];
+const DETECTION_ORDER: ObjectDetection[] = ['yes', 'untested'];
 
-/** The recommended chips, those that detect objects today first. */
+/** The recommended chips, those seen detecting objects on a camera first. */
 export function featuredRows(): Row[] {
   const rank = ({ soc }: Row) => DETECTION_ORDER.indexOf(soc.object_detection!);
   return allRows().filter(({ soc }) => soc.featured).sort((a, b) => rank(a) - rank(b));

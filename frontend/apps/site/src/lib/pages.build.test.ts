@@ -396,9 +396,8 @@ describe('the hardware catalogue is the catalogue (#162)', () => {
     const row = (soc: string) => table.slice(table.indexOf(`<tr id="${soc}"`)).split('</tr>')[0];
     expect(row('ssc378de')).toMatch(/128 MB[^]*about 1 TOPS[^]*Works/);
     expect(row('hi3516cv610-00s')).toMatch(/up to 512 MB, on the board[^]*1 TOPS[^]*not yet tried on a camera/);
-    expect(row('gk7206v12a')).toMatch(/256 MB[^]*1 TOPS[^]*Not yet/);
-    // What detects objects today is what a buyer meets first.
-    const order = [...table.matchAll(/soc-detection-(\w+)/g)].map((m) => ['yes', 'untested', 'not_yet'].indexOf(m[1]));
+    // What has been seen to work is what a buyer meets first.
+    const order = [...table.matchAll(/soc-detection-(\w+)/g)].map((m) => ['yes', 'untested'].indexOf(m[1]));
     expect(order).toEqual([...order].sort());
     expect(fullList).not.toContain('soc-detection-');
   });

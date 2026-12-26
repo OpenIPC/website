@@ -297,10 +297,7 @@ socs:
   linux_filename: openipc.gk7206v11a-nor-lite.tgz
   notes: 1Gb DDR3L in the package; XMedia Lotus SDK, kernel 5.10
   urlname: gk7206v11
-  featured: true
-  ram_mb: 128
-  npu_tops: 1
-  object_detection: not_yet
+  featured: false
   segment: cctv
 - family: GK7206V1
   model: GK7206V11A
@@ -314,10 +311,7 @@ socs:
   linux_filename: openipc.gk7206v11a-nor-lite.tgz
   notes: 1Gb DDR3L in the package; XMedia Lotus SDK, kernel 5.10
   urlname: gk7206v11a
-  featured: true
-  ram_mb: 128
-  npu_tops: 1
-  object_detection: not_yet
+  featured: false
   segment: cctv
 - family: GK7206V1
   model: GK7206V11AT
@@ -331,10 +325,7 @@ socs:
   linux_filename: openipc.gk7206v11a-nor-lite.tgz
   notes: 1Gb DDR3L in the package; XMedia Lotus SDK, kernel 5.10
   urlname: gk7206v11at
-  featured: true
-  ram_mb: 128
-  npu_tops: 1
-  object_detection: not_yet
+  featured: false
   segment: cctv
 - family: GK7206V1
   model: GK7206V12A
@@ -348,10 +339,7 @@ socs:
   linux_filename: openipc.gk7206v11a-nor-lite.tgz
   notes: 2Gb DDR3L in the package; XMedia Lotus SDK, kernel 5.10
   urlname: gk7206v12a
-  featured: true
-  ram_mb: 256
-  npu_tops: 1
-  object_detection: not_yet
+  featured: false
   segment: cctv
 - family: GK7205V200
   model: GK7605V100

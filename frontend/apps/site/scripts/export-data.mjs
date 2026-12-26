@@ -175,10 +175,10 @@ function checkInstallGuide(where, value) {
 }
 
 // A recommended (featured) chip has an NPU, and says what a buyer compares it
-// by. object_detection is whether majestic finds objects on that NPU: yes, in
-// a published image and seen on a camera; untested, in a published image but
-// tried on no camera with the chip; not_yet, in no published image.
-const OBJECT_DETECTION = ['yes', 'untested', 'not_yet'];
+// by. Its published Ultimate image detects objects on that NPU: object_detection
+// is yes where that has been seen on a camera with the chip, untested where it
+// has not. A chip with no Ultimate image is not recommended.
+const OBJECT_DETECTION = ['yes', 'untested'];
 
 function checkRecommended(where, s) {
   if (!s.featured) return;

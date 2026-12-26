@@ -1229,11 +1229,7 @@ socs:
   linux_filename: openipc.ssc377de-nor-lite.tgz
   notes: Infinity6c (SSC37X), SDK name - Maruko
   urlname: ssc377de
-  featured: true
-  ram_mb: 128
-  npu_tops: 1
-  npu_tops_estimated: true
-  object_detection: not_yet
+  featured: false
   segment: null
   community_notes:
     by: Tino Darkness
@@ -1254,11 +1250,7 @@ socs:
   linux_filename: openipc.ssc377qe-nor-lite.tgz
   notes: Infinity6c (SSC37X), SDK name - Maruko
   urlname: ssc377qe
-  featured: true
-  ram_mb: 256
-  npu_tops: 1
-  npu_tops_estimated: true
-  object_detection: not_yet
+  featured: false
   segment: fpv
   community_notes:
     by: Tino Darkness
@@ -1323,11 +1315,7 @@ socs:
   linux_filename: openipc.ssc378qe-nor-lite.tgz
   notes: Infinity6c (SSC37X), SDK name - Maruko
   urlname: ssc378qe
-  featured: true
-  ram_mb: 256
-  npu_tops: 1
-  npu_tops_estimated: true
-  object_detection: not_yet
+  featured: false
   segment: fpv
   community_notes:
     by: Tino Darkness
