@@ -1377,6 +1377,57 @@ func TestMigration070PartsTheHuishiBoards(t *testing.T) {
 	}
 }
 
+// Migration 073 has the IPG-X6M-WEQ2 and the PCB it is built on name each
+// other, once, and does nothing where the catalogue lacks either.
+func TestMigration073LinksTheModuleToItsPCB(t *testing.T) {
+	pool, root := imported(t)
+	ctx := context.Background()
+	sql, err := os.ReadFile("../db/migrations/073_board_x6m_weq2_pcb.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO board_sources (id, name, url, note, ref, position) VALUES ('contributor', 'Board owners', 'https://x', '', '', 90) ON CONFLICT DO NOTHING`); err != nil {
+		t.Fatal(err)
+	}
+	links := func() string {
+		t.Helper()
+		if _, err := pool.Exec(ctx, string(sql)); err != nil {
+			t.Fatal(err)
+		}
+		rows, err := pool.Query(ctx, `SELECT model_id || ' ' || kind || ' ' || label || ' ' || target_model_id FROM board_links WHERE source = 'contributor' ORDER BY 1`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := pgx.CollectRows(rows, pgx.RowTo[string])
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Join(got, ",")
+	}
+	im := &Importer{Pool: pool, Log: quiet(), Root: root, Resolve: supported}
+	if _, err := im.FromSnapshot(ctx, donor(t, "xiongmai", model("xiongmai", "IPG-X6M-WEQ2", nil))); err != nil {
+		t.Fatal(err)
+	}
+	if got := links(); got != "" {
+		t.Errorf("without the PCB: links %s, want none", got)
+	}
+	if _, err := im.FromSnapshot(ctx, donor(t, "cctvsp", model("xiongmai", "IPC-RM1-BLK650V200-3MD2A-WIFI-BLE", nil))); err != nil {
+		t.Fatal(err)
+	}
+	links()
+	if got, want := links(), "xiongmai-ipc-rm1-blk650v200-3md2a-wifi-ble on_pcb IPG-X6M-WEQ2 xiongmai-ipg-x6m-weq2,"+
+		"xiongmai-ipg-x6m-weq2 pcb IPC-RM1-BLK650V200-3MD2A-WIFI-BLE xiongmai-ipc-rm1-blk650v200-3md2a-wifi-ble"; got != want {
+		t.Errorf("links %s, want %s", got, want)
+	}
+	// The source stays while it has the links, with no unit or text left.
+	if err := im.prune(ctx, nil, true); err != nil {
+		t.Fatal(err)
+	}
+	if n := count(t, pool, `SELECT count(*) FROM board_sources WHERE id = 'contributor'`); n != 1 {
+		t.Errorf("%d contributor sources after the prune, want 1", n)
+	}
+}
+
 // Migration 014 drops the family links relate() wrote once per source, and
 // only those: a related link a source brings itself stays, and outranks a
 // generated copy of it.
