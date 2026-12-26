@@ -240,7 +240,7 @@ socs:
   featured: true
   ram_mb: 128
   npu_tops: 1
-  object_detection: yes
+  object_detection: true
   segment: cctv
 - family: GK7205V500
   model: GK7205V530

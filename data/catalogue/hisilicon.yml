@@ -188,7 +188,7 @@ socs:
   featured: true
   ram_mb: 128
   npu_tops: 1
-  object_detection: untested
+  object_detection: true
   segment: cctv
 - family: HI3516CV610
   model: HI3516CV610-00G
@@ -207,7 +207,7 @@ socs:
   ram_mb: 512
   ram_external: true
   npu_tops: 1
-  object_detection: untested
+  object_detection: true
   segment: cctv
 - family: HI3516CV610
   model: HI3516CV610-20G
@@ -225,7 +225,7 @@ socs:
   featured: true
   ram_mb: 128
   npu_tops: 1
-  object_detection: untested
+  object_detection: true
   segment: cctv
 - family: HI3516CV610
   model: HI3516CV610-00S
@@ -246,7 +246,7 @@ socs:
   ram_mb: 512
   ram_external: true
   npu_tops: 1
-  object_detection: untested
+  object_detection: true
   segment: cctv
   community_notes:
     by: OpenIPC

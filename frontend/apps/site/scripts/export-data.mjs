@@ -175,19 +175,15 @@ function checkInstallGuide(where, value) {
 }
 
 // A recommended (featured) chip has an NPU, and says what a buyer compares it
-// by. Its published Ultimate image detects objects on that NPU: object_detection
-// is yes where that has been seen on a camera with the chip, untested where it
-// has not. A chip with no Ultimate image is not recommended.
-const OBJECT_DETECTION = ['yes', 'untested'];
+// by. object_detection says its published Ultimate image detects objects on that
+// NPU; a chip without one is not recommended.
 
 function checkRecommended(where, s) {
   if (!s.featured) return;
   for (const key of ['ram_mb', 'npu_tops']) {
     if (!(Number.isFinite(s[key]) && s[key] > 0)) throw new Error(`${where}: a featured chip needs ${key}, a positive number`);
   }
-  if (!OBJECT_DETECTION.includes(s.object_detection)) {
-    throw new Error(`${where}: a featured chip needs object_detection, one of ${OBJECT_DETECTION.join(', ')}`);
-  }
+  if (s.object_detection !== true) throw new Error(`${where}: a featured chip needs object_detection: true`);
 }
 
 function pick(obj, fields) {

@@ -200,7 +200,7 @@ const here = p(view === 'featured' ? '/supported-hardware/featured'
               <td class="spec" data-label={k('th_ram')}>{ramOf(soc)}</td>
               <td class="spec whitespace-nowrap" data-label={k('th_npu')}>{npuOf(soc)}</td>
               <td class="spec" data-label={k('th_detection')}>
-                <span class={`soc-verdict soc-detection-${soc.object_detection}`}>{k(`detection_${soc.object_detection}`)}</span>
+                <span class="soc-verdict soc-detection">{k('detection_supported')}</span>
               </td>
             </>
           )}

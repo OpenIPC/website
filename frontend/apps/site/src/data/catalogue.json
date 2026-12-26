@@ -568,7 +568,7 @@
           "featured": true,
           "ram_mb": 128,
           "npu_tops": 1,
-          "object_detection": "yes",
+          "object_detection": true,
           "segment": "cctv"
         },
         {
@@ -842,7 +842,7 @@
           "featured": true,
           "ram_mb": 128,
           "npu_tops": 1,
-          "object_detection": "untested",
+          "object_detection": true,
           "segment": "cctv",
           "community_notes": {
             "by": "OpenIPC",
@@ -868,7 +868,7 @@
           "ram_mb": 512,
           "ram_external": true,
           "npu_tops": 1,
-          "object_detection": "untested",
+          "object_detection": true,
           "segment": "cctv",
           "community_notes": {
             "by": "OpenIPC",
@@ -893,7 +893,7 @@
           "featured": true,
           "ram_mb": 128,
           "npu_tops": 1,
-          "object_detection": "untested",
+          "object_detection": true,
           "segment": "cctv",
           "community_notes": {
             "by": "OpenIPC",
@@ -919,7 +919,7 @@
           "ram_mb": 512,
           "ram_external": true,
           "npu_tops": 1,
-          "object_detection": "untested",
+          "object_detection": true,
           "segment": "cctv",
           "community_notes": {
             "by": "OpenIPC",
@@ -5475,7 +5475,7 @@
           "ram_mb": 128,
           "npu_tops": 1,
           "npu_tops_estimated": true,
-          "object_detection": "yes",
+          "object_detection": true,
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",
@@ -6027,7 +6027,7 @@
           "ram_mb": 128,
           "npu_tops": 1,
           "npu_tops_estimated": true,
-          "object_detection": "yes",
+          "object_detection": true,
           "segment": null,
           "community_notes": {
             "by": "Tino Darkness",

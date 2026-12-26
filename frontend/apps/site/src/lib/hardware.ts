@@ -21,9 +21,6 @@ export type Status = 'done' | 'mvp' | 'nos' | 'wip' | 'twin' | 'hlp' | 'neq' | '
 /** What a visitor can do with a chip. Soc#availability, in three states. */
 export type Availability = 'wizard' | 'firmware_only' | 'none';
 
-/** Whether majestic detects objects on the chip's NPU (scripts/export-data.mjs says what each means). */
-export type ObjectDetection = 'yes' | 'untested';
-
 export interface Soc {
   model: string;
   family: string | null;
@@ -39,7 +36,8 @@ export interface Soc {
   npu_tops?: number;
   /** The figure is not the chip maker's own. */
   npu_tops_estimated?: boolean;
-  object_detection?: ObjectDetection;
+  /** The Ultimate image detects objects on the NPU. */
+  object_detection?: boolean;
   segment: string | null;
   /** What a community expert has said about the chip, each point with its sources. */
   community_notes?: CommunityNotes;
@@ -91,12 +89,8 @@ export function allRows(): Row[] {
   return VENDORS.flatMap((vendor) => vendor.socs.map((soc) => ({ vendor, soc })));
 }
 
-const DETECTION_ORDER: ObjectDetection[] = ['yes', 'untested'];
-
-/** The recommended chips, those seen detecting objects on a camera first. */
 export function featuredRows(): Row[] {
-  const rank = ({ soc }: Row) => DETECTION_ORDER.indexOf(soc.object_detection!);
-  return allRows().filter(({ soc }) => soc.featured).sort((a, b) => rank(a) - rank(b));
+  return allRows().filter(({ soc }) => soc.featured);
 }
 
 export function vendorRows(urlname: string): Row[] {

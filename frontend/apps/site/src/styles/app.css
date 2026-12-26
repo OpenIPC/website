@@ -1125,14 +1125,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .soc-verdict-wizard,
-.soc-detection-yes {
+.soc-detection {
   color: #144329;
   background-color: #d6eee1;
   border-color: #addcc2;
 }
 
-.soc-verdict-firmware_only,
-.soc-detection-untested {
+.soc-verdict-firmware_only {
   color: #5d4018;
   background-color: #faecd8;
   border-color: #f8dfc0;

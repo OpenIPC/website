@@ -1200,7 +1200,7 @@ socs:
   ram_mb: 128
   npu_tops: 1
   npu_tops_estimated: true
-  object_detection: yes
+  object_detection: true
   segment: null
   community_notes:
     by: Tino Darkness
@@ -1275,7 +1275,7 @@ socs:
   ram_mb: 128
   npu_tops: 1
   npu_tops_estimated: true
-  object_detection: yes
+  object_detection: true
   segment: null
   community_notes:
     by: Tino Darkness

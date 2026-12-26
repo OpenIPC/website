@@ -17,8 +17,7 @@ zh:
         chip_title: "已经知道芯片型号？"
         copy_link: "复制此芯片的链接"
         copy_link_to: "复制 {chip} 的链接"
-        detection_untested: "已构建，尚未在摄像机上验证"
-        detection_yes: "可用"
+        detection_supported: "支持"
         featured: 推荐的
         full_list: 所有列表
         installable_title: "{total} 款中有 {count} 款可以安装"

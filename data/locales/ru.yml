@@ -17,8 +17,7 @@ ru:
         chip_title: "Уже знаете чип?"
         copy_link: "Скопировать ссылку на этот чип"
         copy_link_to: "Скопировать ссылку на {chip}"
-        detection_untested: "Собрана, на камере ещё не проверена"
-        detection_yes: "Работает"
+        detection_supported: "Поддерживается"
         featured: Рекомендуемые
         full_list: Все
         installable_title: "Можно установить на {count} из {total}"

@@ -394,12 +394,9 @@ describe('the hardware catalogue is the catalogue (#162)', () => {
     const table = featured.slice(featured.indexOf('<table class="socs'), featured.indexOf('</table>'));
     for (const heading of ['RAM', 'NPU', 'Object detection']) expect(table).toMatch(new RegExp(`<th scope="col"[^>]*>${heading}</th>`));
     const row = (soc: string) => table.slice(table.indexOf(`<tr id="${soc}"`)).split('</tr>')[0];
-    expect(row('ssc378de')).toMatch(/128 MB[^]*about 1 TOPS[^]*Works/);
-    expect(row('hi3516cv610-00s')).toMatch(/up to 512 MB, on the board[^]*1 TOPS[^]*not yet tried on a camera/);
-    // What has been seen to work is what a buyer meets first.
-    const order = [...table.matchAll(/soc-detection-(\w+)/g)].map((m) => ['yes', 'untested'].indexOf(m[1]));
-    expect(order).toEqual([...order].sort());
-    expect(fullList).not.toContain('soc-detection-');
+    expect(row('ssc378de')).toMatch(/128 MB[^]*about 1 TOPS[^]*Supported/);
+    expect(row('hi3516cv610-00s')).toMatch(/up to 512 MB, on the board[^]*1 TOPS[^]*Supported/);
+    expect(fullList).not.toContain('soc-detection');
   });
 
   test('every vendor has a tab and a page behind it', () => {
