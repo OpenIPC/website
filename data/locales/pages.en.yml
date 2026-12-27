@@ -663,7 +663,7 @@ en:
       spectrum_title: "See the band before you fly"
       spectrum_text_html: "<a href=\"https://github.com/snokvist/wsdr-studio\">wsdr-studio</a> draws a live spectrum and waterfall from the same adapters, and marks the Wi-Fi, analog video and ExpressLRS signals it finds. Underneath is <a href=\"https://github.com/snokvist/waybeam-sdr\">waybeam-sdr</a>, which also feeds SoapySDR programs such as GNU Radio. An RTL8812BU on USB 3 shows 40 MHz without gaps."
       handover_title: "Drive from one cell to the next"
-      handover_text: "devourer can run several access points on one shared clock and hand a moving robot from one to the next, making the new connection before dropping the old."
+      handover_text: "devourer can run several access points on one shared clock and hand a device from one to the next, making the new connection before dropping the old."
     majestic_endpoints:
       moved_html: 'The list of endpoints your camera serves now lives in the camera''s own web interface, under <b>Majestic &rarr; Endpoints</b>. Open <code>http://&lt;camera-address&gt;/</code> in a browser and pick it from the menu.'
       reason_address: 'your camera''s real address is filled in, so a URL can be copied straight into a player;'

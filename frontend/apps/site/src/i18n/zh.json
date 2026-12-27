@@ -672,7 +672,7 @@
       "flight_title": "在真实飞行中看看",
       "fpv_text": "一套完全开放的数字 FPV 系统：没有封闭生态，没有配对绑定的硬件，也没有固件上限。用受支持的摄像机搭建天空端，挑选你的地面站，并可调节管线的每一个环节。",
       "fpv_title": "FPV：从镜头到眼镜",
-      "handover_text": "devourer 可以让多个接入点共用同一时钟，把移动中的机器人从一个交接到下一个：先建立新连接，再断开旧连接。",
+      "handover_text": "devourer 可以让多个接入点共用同一时钟，把设备从一个交接到下一个：先建立新连接，再断开旧连接。",
       "handover_title": "从一个小区驶入下一个",
       "hardware_text_html": "天空端由受支持的摄像机和 AIO 板搭建——请从<a href=\"/supported-hardware\">支持硬件列表</a>开始。RunCam 等厂商出厂即提供基于 OpenIPC 的 FPV 硬件。",
       "hardware_title": "硬件",
