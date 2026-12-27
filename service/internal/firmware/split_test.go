@@ -132,11 +132,11 @@ func TestSplitImages(t *testing.T) {
 			t.Errorf("built, or %v", err)
 		}
 	})
-	t.Run("no block left for settings", func(t *testing.T) {
-		// 16 MiB less 0xC0000 less one block is what firmware.bin may take;
+	t.Run("too few blocks left for settings", func(t *testing.T) {
+		// 16 MiB less 0xC0000 less five blocks is what firmware.bin may take;
 		// one byte more.
 		kernel := (64 + 1_000_000 + 0xFFFF) &^ 0xFFFF
-		fw := splitFirmware(1_000_000, 16<<20-0xC0000-0x10000-kernel+1)
+		fw := splitFirmware(1_000_000, 16<<20-0xC0000-5*0x10000-kernel+1)
 		if err := refuse(t, demoBoard(t, cat), 16, 240_640, fw); !errors.As(err, &tl) {
 			t.Errorf("built, or %v", err)
 		}

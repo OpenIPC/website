@@ -53,14 +53,16 @@ const (
 // rootfs.ubifs.<board> (ubinize.go), at 0x100000, bounded by the end of the
 // 128 MiB chip the installation page assumes. The image still ends at the
 // UBI image rounded up to a page; the wizard writes it with write.trimffs.
-// splitOverlayMin is the least a split image leaves for rootfs_data: one erase
-// block, as the firmware build and its image assembly require.
-const splitOverlayMin = 0x10000
+// SplitOverlayMin is the least a split image leaves for rootfs_data: five
+// 64 KiB erase blocks, the fewest jffs2 mounts, as the firmware build reserves
+// (its Makefile's CHECK_SIZE of firmware.bin). With four, every boot formats
+// the overlay, fails to mount it and loses the settings (OpenIPC/firmware#3286).
+const SplitOverlayMin = 5 * 0x10000
 
 // SplitFits says whether a build its size report describes makes a split
 // image for a sizeMB chip: the uImage no longer than the bootloaders read,
 // and firmware.bin -- the uImage, then the squashfs at the next 64 KiB --
-// ending a block short of the chip's end. The fixed slots' 2048 KiB kernel
+// ending SplitOverlayMin short of the chip's end. The fixed slots' 2048 KiB kernel
 // and 5120 KiB rootfs do not apply: the kernel divides the space at boot.
 // The image builder still measures the members themselves.
 func SplitFits(soc *catalogue.SoC, f Fit, sizeMB int) bool {
@@ -69,7 +71,7 @@ func SplitFits(soc *catalogue.SoC, f Fit, sizeMB int) bool {
 		return false
 	}
 	firmware := (kernel+0xffff)&^0xffff + int64(f.RootfsKB)*1024
-	return soc.FirmwareOffset()+firmware <= int64(sizeMB)*mb-splitOverlayMin
+	return soc.FirmwareOffset()+firmware <= int64(sizeMB)*mb-SplitOverlayMin
 }
 
 const (
@@ -222,6 +224,23 @@ func Board(soc *catalogue.SoC, idx *Index) string {
 	return board
 }
 
+// OffsetOf answers where a board's firmware starts on NOR, by the name its
+// builds carry: the offset of the catalogue's SoC that installs that board,
+// and the usual one for a board the catalogue does not have.
+func OffsetOf(cat *catalogue.Catalogue) func(board string) int64 {
+	offsets := map[string]int64{}
+	for _, s := range cat.All() {
+		offsets[Board(s, nil)] = s.FirmwareOffset()
+	}
+	usual := (&catalogue.SoC{}).FirmwareOffset()
+	return func(board string) int64 {
+		if off, ok := offsets[board]; ok {
+			return off
+		}
+		return usual
+	}
+}
+
 // BoardFor is the build name a flash type's firmware is published under:
 // Board, unless the SoC names a separate NAND build (nand_board).
 func BoardFor(soc *catalogue.SoC, idx *Index, flashType string) string {
@@ -365,13 +384,13 @@ type part struct {
 func (s Spec) parts(kernel, rootfs string) []part {
 	if s.Split {
 		// firmware.bin -- the uImage, then the squashfs -- from where the
-		// environment ends to a block short of the chip's end: the kernel
-		// makes rootfs_data of what follows the image, and with less than
-		// a block there would be no overlay to keep settings in.
+		// environment ends to SplitOverlayMin short of the chip's end: the
+		// kernel makes rootfs_data of what follows the image, and with less
+		// there would be no overlay to keep settings in.
 		off := s.SoC.FirmwareOffset()
 		return []part{
 			{"u-boot", "", 0, off, "the firmware offset", false},
-			{"firmware", rootfs, off, int64(s.SizeMB)*mb - splitOverlayMin, "the last block, kept for settings,", false},
+			{"firmware", rootfs, off, int64(s.SizeMB)*mb - SplitOverlayMin, "the last five blocks, kept for settings,", false},
 		}
 	}
 	if s.ubi() {

@@ -32,6 +32,7 @@ socs:
   uboot_filename: ''
   nor_split: true
   nor_split_only: true
+  nor_firmware_offset: '0xf0000'
   linux_filename: openipc.s3l-nor-ultimate.tgz
   notes: ''
   urlname: s3l
