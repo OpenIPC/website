@@ -51,7 +51,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--delay", type=float, default=0.5)
     args = ap.parse_args()
-    cap = Capture(args.out, delay=args.delay)
+    cap = Capture(args.out, delay=args.delay, hosts=HOSTS)
     e, body = cap.get(SITE + "/sitemap.xml")
     if body is None:
         sys.exit(f"sitemap: {e.get('status')}")

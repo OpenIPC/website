@@ -134,7 +134,7 @@ def main():
             unread.append(p["url"])
             continue
         mine = [c for c in codes if c not in taken]
-        if codes[0] in taken:
+        if not mine:
             twice.append(p["url"])
             continue
         taken.update(mine)
