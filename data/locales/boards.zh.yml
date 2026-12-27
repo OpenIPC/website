@@ -34,6 +34,38 @@ zh:
       fact3_title: "备份默认不公开"
       fact3_html: "备份包含摄像头存储的一切，包括 Wi-Fi 密钥和密码。只有使用 <code>--public</code> 发送时才会公开。"
       new_title: "无法进入摄像头的命令行？发送照片"
+    hikvision_chips:
+      eyebrow: '电路板目录'
+      title: '海康威视芯片代号'
+      lede: '海康威视会在其他厂商生产的芯片上印自己的代号，例如 HK-2016-3。这里列出摄像头用户和 OpenIPC 维护者查明的各代号对应的芯片。'
+      col_code: '芯片丝印'
+      col_chip: '实际芯片'
+      col_status: '可信程度'
+      col_evidence: '依据'
+      or: '或'
+      status_confirmed: '已确认'
+      status_likely: '很可能'
+      status_narrowed: '已知系列'
+      status_listed: '未核实'
+      status_unknown: '未知'
+      ev_2013_6: '见于 DS-2CD2510F 和 HiWatch DS-I114。有的列表猜测是 Hi3516CV300，但其中一颗芯片印有 1451，看起来是 2014 年的日期，当时该芯片尚未推出。'
+      ev_2013_7: '摄像头的启动日志只写明 hi3518 系列。'
+      ev_2014_11: '见于 HiWatch DS-I110。其内核报告 ARM1176 内核，早期的富瀚微（Fullhan）芯片采用这种内核。'
+      ev_2015_1: '一台 DS-2CD2345F-IS 的启动日志显示 hi3516a，这是两款芯片共用的名称。在另一台 DS-2CD2345F-IS 上，ipctool 显示 Hi3516DV100。'
+      ev_2015_6: 'HiWatch DS-I102 的启动日志显示 hi3518e，且主板上没有独立的内存芯片。'
+      ev_2016_3: '来自两位用户的启动日志，其中一台是 DS-KD8003-IME1 门口机。'
+      ev_2018_1: 'OpenIPC 维护者已知。见于 DS-2CD6984G0-IHS。'
+      ev_2018_11: '社区列表中写作 Fullhan，并带有问号。'
+      ev_2018_12: '社区列表中写作 Fullhan FH8852，未说明依据。'
+      ev_2019_a16: '见于 DS-2CD2023G2-IU 和 DS-2CV2C21G0-IW。'
+      ev_2019_a17: '见于 Annke C500。'
+      ev_2020_7: 'DS-2CD1043G0-IUF 的启动日志显示 FH885xV200，这是两款芯片共用的名称。'
+      ev_2020_8: '见于 DS-2CV2141G2-IDW。'
+      own_marking: '海康威视摄像头中的安霸（Ambarella）和联咏（Novatek）芯片通常保留原厂丝印。'
+      help_title: '您的摄像头用的是这类芯片吗？'
+      help_text: '请发送能看清代号的照片，并附上同一台摄像头的 ipctool 输出或启动日志。两者结合就能确定代号对应的芯片。'
+      help_find: '在目录中查找您的摄像头'
+      help_report: '如何运行 ipctool'
     club:
       eyebrow: 'OpenIPC 俱乐部'
       title: 'OpenIPC 俱乐部'
@@ -236,6 +268,9 @@ zh:
     chip_ask_ipctool: '粘贴 ipctool 输出'
     chip_ask_photo: '发送芯片照片'
     chip_ask_how: '如何运行 ipctool'
+    chip_ask_hikvision: '海康威视会在芯片上印自己的代号，因此最可靠的信息来自摄像头本身。如果您有这款摄像头，请在上面运行 ipctool 并粘贴其输出。如果无法运行，请发送启动日志，或能看清代号的照片。'
+    chip_ask_boot_log: '粘贴启动日志'
+    chip_ask_codes: 'HK 代号的含义'
     ask: 你有这块主板？
     send_photos: 把它的照片发给我们
     send_pinout: 把引脚图发给我们

@@ -34,6 +34,15 @@ test('the photo way opens the form on photos', () => {
   expect(container.querySelector('input[type="file"]')?.getAttribute('accept')).toContain('image/jpeg');
 });
 
+test('a Hikvision camera asks for a boot log too, and explains the codes on its chips', () => {
+  const { container, getByRole, rerender } = render(<ChipAsk model="hikvision-ds-2cd1043g0-i" maker="hikvision" locale="ru" t={useBoardsTranslations('ru')} />);
+  expect(container.querySelector('a[href="/ru/cameras/hikvision-chips"]')).not.toBeNull();
+  fireEvent.click(getByRole('button', { name: 'Вставить лог загрузки' }));
+  expect(container.querySelector('form')).not.toBeNull();
+  rerender(<ChipAsk model="tiandy-tc-c32xn" maker="tiandy" locale="ru" t={useBoardsTranslations('ru')} />);
+  expect(container.querySelector('a[href="/ru/cameras/hikvision-chips"]')).toBeNull();
+});
+
 test('asked only where nothing names a chip', () => {
   const m = (x: object) => ({ soc: null, soc_label: null, family: null, devices: [], coupler: null, ...x }) as unknown as Entry;
   const inside = (board: Entry | null) => [{ code: 'X', board, status: 'likely' }] as unknown as Inside[];

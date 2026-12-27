@@ -225,6 +225,8 @@ export const PAGE_PATHS: PagePath[] = [
     description: BOARD_DESCRIPTION_TOKEN,
     servedAt: boardPath(BOARD_ID_TOKEN),
   },
+  // What the HK- codes Hikvision prints on its chips stand for (../data/hikvision-chips.ts).
+  { path: '/cameras/hikvision-chips', titleKey: 'pages.hikvision_chips.title', descriptionKey: 'pages.hikvision_chips.lede' },
   // Image sensors side by side, and one page per sensor, from data/sensors.
   { path: '/cameras/sensors', titleKey: 'pages.sensors.title', descriptionKey: 'pages.sensors.lede' },
   ...PARTS.map((part) => ({

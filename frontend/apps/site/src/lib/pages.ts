@@ -37,6 +37,7 @@ import FirmwareExplorer from '../components/pages/FirmwareExplorer.astro';
 import FirmwareUpstream from '../components/pages/FirmwareUpstream.astro';
 import GetStarted from '../components/pages/GetStarted.astro';
 import GreenLife from '../components/pages/GreenLife.astro';
+import HikvisionChips from '../components/pages/HikvisionChips.astro';
 import HighResolutionTimer from '../components/pages/HighResolutionTimer.astro';
 import LowLatency from '../components/pages/LowLatency.astro';
 import MajesticEndpoints from '../components/pages/MajesticEndpoints.astro';
@@ -107,6 +108,7 @@ const COMPONENTS: Record<string, Renderer> = {
   // The board catalogue, beside the SoC catalogue it links into.
   '/cameras/boards': { component: Boards },
   '/_shell/board': { component: Boards, props: { board: true } },
+  '/cameras/hikvision-chips': { component: HikvisionChips },
   '/cameras/sensors': { component: Sensors },
   ...Object.fromEntries(PARTS.map((part) => [sensorPath(part), { component: Sensor, props: { sensor: part.urlname } }])),
   '/cameras/report': { component: Report },
