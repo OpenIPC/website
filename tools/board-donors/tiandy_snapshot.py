@@ -7,7 +7,8 @@ Reads tiandy.py's capture. One entry per model (TC-C32XN), maker tiandy, kind
 camera. The shop lists a model by version (TC-C32XN 3ERA-28, or TC-C35US
 Spec:I8/A/E/Y/M/2.7-13.5mm/V4.0), and versions can be different hardware, a
 different chip included, so an entry names every version, each under what the
-shop calls it, and its photos carry the version they are of.
+shop calls it, its photos carry the version they are of, and its description
+says the chip can differ.
 
 The list names no chip and no sensor, so this names none. AK, SK and LK, which
 the shop files cameras under, are not chips as far as it says, and are left
@@ -63,6 +64,11 @@ TRAITS = [
     (r"\b4G\b", ("4G", "4G", "4G")),
 ]
 LANGS = ("en", "ru", "zh")
+# On every camera's page: the source's note is not shown there, and an owner's
+# report can have named the chip of one version.
+CHIPS = ("Versions of this model can have different chips, and Tiandy's list does not say which. Check the chip in your camera before installing firmware.",
+         "У версий этой модели могут быть разные чипы, и в списке Tiandy они не указаны. Перед установкой прошивки проверьте чип в своей камере.",
+         "该型号的不同版本可能采用不同芯片，天地伟业的列表未注明。安装固件前，请先确认您摄像机中的芯片。")
 VERSIONS = ("Versions", "Версии", "版本")
 
 
@@ -109,7 +115,7 @@ def entry_of(cap, code, products, files):
             specs[l].append([VERSIONS[i] + (f": {t}" if t else ""), ", ".join(dict.fromkeys(groups[n]))])
     category = "IP Camera" if code[3] == "C" else "PTZ Camera" if any("PTZ" in n for n in names) else "Pan-Tilt Camera"
     entry = {"maker": "tiandy", "code": code, "aliases": [], "kind": "camera", "category": category,
-             "texts": {l: {"name": name_of(names, i)} for i, l in enumerate(LANGS)}, "original": ["en"], "translated_from": "en",
+             "texts": {l: {"name": name_of(names, i), "description": CHIPS[i]} for i, l in enumerate(LANGS)}, "original": ["en"], "translated_from": "en",
              "specs": specs, "tags": [],
              "links": [{"kind": "vendor_page", "label": "en.tiandy.com", "url": f"https://en.tiandy.com/product/product_list?keyword={code}"}], "files": []}
     seen, used = set(), set()
