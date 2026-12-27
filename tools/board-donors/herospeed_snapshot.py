@@ -17,12 +17,19 @@ board KL5RC. One entry per board, maker longse:
   no board and is left out;
 - chip and sensor: from the build's name where it is the old kind
   (FH8856_IMX335_BASE_BD_W_21.1.26.4, SSC338Q_SC500AI_W_22.1.43.1); a newer
-  build gives the chip alone, from the build project's path its image
-  carries (/ipc_test/nt/NT98566_IMX335_BASE_W in KL5_1ND_BVHB_V2.0.13). That
-  path's sensor is the project's, not the board's: the 12MP KL12RC's build
-  comes from NT98560_IMX415_BASE_W, an 8MP sensor's. The builds that say
-  neither (Fullhan's, Goke's, Rockchip's newer ones) leave the chip unknown,
-  and only the vendor their download folder names is given;
+  build's image says, each chip maker's in its own place:
+  - Novatek: the build project's path (NT98539A_IMX678_NP8_W). The sensor in a
+    ..._BASE_W path is the project's, not the board's -- the 12MP KL12RC's
+    build comes from NT98560_IMX415_BASE_W, an 8MP sensor's -- and is left out;
+  - Fullhan: the project's path in the application's squashfs
+    (/ipc_test/fh/FH8856V301_GC5603_FCV5);
+  - Rockchip: the device tree's board (rockchip,rv1126b-38x38-v10-emmc), and
+    the sensor from the image's own header;
+  - Goke: the configuration's Type (GK7205V300_IMX335_BASE).
+  Counting chip names proves nothing: the application names a dozen it can
+  run on, and every Fullhan image ships load_modules_FH8852V201.sh.
+  The boards in TWO_CHIPS have a build for each of two chips, and are named
+  with both;
 - product line from the list's series (Wi-Fi IPC, PTZ, Panoramic dual lens;
   IP Camera Module otherwise), the series and resolution as specs;
 - discontinued when every row naming it is on the discontinued list;
@@ -37,8 +44,11 @@ import io
 import json
 import os
 import re
+import struct
+import subprocess
 import sys
 import tarfile
+import tempfile
 import urllib.parse
 import zipfile
 from html.parser import HTMLParser
@@ -55,7 +65,16 @@ LINES = {"wi-fi ipc": "Wi-Fi Camera Module", "ptz": "PTZ Camera Module",
          "panoramic dual lens": "Dual-Lens Camera Module"}
 # The old builds' names, and the project path the newer ones carry: chip, sensor.
 OLD_NAME = re.compile(r"^(FH88\d\d|SSC33\dQ|RV11\d\d|S2L\d\dM|S2E\d\d)_([A-Z]+\d+[A-Z]*?)(?:NAND)?_", re.I)
-PROJECT = re.compile(rb"/ipc_test/[A-Za-z0-9_]+/(NT98\d{3})_([A-Z]+\d+[A-Z]*)_BASE_W\b")
+# What a newer image says of itself. GC2083M4 is a GC2083 whose picture is
+# scaled to 4 MP.
+SENSOR = rb"([A-Z]+\d+[A-Z]*?)(?:M\d+)?"
+NOVATEK = re.compile(rb"\b(NT98\d{3}A?)_" + SENSOR + rb"_(BASE|N[A-Z])")
+FULLHAN = re.compile(rb"/ipc_test/fh/(FH8\d{3}(?:V\d{3})?)_" + SENSOR + rb"(?=[_/\0\s])")
+ROCKCHIP = re.compile(rb"rockchip,(rv11\d\d[a-z]?)-38x38-")
+ROCKCHIP_HEADER = re.compile(rb"RV\d+B?\0+\x01?(IMX\d{3})")
+GOKE = re.compile(rb"^Type\s*=\s*(GK72\d\dV\d{3})_" + SENSOR + rb"_BASE\s*$", re.M)
+# Boards sold with either of two chips, each with builds of its own.
+TWO_CHIPS = {"FC2R", "FC4R", "FCV2RC"}
 CODE = re.compile(r"^[A-Z0-9][A-Z0-9-]*$")
 
 TEXT = {
@@ -75,7 +94,9 @@ SPEC_LABELS = {
     "Chip from": {"ru": "Чип по", "zh": "芯片依据"},
 }
 SPEC_VALUES = {"the build's name": {"ru": "имени сборки", "zh": "固件名称"},
-               "the build's project path": {"ru": "пути проекта в сборке", "zh": "固件中的工程路径"}}
+               "the build's project path": {"ru": "пути проекта в сборке", "zh": "固件中的工程路径"},
+               "the build's device tree": {"ru": "дереву устройств в сборке", "zh": "固件中的设备树"},
+               "the build's configuration": {"ru": "конфигурации в сборке", "zh": "固件中的配置"}}
 
 
 class Table(HTMLParser):
@@ -162,14 +183,47 @@ def from_name(build):
     return (m.group(1).upper(), m.group(2).upper()) if m else None
 
 
-def from_image(path):
-    """(chip, None): the chip the build project's path in a firmware image
-    names, when every one it carries agrees; None otherwise."""
-    found = set()
+def from_image(path, vendor):
+    """((chip, sensor), where) as a newer build's image says it; the sensor
+    None where it says none, the whole None where it names no one chip."""
+    found, basis = set(), "the build's project path"
     with zipfile.ZipFile(path) as z:
         for n in z.namelist():
-            found |= {c.decode() for c, _ in PROJECT.findall(z.read(n))}
-    return (found.pop(), None) if len(found) == 1 else None
+            image = z.read(n)
+            if vendor == "Novatek":
+                found |= {(c, s if kind != b"BASE" else None) for c, s, kind in NOVATEK.findall(image)}
+            elif vendor == "Fullhan":
+                found |= {p for f in squashfs_files(image) for p in FULLHAN.findall(f)}
+            elif vendor == "Goke":
+                found |= {p for f in squashfs_files(image) for p in GOKE.findall(f)}
+                basis = "the build's configuration"
+            elif vendor == "Rockchip":
+                m = ROCKCHIP_HEADER.match(image)
+                found |= {(c.upper(), m.group(1) if m else None) for c in ROCKCHIP.findall(image)}
+                basis = "the build's device tree"
+    if len(found) != 1:
+        return None
+    return tuple(v.decode() if v else None for v in found.pop()), basis
+
+
+def squashfs_files(image):
+    """Every file in the squashfs file systems a flash image holds."""
+    for m in re.finditer(b"hsqs", image):
+        at = m.start()
+        if image[at + 28:at + 30] != b"\x04\0":  # version 4: the magic, and not a chance hit
+            continue
+        size = struct.unpack("<Q", image[at + 40:at + 48])[0]
+        with tempfile.TemporaryDirectory() as d:
+            fs, out = os.path.join(d, "fs"), os.path.join(d, "out")
+            with open(fs, "wb") as f:
+                f.write(image[at:at + size + 4096])
+            subprocess.run(["unsquashfs", "-no-progress", "-no-xattrs", "-d", out, fs], capture_output=True, check=True)
+            for root, _, names in os.walk(out):
+                for n in names:
+                    p = os.path.join(root, n)
+                    if os.path.isfile(p) and not os.path.islink(p):
+                        with open(p, "rb") as f:
+                            yield f.read()
 
 
 def check():
@@ -186,6 +240,15 @@ def check():
     for build, want in names.items():
         if from_name(build) != want:
             sys.exit(f"build {build!r} reads as {from_name(build)}, want {want}")
+    paths = [(NOVATEK, b"/ipc_test/nt/NT98539A_IMX678_NP8_W2", (b"NT98539A", b"IMX678", b"NP")),
+             (NOVATEK, b"/NT98561_IMX307_BASE_W", (b"NT98561", b"IMX307", b"BASE")),
+             (FULLHAN, b"/ipc_test/fh/FH8852V201_GC2083M4/updateinfo.txt", (b"FH8852V201", b"GC2083")),
+             (FULLHAN, b"/ipc_test/fh/FH8852V310_GC2083_16M_FCV2H\0", (b"FH8852V310", b"GC2083")),
+             (GOKE, b"Type                 = GK7205V300_IMX335_BASE\r\n", (b"GK7205V300", b"IMX335")),
+             (ROCKCHIP, b"rockchip,rv1126b-38x38-v10-emmc\0rockchip,rv1126b", b"rv1126b")]
+    for pattern, text, want in paths:
+        if pattern.findall(text) != [want]:
+            sys.exit(f"{text!r} reads as {pattern.findall(text)}, want {want}")
     row = ('<table><tr><td>Series</td><td>Solution</td><td>Solution Code</td><td>Firmware</td><td>Time</td><td>Download Url</td></tr>'
            '<tr><td rowspan="2">Eco</td><td rowspan="2">2MP</td><td>A/AC</td><td>A_1</td><td>2025-01-01 00:00:00</td><td><a href="/a.zip">x</a></td></tr>'
            '<tr><td>B</td><td>B_1</td><td>2026-01-01 00:00:00</td><td><a href="/b.zip">x</a></td></tr>'
@@ -252,13 +315,14 @@ def main():
             if name:
                 said[build] = (name, "the build's name")
                 continue
-            image = from_image(f["file"])
+            image = from_image(f["file"], next(iter(b["vendor"])))
             if image:
-                said[build] = (image, "the build's project path")
+                said[build] = image
         pairs = {p for p, _ in said.values()}
         chip = sensor = basis = None
-        if {c for c, _ in pairs} and len({c for c, _ in pairs}) == 1:
-            chip = next(iter(pairs))[0]
+        named = sorted({c for c, _ in pairs})
+        if len(named) == 1 or (len(named) == 2 and code in TWO_CHIPS):
+            chip = " / ".join(named)
             sensor = " / ".join(sorted({s for _, s in pairs if s})) or None
             basis = sorted({w for _, w in said.values()})[0]
         elif pairs:

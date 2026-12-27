@@ -62,10 +62,11 @@ var Snapshots = map[string]string{
 	// (179 with a chip, 113 with a sensor; #512); Chinese original with
 	// English and Russian; both captures and the lists beside it.
 	"anjoy": "fc5c57f744793bd29844bff586aa892fce5433f89bc34a3b42490e72de20d7fb",
-	// boards-donors/herospeed/snapshot-4916e4bbde88.tar: the boards Longse's IP
+	// boards-donors/herospeed/snapshot-d83f28ac8097.tar: the boards Longse's IP
 	// cameras are built on, from the firmware lists of Herospeed (its firmware
-	// house), 42 current and discontinued, 18 with the chip their builds name.
-	"herospeed": "4916e4bbde880d9019d6cfeca0a4fe5e1afdf14bbce5ab24e4bc6ae95120b0c0",
+	// house), 42 current and discontinued, each with the chip its builds name;
+	// three have builds for two chips and are named with both.
+	"herospeed": "d83f28ac8097439e44495e61b7ec746abd95fdc0caae4c99b423abf6ec9acca1",
 	// boards-donors/longse/snapshot-c1cc87519735.tar: Longse's network cameras,
 	// 261 with photos, datasheets and specifications, English with Russian and
 	// Chinese translated; 199 hold the Herospeed board their model name ends

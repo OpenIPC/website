@@ -1100,6 +1100,33 @@ func TestALongseCameraHoldsTheHerospeedBoardItsModelNameEndsIn(t *testing.T) {
 	}
 }
 
+// A board Herospeed listed before its chip was known gets it from the next
+// snapshot, on the same page; one built with either of two chips is named with
+// both and linked to neither.
+func TestAHerospeedBoardGetsItsChipFromALaterSnapshot(t *testing.T) {
+	pool, root := imported(t)
+	im := &Importer{Pool: pool, Log: quiet(), Root: root, Resolve: supported}
+	ctx := context.Background()
+	board := func(code, chip string) map[string]any {
+		return model("longse", code, map[string]any{"category": "IP Camera Module", "soc_label": chip,
+			"sensor": "", "files": []map[string]string{}, "original": []string{"en"}, "translated_from": "en"})
+	}
+	for _, chips := range [][2]string{{"", ""}, {"Hi3516CV300", "FH8852V201 / FH8852V310"}} {
+		if _, err := im.FromSnapshot(ctx, donor(t, "herospeed", board("GC200", chips[0]), board("FC2R", chips[1]))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for id, want := range map[string][2]string{"longse-gc200": {"hi3516cv300", "Hi3516CV300"}, "longse-fc2r": {"", "FH8852V201 / FH8852V310"}} {
+		var soc, label string
+		if err := pool.QueryRow(ctx, `SELECT coalesce(soc, ''), coalesce(soc_label, '') FROM board_models WHERE id = $1`, id).Scan(&soc, &label); err != nil {
+			t.Fatal(err)
+		}
+		if soc != want[0] || label != want[1] {
+			t.Errorf("%s: chip %q (%q), want %q (%q)", id, label, soc, want[1], want[0])
+		}
+	}
+}
+
 // Haixin Weishi's modules come from its own catalogue: a new maker, filed
 // under its name with the names it also goes by, and a chip the catalogue
 // knows (GK7205V200) linked to its SoC.
