@@ -17,7 +17,7 @@ import { buildCatalog, buildsFor, carryBuild, carryVariant, settle, type Catalog
 import { readQueryString, writeQueryString, TABS, type Tab } from '../../lib/explorer/url';
 import { useExplorerTranslations } from '../../lib/explorer-i18n';
 import type { Locale } from '../../lib/i18n';
-import { defaultChip, fitOn, flashUse } from '../../lib/explorer/summary';
+import { defaultChip, fitOn, flashUse, measureChip } from '../../lib/explorer/summary';
 import Summary from './Summary';
 import Treemap from './Treemap';
 import { ModuleTable, PackageTable, RemovedTable } from './Tables';
@@ -79,6 +79,7 @@ export default function Explorer({ locale }: { locale: Locale }) {
   const report = sizes.state === 'ok' ? sizes.value : null;
   const use = useMemo(() => (report ? flashUse(report) : null), [report]);
   const chip = use && (chosenChip !== null && fitOn(use, chosenChip).fits ? chosenChip : defaultChip(use, report?.flash_mb ?? null));
+  const measured = use && measureChip(chip, report?.flash_mb ?? null);
 
   // Settle what the address asked for against what loaded (see settle()).
   useEffect(() => {
@@ -224,10 +225,10 @@ export default function Explorer({ locale }: { locale: Locale }) {
               {shown === 'drift' && (
                 <Drift source={compareSource ?? source} builds={builds} base={sizes.value} baseBuild={build.id} compareBuild={compare} platform={platform} t={t} />
               )}
-              {shown === 'trends' && <Trends source={source} platform={platform} sizes={sizes.value} chip={chip} t={t} />}
+              {shown === 'trends' && <Trends source={source} platform={platform} sizes={sizes.value} chip={measured} t={t} />}
               {shown === 'upstream' && catalog && <Upstream catalog={catalog} platform={platform} build={build} sizes={sizes.value} locale={locale} t={t} />}
               {shown === 'whatif' && (kconfigSource
-                ? <WhatIf source={kconfigSource} platform={platform} sizes={sizes.value} use={use} chip={chip} t={t} />
+                ? <WhatIf source={kconfigSource} platform={platform} sizes={sizes.value} use={use} chip={measured} t={t} />
                 : <p class="text-body-secondary">{t('whatif_unavailable')}</p>)}
             </section>
           </>

@@ -224,20 +224,23 @@ func Board(soc *catalogue.SoC, idx *Index) string {
 	return board
 }
 
-// OffsetOf answers where a board's firmware starts on NOR, by the name its
-// builds carry: the offset of the catalogue's SoC that installs that board,
-// and the usual one for a board the catalogue does not have.
-func OffsetOf(cat *catalogue.Catalogue) func(board string) int64 {
-	offsets := map[string]int64{}
+// NORLimits is what a board's flash asks of a split image besides its size:
+// where the firmware starts, and how much of it the bootloaders read as the
+// kernel (0 when the board is not in the catalogue).
+type NORLimits struct{ FirmwareOffset, KernelRead int64 }
+
+// NORLimitsOf answers a board's limits by the name its builds carry, from the
+// catalogue's SoC that installs that board.
+func NORLimitsOf(cat *catalogue.Catalogue) func(board string) NORLimits {
+	limits := map[string]NORLimits{}
 	for _, s := range cat.All() {
-		offsets[Board(s, nil)] = s.FirmwareOffset()
+		limits[Board(s, nil)] = NORLimits{s.FirmwareOffset(), s.KernelRead()}
 	}
-	usual := (&catalogue.SoC{}).FirmwareOffset()
-	return func(board string) int64 {
-		if off, ok := offsets[board]; ok {
-			return off
+	return func(board string) NORLimits {
+		if l, ok := limits[board]; ok {
+			return l
 		}
-		return usual
+		return NORLimits{FirmwareOffset: (&catalogue.SoC{}).FirmwareOffset()}
 	}
 }
 

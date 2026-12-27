@@ -47,6 +47,10 @@ en:
     fits_note: 'The kernel and root filesystem lie back to back in {block} blocks, and the settings get the rest of the chip: at least {blocks} blocks ({min}).'
     fits_other: 'This build ships for {storage}, not for NOR flash.'
     fits_unknown: 'This build did not report how large its kernel and root filesystem are.'
+    fits_spare_kernel: 'can grow by {kb}, the kernel by {kernel}'
+    fits_kernel: 'Does not fit: the kernel is {kb} longer than bootloaders read'
+    fits_made_for: 'Made for {mb} MB: the installer does not offer it here'
+    fits_fixed: 'This build uses the old fixed partitions, so which chips it fits is not worked out here.'
     fact_installed: Installed
     fact_compressed: Compressed
     fact_counts: '{packages} packages · {modules} modules'
@@ -205,7 +209,7 @@ en:
         html: '<ol><li><strong>SoC.</strong> Pick the chip in your camera (<code>gk7205v300</code>), grouped by maker.</li><li><strong>Variant.</strong> Every build made for that chip: the firmware variants (<code>lite</code>, <code>ultimate</code>, <code>fpv</code>…) first, then builds for a particular device (<code>lite · xg521</code>).</li><li><strong>Build.</strong> Pick a day on the calendar; the shaded days built that variant, and the newest is selected. ×2 marks a day with two builds, which are then offered by time (UTC).</li><li><strong>Tabs.</strong> Composition for what dominates, Packages and Kernel modules for detail, Drift against another build, Trends for the long view, What if… to model removals.</li></ol>'
       flash_map:
         title: The flash map
-        html: '<p>A NOR chip holds U-Boot and its environment, then the kernel, then the root filesystem, each starting on the next 64 KiB block. Neither has a size of its own to keep to. What is left is the overlay, where your settings live; its file system needs at least five blocks (320 KiB). A build fits a chip when all of it adds up. Pick a chip to see the build drawn on it.</p>'
+        html: '<p>A NOR chip holds U-Boot and its environment, then the kernel, then the root filesystem, each starting on the next 64 KiB block. Neither has a partition size to keep to, though bootloaders read only so much of a kernel. What is left is the overlay, where your settings live; its file system needs at least five blocks (320 KiB). A build fits a chip when all of it adds up. Pick a chip to see the build drawn on it.</p>'
       tabs:
         title: The tabs
         html: '<p><strong>Composition</strong> draws each package as a rectangle whose area is the bytes it installs, coloured by kind. <strong>Packages</strong> sorts them; a row opens to its largest files. <strong>Kernel modules</strong> lists every <code>.ko</code> and whether it loads at boot; large on-demand modules are the usual candidates to drop. <strong>Removed by finalize</strong> lists what OpenIPC''s hooks strip after install. <strong>Drift</strong> compares two builds of the same platform. <strong>Trends</strong> follows the flash the build takes and the fastest-growing packages over the retained builds, and projects when it outgrows the chip if the trend continues. On a build made for a particular device, <strong>Vs firmware</strong> compares it with the firmware build it is based on: sizes from the same night, and the packages its configuration adds or leaves out.</p>'

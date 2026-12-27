@@ -67,11 +67,15 @@
     "filter_demand": "On demand only",
     "filter_label": "Show",
     "filter_summary": "{count} modules · {bytes}",
+    "fits_fixed": "This build uses the old fixed partitions, so which chips it fits is not worked out here.",
     "fits_full": "no room to grow",
+    "fits_kernel": "Does not fit: the kernel is {kb} longer than bootloaders read",
+    "fits_made_for": "Made for {mb} MB: the installer does not offer it here",
     "fits_note": "The kernel and root filesystem lie back to back in {block} blocks, and the settings get the rest of the chip: at least {blocks} blocks ({min}).",
     "fits_other": "This build ships for {storage}, not for NOR flash.",
     "fits_over": "Does not fit: {kb} too large",
     "fits_spare": "can grow by {kb}",
+    "fits_spare_kernel": "can grow by {kb}, the kernel by {kernel}",
     "fits_title": "NOR chips it fits",
     "fits_unknown": "This build did not report how large its kernel and root filesystem are.",
     "fits_yes": "Fits: {kb} left for settings, {blocks} blocks",
@@ -92,7 +96,7 @@
         "title": "First look"
       },
       "flash_map": {
-        "html": "<p>A NOR chip holds U-Boot and its environment, then the kernel, then the root filesystem, each starting on the next 64 KiB block. Neither has a size of its own to keep to. What is left is the overlay, where your settings live; its file system needs at least five blocks (320 KiB). A build fits a chip when all of it adds up. Pick a chip to see the build drawn on it.</p>",
+        "html": "<p>A NOR chip holds U-Boot and its environment, then the kernel, then the root filesystem, each starting on the next 64 KiB block. Neither has a partition size to keep to, though bootloaders read only so much of a kernel. What is left is the overlay, where your settings live; its file system needs at least five blocks (320 KiB). A build fits a chip when all of it adds up. Pick a chip to see the build drawn on it.</p>",
         "title": "The flash map"
       },
       "links": {

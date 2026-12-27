@@ -30,9 +30,9 @@ import (
 type Explorer struct {
 	DB  *pgxpool.Pool
 	Log *slog.Logger
-	// FirmwareOffset is where a board's firmware starts on NOR, after U-Boot
-	// and its environment; the usual 0x50000 for every board when nil.
-	FirmwareOffset func(board string) int64
+	// NORLimits is a board's firmware offset and kernel read on NOR; the
+	// usual offset and no known read for every board when nil.
+	NORLimits func(board string) firmware.NORLimits
 }
 
 // reportShape goes into the ETag: raised when the documents change shape, so
@@ -223,14 +223,20 @@ func downloads(ctx context.Context, db *pgxpool.Pool, src, build, release, plat 
 }
 
 // nor is what a NOR chip needs besides the kernel and root filesystem, which
-// lie back to back in whole erase blocks: the area before them and the least
-// the overlay after them can be. The page adds up which chips a build fits.
+// lie back to back in whole erase blocks: the area before them, the least the
+// overlay after them can be, and how much of a kernel the bootloaders read
+// (null when not known). The page adds up which chips a build fits.
 func (e *Explorer) nor(board *string) map[string]any {
-	offset := int64(0x50000)
-	if e.FirmwareOffset != nil && board != nil {
-		offset = e.FirmwareOffset(*board)
+	limits := firmware.NORLimits{FirmwareOffset: 0x50000}
+	if e.NORLimits != nil && board != nil {
+		limits = e.NORLimits(*board)
 	}
-	return map[string]any{"firmware_offset_kb": offset / 1024, "overlay_min_kb": firmware.SplitOverlayMin / 1024}
+	var read any
+	if limits.KernelRead > 0 {
+		read = limits.KernelRead / 1024
+	}
+	return map[string]any{"firmware_offset_kb": limits.FirmwareOffset / 1024,
+		"overlay_min_kb": firmware.SplitOverlayMin / 1024, "kernel_read_kb": read}
 }
 
 // loadReport reassembles size_report.py's document from rows, with the

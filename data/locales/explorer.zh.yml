@@ -45,6 +45,10 @@ zh:
     fits_note: '内核与根文件系统以 {block} 的块首尾相接，芯片其余部分留给设置：至少 {blocks} 块（{min}）。'
     fits_other: '此构建面向 {storage} 发布，不适用于 NOR 闪存。'
     fits_unknown: '该构建没有报告内核和根文件系统的大小。'
+    fits_spare_kernel: '还可增大 {kb}，其中内核最多 {kernel}'
+    fits_kernel: '装不下：内核比引导程序读取的长度多 {kb}'
+    fits_made_for: '面向 {mb} MB 制作：安装向导不在此容量上提供'
+    fits_fixed: '此构建使用旧的固定分区，因此这里不判断它能装入哪些芯片。'
     fact_installed: 安装大小
     fact_compressed: 压缩后
     fact_counts: '{packages} 个软件包 · {modules} 个模块'
@@ -203,7 +207,7 @@ zh:
         html: '<ol><li><strong>SoC。</strong>选择您摄像头中的芯片（<code>gk7205v300</code>），按厂商分组。</li><li><strong>变体。</strong>为该芯片构建的全部内容：先是固件变体（<code>lite</code>、<code>ultimate</code>、<code>fpv</code>…），然后是针对特定设备的构建（<code>lite · xg521</code>）。</li><li><strong>构建。</strong>在日历中选择日期：带底色的日期构建了该变体，默认选中最新构建。标有 ×2 的日期有两个构建，可按时间（UTC）选择。</li><li><strong>标签页。</strong>“构成”看占用最大的部分，“软件包”和“内核模块”看细节，“变化”与另一个构建对比，“趋势”看长期走势，“假如…”模拟去掉软件包。</li></ol>'
       flash_map:
         title: 闪存布局图
-        html: '<p>NOR 芯片上依次是 U-Boot 及其环境变量、内核、根文件系统，每部分都从下一个 64 KiB 块开始，内核和根文件系统都没有单独的大小上限。剩余部分是保存您设置的覆盖层，其文件系统至少需要五块（320 KiB）。各部分合计不超过芯片容量，构建就能装入。选择一种芯片即可查看构建在其上的布局。</p>'
+        html: '<p>NOR 芯片上依次是 U-Boot 及其环境变量、内核、根文件系统，每部分都从下一个 64 KiB 块开始，两者都没有固定的分区大小，但引导程序只读取一定长度的内核。剩余部分是保存您设置的覆盖层，其文件系统至少需要五块（320 KiB）。各部分合计不超过芯片容量，构建就能装入。选择一种芯片即可查看构建在其上的布局。</p>'
       tabs:
         title: 各标签页
         html: '<p><strong>构成</strong>把每个软件包画成一个矩形，面积为其安装字节数，颜色表示类型。<strong>软件包</strong>对它们排序；点开一行可看其最大的文件。<strong>内核模块</strong>列出每个 <code>.ko</code> 以及是否在启动时加载；较大的按需模块通常是可以去掉的候选。<strong>精简时移除</strong>列出 OpenIPC 钩子在安装后删除的内容。<strong>变化</strong>比较同一平台的两个构建。<strong>趋势</strong>跟踪保留构建中的闪存占用和增长最快的软件包，并在趋势持续时预测何时装不进芯片。对于为特定设备制作的构建，<strong>对比固件</strong>会将其与所基于的固件构建对比：同一晚的大小，以及其配置新增或去除的软件包。</p>'

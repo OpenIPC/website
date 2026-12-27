@@ -17,7 +17,7 @@ interface Props {
   platform: string;
   sizes: Sizes;
   use: FlashUse | null;
-  /** The NOR chip shown above, in MB. */
+  /** The NOR chip to count against, in MB; null off NOR. */
   chip: number | null;
   t: ExplorerT;
 }
@@ -99,7 +99,8 @@ export default function WhatIf({ source, platform, sizes, use, chip, t }: Props)
         <Kpi label={t('whatif_disabled')} value={String(closure.disabled.size)} />
         <Kpi label={t('whatif_blocked')} value={String(closure.blocked.size)} />
         <Kpi label={t('whatif_savings')} value={fmtBytes(saved)} />
-        {overlayKb !== null && <Kpi label={t('whatif_overlay', { mb: chip ?? 0 })} value={`≈ ${fmtKiB(overlayKb)}`} />}
+        {overlayKb !== null && <Kpi label={t('whatif_overlay', { mb: chip ?? 0 })} value={`≈ ${fmtKiB(overlayKb)}`}
+          tone={use && overlayKb < use.overlayMinKb ? 'text-red' : ''} />}
         <div class="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
           <button type="button" class="site-btn site-btn-primary" disabled={none} onClick={copyFragment}>
             {copy === 'done' ? t('whatif_copied') : t('whatif_copy')}

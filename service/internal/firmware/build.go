@@ -79,7 +79,9 @@ const BuildDeadline = 150 * time.Second
 // SoC's firmware offset.
 // 4: the UBI-only NAND images' UBI device is made from rootfs.ubifs, the
 // firmware's NAND packages no longer carrying rootfs.ubi.
-const layoutVersion = "4"
+// 5: split NOR images keep SplitOverlayMin, five blocks, for the settings; one
+// made when a single block was enough is not served again.
+const layoutVersion = "5"
 
 // Key names the image these inputs produce.
 func (in Inputs) Key() string {

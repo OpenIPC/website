@@ -22,6 +22,8 @@ export type FlashUse = {
   kernelKb: number;
   rootfsKb: number;
   overlayMinKb: number;
+  /** What the kernel can still grow by before bootloaders cut it short; null when not known. */
+  kernelSpareKb: number | null;
 };
 
 const blocks = (kb: number) => Math.ceil(kb / BLOCK_KB) * BLOCK_KB;
@@ -33,6 +35,7 @@ export function useOf(s: Sizes, kernelKb: number, rootfsKb: number): FlashUse {
     kernelKb: blocks(kernelKb),
     rootfsKb: blocks(rootfsKb),
     overlayMinKb: s.nor?.overlay_min_kb ?? OVERLAY_MIN_KB,
+    kernelSpareKb: s.nor?.kernel_read_kb ? s.nor.kernel_read_kb - kernelKb : null,
   };
 }
 
@@ -42,12 +45,21 @@ export function storages(s: Sizes): string[] {
   return order.filter((k) => s.downloads?.some((d) => d.storage === k));
 }
 
-/** The build on NOR flash; null when it ships for other flash only or did not report both sizes. */
+/**
+ * A build from before the split layout: its only NOR package puts the kernel
+ * and root filesystem in fixed slots, which adding them up says nothing about.
+ */
+export function isFixedSlots(s: Sizes): boolean {
+  const nor = s.downloads?.filter((d) => d.storage === "nor") ?? [];
+  return nor.length > 0 && !nor.some((d) => d.name.endsWith("-split.tgz"));
+}
+
+/** The build on NOR flash; null when it ships for other flash only, uses fixed slots or did not report both sizes. */
 export function flashUse(s: Sizes): FlashUse | null {
   const kernel = s.headroom?.kernel?.used_kb;
   const rootfs = s.headroom?.rootfs?.used_kb;
   const on = storages(s);
-  if (!kernel || !rootfs || (on.length > 0 && !on.includes("nor"))) return null;
+  if (!kernel || !rootfs || isFixedSlots(s) || (on.length > 0 && !on.includes("nor"))) return null;
   return useOf(s, kernel, rootfs);
 }
 
@@ -63,13 +75,21 @@ export type Fit = {
 export function fitOn(use: FlashUse, mb: number): Fit {
   const overlayKb = mb * 1024 - use.bootKb - use.kernelKb - use.rootfsKb;
   const spareKb = overlayKb - use.overlayMinKb;
-  return { mb, fits: spareKb >= 0, overlayKb, spareKb };
+  return { mb, fits: spareKb >= 0 && (use.kernelSpareKb ?? 0) >= 0, overlayKb, spareKb };
 }
 
 /** The chip to show first: the one the build is made for, else the smallest it fits. */
 export function defaultChip(use: FlashUse, flashMb: number | null): number | null {
   const fitting = CHIPS.filter((mb) => fitOn(use, mb).fits);
   return fitting.find((mb) => mb === flashMb) ?? fitting[0] ?? null;
+}
+
+/**
+ * The chip Trends and What if count against: the one shown, or when the build
+ * fits none, the one it is made for, where what is left comes out negative.
+ */
+export function measureChip(shown: number | null, flashMb: number | null): number {
+  return shown ?? CHIPS.find((mb) => mb === flashMb) ?? CHIPS[CHIPS.length - 1];
 }
 
 export type SegmentKind = "boot" | "kernel" | "rootfs" | "overlay";
@@ -91,13 +111,9 @@ export function flashSegments(use: FlashUse, mb: number): Segment[] {
   });
 }
 
-/**
- * Whether the parts lie where the map draws them. Builds from before the
- * split layout put the kernel and root filesystem in fixed slots, so their
- * offsets are not shown.
- */
+/** Whether the parts are known to lie where the map draws them: the build lists a split package. */
 export function isPacked(s: Sizes): boolean {
-  return !s.downloads?.some((d) => d.storage === "nor" && !d.name.endsWith("-split.tgz"));
+  return !!s.downloads?.some((d) => d.storage === "nor" && d.name.endsWith("-split.tgz"));
 }
 
 /** "0x250000" -- an offset as a bootloader command would write it. */

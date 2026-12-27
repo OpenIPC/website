@@ -515,7 +515,7 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 	}
 	explorer := &builds.Explorer{DB: pool, Log: log}
 	if cat, err := catalogue.Load(cfg.CatalogueDir); err == nil {
-		explorer.FirmwareOffset = firmware.OffsetOf(cat)
+		explorer.NORLimits = firmware.NORLimitsOf(cat)
 	} else {
 		log.Warn("explorer: no catalogue; every board's firmware is taken to start at 0x50000", "err", err)
 	}

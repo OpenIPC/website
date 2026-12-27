@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultChip, fitOn, flashSegments, flashUse, hexOffset, isPacked, storages } from "./summary";
+import { defaultChip, fitOn, flashSegments, flashUse, hexOffset, isFixedSlots, isPacked, measureChip, storages } from "./summary";
 import type { Sizes } from "./types";
 
 function sizes(flash: number | null, kernel: number, rootfs: number, packages: string[] = [], nor?: Sizes["nor"]): Sizes {
@@ -23,13 +23,20 @@ const lite = sizes(8, 1851, 5516, ["openipc.gk7201v200-nor-lite-split.tgz"]);
 describe("fitOn", () => {
   it("adds up whole blocks, whatever the old slots held", () => {
     const use = flashUse(lite)!;
-    expect(use).toEqual({ bootKb: 320, kernelKb: 1856, rootfsKb: 5568, overlayMinKb: 320 });
+    expect(use).toEqual({ bootKb: 320, kernelKb: 1856, rootfsKb: 5568, overlayMinKb: 320, kernelSpareKb: null });
     expect(fitOn(use, 8)).toEqual({ mb: 8, fits: true, overlayKb: 448, spareKb: 128 });
   });
 
   it("takes exactly five blocks of overlay, and not four", () => {
     expect(fitOn(flashUse(sizes(8, 2048, 5504))!, 8)).toMatchObject({ fits: true, overlayKb: 320, spareKb: 0 });
     expect(fitOn(flashUse(sizes(8, 2048, 5505))!, 8)).toMatchObject({ fits: false, overlayKb: 256, spareKb: -64 });
+  });
+
+  it("refuses a kernel longer than the bootloaders read, on any chip", () => {
+    const nor = { firmware_offset_kb: 320, overlay_min_kb: 320, kernel_read_kb: 2048 };
+    expect(flashUse(sizes(16, 2048, 4000, [], nor))!.kernelSpareKb).toBe(0);
+    expect(fitOn(flashUse(sizes(16, 2048, 4000, [], nor))!, 16).fits).toBe(true);
+    expect(fitOn(flashUse(sizes(16, 2049, 4000, [], nor))!, 16).fits).toBe(false);
   });
 
   it("starts the firmware where the board does", () => {
@@ -46,6 +53,14 @@ describe("flashUse", () => {
     expect(flashUse(sizes(8, 3334, 0))).toBeNull();
   });
 
+  it("gives no verdict on a build in fixed slots", () => {
+    const fixed = sizes(8, 1851, 5516, ["openipc.gk7205v200-nor-lite.tgz"]);
+    expect(isFixedSlots(fixed)).toBe(true);
+    expect(flashUse(fixed)).toBeNull();
+    expect(isFixedSlots(lite)).toBe(false);
+    expect(isFixedSlots(sizes(8, 1, 1))).toBe(false);
+  });
+
   it("counts a build that ships for both", () => {
     expect(flashUse(sizes(16, 2037, 13592, ["a-nand-ultimate.tgz", "a-nor-ultimate-split.tgz"]))).not.toBeNull();
   });
@@ -60,6 +75,14 @@ describe("defaultChip", () => {
   });
 });
 
+describe("measureChip", () => {
+  it("is the chip shown, else the one the build is made for, else the largest", () => {
+    expect(measureChip(16, 8)).toBe(16);
+    expect(measureChip(null, 8)).toBe(8);
+    expect(measureChip(null, 128)).toBe(32);
+  });
+});
+
 describe("flashSegments", () => {
   it("lays the parts back to back to the end of the chip", () => {
     expect(flashSegments(flashUse(lite)!, 8).map((s) => [s.kind, hexOffset(s.offsetKb), s.sizeKb])).toEqual([
@@ -70,8 +93,9 @@ describe("flashSegments", () => {
     ]);
   });
 
-  it("knows a build from the days of fixed slots", () => {
+  it("gives offsets only for a build known to be split", () => {
     expect(isPacked(lite)).toBe(true);
     expect(isPacked(sizes(8, 1, 1, ["openipc.gk7205v200-nor-lite.tgz"]))).toBe(false);
+    expect(isPacked(sizes(8, 1, 1))).toBe(false);
   });
 });

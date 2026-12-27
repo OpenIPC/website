@@ -502,7 +502,7 @@ func TestExplorerRoundTrip(t *testing.T) {
 	if len(got["removed_by_finalize"].([]any)) != len(want["removed_by_finalize"].([]any)) {
 		t.Error("removed_by_finalize differs from what was pushed")
 	}
-	if nor := jsonOf(got["nor"]); nor != jsonOf(map[string]any{"firmware_offset_kb": 320, "overlay_min_kb": 320}) {
+	if nor := jsonOf(got["nor"]); nor != jsonOf(map[string]any{"firmware_offset_kb": 320, "overlay_min_kb": 320, "kernel_read_kb": nil}) {
 		t.Errorf("nor %s", nor)
 	}
 	// The board's own tarball, not the other board's, at its dated release.
@@ -988,7 +988,7 @@ func TestExplorerSplitDownloads(t *testing.T) {
 	sizes := func() *SizeReport { return readJSON[SizeReport](t, "testdata/sizes.gk7205v200-lite.json") }
 	mux := http.NewServeMux()
 	(&Explorer{DB: pool, Log: slog.New(slog.DiscardHandler),
-		FirmwareOffset: func(string) int64 { return 0xC0000 }}).Routes(mux)
+		NORLimits: func(string) firmware.NORLimits { return firmware.NORLimits{FirmwareOffset: 0xC0000, KernelRead: 0x600000} }}).Routes(mux)
 	for _, tc := range []struct{ source, id, platform, want, other string }{
 		{"firmware", "nightly-20261226-69a0349", "gk7205v200-lite", "openipc.gk7205v200-nor-lite-split.tgz", "openipc.gk7205v200-nor-ultimate-split.tgz"},
 		{"builder", "nightly-20261226-4ad23a3", "gk7205v200_lite_cam", "gk7205v200_lite_cam-nor-split.tgz", "gk7205v200_lite_cam-w-nor-split.tgz"},
@@ -1006,7 +1006,8 @@ func TestExplorerSplitDownloads(t *testing.T) {
 		var got struct {
 			Downloads []download
 			NOR       struct {
-				Offset int `json:"firmware_offset_kb"`
+				Offset     int `json:"firmware_offset_kb"`
+				KernelRead int `json:"kernel_read_kb"`
 			}
 		}
 		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
@@ -1015,8 +1016,8 @@ func TestExplorerSplitDownloads(t *testing.T) {
 		if len(got.Downloads) != 1 || got.Downloads[0].Name != tc.want || got.Downloads[0].Storage == nil || *got.Downloads[0].Storage != "nor" {
 			t.Errorf("%s: downloads %+v", tc.source, got.Downloads)
 		}
-		if got.NOR.Offset != 768 {
-			t.Errorf("%s: firmware offset %d KiB", tc.source, got.NOR.Offset)
+		if got.NOR.Offset != 768 || got.NOR.KernelRead != 6144 {
+			t.Errorf("%s: NOR limits %+v", tc.source, got.NOR)
 		}
 	}
 }

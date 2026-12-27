@@ -3,7 +3,7 @@
  * leaves for the settings, and the chosen chip drawn to scale.
  */
 import type { Sizes } from '../../lib/explorer/types';
-import { BLOCK_KB, CHIPS, fitOn, flashSegments, hexOffset, isPacked, storages, type Fit, type FlashUse, type SegmentKind } from '../../lib/explorer/summary';
+import { BLOCK_KB, CHIPS, fitOn, flashSegments, hexOffset, isFixedSlots, isPacked, storages, type Fit, type FlashUse, type SegmentKind } from '../../lib/explorer/summary';
 import { fmtBytes, fmtKiB, fmtNum, fmtPct } from '../../lib/explorer/format';
 import type { ExplorerT } from '../../lib/explorer-i18n';
 
@@ -43,7 +43,7 @@ export default function Summary({ sizes, title, use, chip, onChip, t }: Props) {
           <div class="rounded-lg border border-hairline bg-white p-4">
             <h3 class="m-0 text-base font-semibold">{t('fits_title')}</h3>
             <div class="mt-3 grid gap-2">
-              {CHIPS.map((mb) => <ChipRow key={mb} fit={fitOn(use, mb)} active={mb === chip} onChip={onChip} t={t} />)}
+              {CHIPS.map((mb) => <ChipRow key={mb} fit={fitOn(use, mb)} use={use} madeFor={sizes.flash_mb} active={mb === chip} onChip={onChip} t={t} />)}
             </div>
             <p class="mt-3 mb-0 text-[13px] text-body-secondary">
               {t('fits_note', { block: fmtKiB(BLOCK_KB), blocks: use.overlayMinKb / BLOCK_KB, min: fmtKiB(use.overlayMinKb) })}
@@ -53,7 +53,7 @@ export default function Summary({ sizes, title, use, chip, onChip, t }: Props) {
       ) : (
         <>
           <p class="m-0 border-l-[3px] border-brand-blue bg-surface-alt px-3 py-2 text-sm">
-            {on.length > 0 && !on.includes('nor') ? t('fits_other', { storage: on.map((s) => s.toUpperCase()).join(', ') }) : t('fits_unknown')}
+            {on.length > 0 && !on.includes('nor') ? t('fits_other', { storage: on.map((s) => s.toUpperCase()).join(', ') }) : t(isFixedSlots(sizes) ? 'fits_fixed' : 'fits_unknown')}
           </p>
           <Facts sizes={sizes} t={t} />
         </>
@@ -102,14 +102,17 @@ function FlashMap({ use, chip, offsets, t }: { use: FlashUse; chip: number; offs
 }
 
 /** One chip: does the build fit, what is left for settings, how much it can still grow. */
-function ChipRow({ fit, active, onChip, t }: { fit: Fit; active: boolean; onChip: (mb: number) => void; t: ExplorerT }) {
+function ChipRow({ fit, use, madeFor, active, onChip, t }: {
+  fit: Fit; use: FlashUse; madeFor: number | null; active: boolean; onChip: (mb: number) => void; t: ExplorerT;
+}) {
+  const kernel = use.kernelSpareKb;
   const box = 'grid w-full grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-3 rounded-md border px-3 py-2 text-left';
   const size = <strong class="text-[17px] font-semibold whitespace-nowrap">{t('chip_mb', { mb: fit.mb })}</strong>;
   if (!fit.fits) {
     return (
       <div class={`${box} border-hairline bg-surface-alt text-body-secondary`}>
         {size}
-        <span class="text-sm">{t('fits_over', { kb: fmtKiB(-fit.spareKb) })}</span>
+        <span class="text-sm">{fit.spareKb < 0 ? t('fits_over', { kb: fmtKiB(-fit.spareKb) }) : t('fits_kernel', { kb: fmtKiB(-(kernel ?? 0)) })}</span>
       </div>
     );
   }
@@ -119,7 +122,13 @@ function ChipRow({ fit, active, onChip, t }: { fit: Fit; active: boolean; onChip
       {size}
       <span class="min-w-0 text-sm">
         <span class="block font-medium text-green">{t('fits_yes', { kb: fmtKiB(fit.overlayKb), blocks: fmtNum(fit.overlayKb / BLOCK_KB) })}</span>
-        <span class="block text-body-secondary">{fit.spareKb > 0 ? t('fits_spare', { kb: fmtKiB(fit.spareKb) }) : t('fits_full')}</span>
+        <span class="block text-body-secondary">
+          {fit.spareKb === 0 ? t('fits_full')
+            : kernel !== null && kernel < fit.spareKb ? t('fits_spare_kernel', { kb: fmtKiB(fit.spareKb), kernel: fmtKiB(kernel) })
+              : t('fits_spare', { kb: fmtKiB(fit.spareKb) })}
+        </span>
+        {/* The installer goes by the chip a build is made for (#285). */}
+        {madeFor !== null && fit.mb < madeFor && <span class="block text-[#8a5300]">{t('fits_made_for', { mb: madeFor })}</span>}
       </span>
     </button>
   );
