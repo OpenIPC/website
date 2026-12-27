@@ -331,7 +331,7 @@ func SetSoC(ctx context.Context, tx pgx.Tx, model, soc string, resolve func(stri
 			return err
 		}
 	}
-	_, err := tx.Exec(ctx, `UPDATE board_models SET soc = $2, soc_label = $3 WHERE id = $1`, model, null(slug), soc)
+	_, err := tx.Exec(ctx, `UPDATE board_models SET soc = $2, soc_label = $3, chip_from_report = NULL WHERE id = $1`, model, null(slug), soc)
 	return err
 }
 

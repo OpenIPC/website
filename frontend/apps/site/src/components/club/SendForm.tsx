@@ -1,6 +1,6 @@
 /**
  * The board panel's "Have this board?" ask, answered on the page: paste a
- * boot log or a U-Boot console, drop photos, a flash dump or the vendor's
+ * boot log, a U-Boot console or ipctool's output, drop photos, a flash dump or the vendor's
  * stock firmware (#600), and it goes to
  * the owner-reports queue for the board (POST /api/v1/club/reports, channel
  * web, model = the board). It replaced a prefilled GitHub issue (#365, #366).
@@ -22,8 +22,8 @@ import IpctoolCode from './IpctoolCode';
 import { SentClaim } from './ClaimReport';
 import PhotoChecks from './PhotoChecks';
 
-export type SendKind = 'boot_log' | 'uboot_env' | 'photo' | 'backup' | 'firmware';
-const KINDS: SendKind[] = ['uboot_env', 'boot_log', 'photo', 'backup', 'firmware'];
+export type SendKind = 'ipctool' | 'boot_log' | 'uboot_env' | 'photo' | 'backup' | 'firmware';
+const KINDS: SendKind[] = ['ipctool', 'uboot_env', 'boot_log', 'photo', 'backup', 'firmware'];
 // An answer names no board, which a programmer's dump needs (one from ipctool would be a report of its own).
 const ANSWER_KINDS: SendKind[] = ['photo', 'boot_log', 'uboot_env'];
 
@@ -48,7 +48,7 @@ export default function SendForm({ model, answers, kind, locale, t, note }: {
     if (remembered()) fetchMe().then((me) => setMember(me.member)).catch(() => setMember(null));
   }, []);
 
-  const textual = chosen === 'boot_log' || chosen === 'uboot_env';
+  const textual = chosen === 'ipctool' || chosen === 'boot_log' || chosen === 'uboot_env';
   const submit = (e: Event) => {
     e.preventDefault();
     // Text pasted for a log is not sent once another kind is chosen.
@@ -72,7 +72,9 @@ export default function SendForm({ model, answers, kind, locale, t, note }: {
     if (answers) form.set('answers', answers);
     else if (model) form.set('model', model);
     if (extra.trim()) form.set('note', extra.trim());
-    if (textual && text.trim()) form.append(chosen, new Blob([text], { type: 'text/plain' }), `${chosen}.txt`);
+    // ipctool's output is the report itself, not a file of it.
+    if (chosen === 'ipctool') form.set('yaml', text);
+    else if (textual && text.trim()) form.append(chosen, new Blob([text], { type: 'text/plain' }), `${chosen}.txt`);
     for (const f of files) form.append(chosen, f, f.name);
     if (chosen === 'backup') form.set('consent', publicDump ? 'public' : 'private');
     if (photos) form.set('own_photos', 'yes');
@@ -101,7 +103,7 @@ export default function SendForm({ model, answers, kind, locale, t, note }: {
         </p>
         {state.sent.marking_wanted && <p class="m-0 text-[#8a4b00]">{t('club.sent_marking')}</p>}
         {state.sent.claim_code && <SentClaim code={state.sent.claim_code} t={t} />}
-        {member && (
+        {member && chosen !== 'ipctool' && (
           <div class="text-body">
             <IpctoolCode joins={id} locale={locale} t={t} label={t('club.code_add_ipctool')} />
           </div>
@@ -124,17 +126,17 @@ export default function SendForm({ model, answers, kind, locale, t, note }: {
       </div>
       {(textual || chosen === 'firmware') && <p class="m-0 text-[12px] text-body-secondary">{t(`club.send_hint_${chosen}`)}</p>}
       {textual && (
-        <textarea aria-label={t('club.send_paste')} placeholder={t('club.send_paste')} value={text}
+        <textarea aria-label={t('club.send_paste')} placeholder={chosen === 'ipctool' ? t('club.new_ipctool') : t('club.send_paste')} value={text}
           onInput={(e) => setText((e.target as HTMLTextAreaElement).value)}
           class="min-h-[96px] w-full resize-y rounded-md border border-hairline bg-surface-alt p-2 font-mono text-[12.5px] leading-snug" />
       )}
-      <label class="grid gap-1 text-[12.5px] text-body-secondary">
+      {chosen !== 'ipctool' && <label class="grid gap-1 text-[12.5px] text-body-secondary">
         {chosen === 'photo' ? t('club.send_photos') : chosen === 'backup' ? t('club.send_dump') : chosen === 'firmware' ? t('club.send_firmware') : t('club.send_file')}
         {/* Keyed by kind: the files a kind drops are dropped from the input too. */}
         <input key={chosen} type="file" multiple={chosen === 'photo' || chosen === 'firmware'}
           accept={chosen === 'photo' ? 'image/jpeg,image/png,image/webp' : chosen === 'backup' || chosen === 'firmware' ? '' : '.txt,.log,text/plain'}
           onChange={(e) => setFiles([...((e.target as HTMLInputElement).files ?? [])])} class="text-sm text-body" />
-      </label>
+      </label>}
       {chosen === 'photo' && <PhotoChecks files={files} onFiles={setFiles} own={own} onOwn={setOwn} onBusy={setProcessing} t={t} />}
       {chosen === 'backup' && (
         <label class="flex items-start gap-2 text-[12.5px] text-body-secondary">

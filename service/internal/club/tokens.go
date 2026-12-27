@@ -417,6 +417,10 @@ func (a *API) correctChip(w http.ResponseWriter, r *http.Request) {
 		a.fail(w, "the chip", err)
 		return
 	}
+	// A published report's boards show the chip as named.
+	if a.OnReviewed != nil {
+		a.OnReviewed(context.WithoutCancel(r.Context()))
+	}
 	vendor, model, corrected, err := st.EffectiveChip(r.Context(), id)
 	if err != nil {
 		a.fail(w, "the chip", err)

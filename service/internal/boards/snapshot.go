@@ -669,10 +669,12 @@ func (im *Importer) saveModel(ctx context.Context, tx pgx.Tx, fsys fs.FS, src st
 			       -- the first chip and product line any source gives stand, but a
 			       -- source that is the board's only one corrects its own: a
 			       -- snapshot that read IVG-N12 as AX620U and now reads NT98560 is
-			       -- believed
+			       -- believed. A chip an owner's report named (chip_from_report)
+			       -- only stands in until a source gives one
 			       category = CASE WHEN $2::text IS NOT NULL AND sole THEN $2 ELSE coalesce(category, $2) END,
-			       soc = CASE WHEN $4::text IS NOT NULL AND sole THEN $3 ELSE coalesce(soc, $3) END,
-			       soc_label = CASE WHEN $4::text IS NOT NULL AND sole THEN $4 ELSE coalesce(soc_label, $4) END,
+			       soc = CASE WHEN $4::text IS NOT NULL AND (sole OR chip_from_report IS NOT NULL) THEN $3 ELSE coalesce(soc, $3) END,
+			       soc_label = CASE WHEN $4::text IS NOT NULL AND (sole OR chip_from_report IS NOT NULL) THEN $4 ELSE coalesce(soc_label, $4) END,
+			       chip_from_report = CASE WHEN $4::text IS NULL THEN chip_from_report END,
 			       listed_year = least(listed_year, $5),
 			       -- a source that says the entry is a finished device is believed
 			       -- over the default; one board-only source never demotes it

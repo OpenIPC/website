@@ -21,7 +21,7 @@ import OwnerReports from '../reports/OwnerReports';
 import LinkCertainty from '../reports/LinkCertainty';
 import SendForm, { type SendKind } from '../club/SendForm';
 import {
-  HEADING_CLASS, couplerDevices, foundIn, frontPhoto, insideOf, firstMissing, formatBytes, heading, linkCodes, lines, paragraphs, printedCode, ownersFirst, sentBy, subtitle, unitFiles, unitPhotos,
+  HEADING_CLASS, chipUnknown, couplerDevices, foundIn, frontPhoto, insideOf, firstMissing, formatBytes, heading, linkCodes, lines, paragraphs, printedCode, ownersFirst, sentBy, subtitle, unitFiles, unitPhotos,
   type CodeIndex, type Entry, type Heading, type Inside,
 } from '../../lib/boards/model';
 import type { BoardsT } from '../../lib/boards-i18n';
@@ -163,6 +163,8 @@ export default function BoardPanel({ id, entry, all, loaded, locale, t, sources,
             <p class="mb-0">{notFound ? t('panel_missing') : t('panel_error', { error: detail.error })}</p>
           </div>
         )}
+
+        {entry && chipUnknown(entry, inside) && <ChipAsk model={entry.id} locale={locale} t={t} />}
 
         {detail.state === 'ok' && detail.value.about.map((a, i) => (
           <section key={`${a.source}-${i}`} class="overflow-hidden rounded-lg border border-hairline" aria-label={sourceName(a.source)}>
@@ -346,6 +348,26 @@ export default function BoardPanel({ id, entry, all, loaded, locale, t, sources,
         )}
       </div>
     </Frame>
+  );
+}
+
+/** What a board with no known chip asks its owner for: ipctool's output, or a photo of the chip. */
+export function ChipAsk({ model, locale, t }: { model: string; locale: Locale; t: BoardsT }) {
+  const [kind, setKind] = useState<SendKind | null>(null);
+  return (
+    <section aria-labelledby="board-panel-chip" class="grid gap-2 rounded-md bg-[#fff4e2] px-3 py-2.5 text-sm">
+      <h3 id="board-panel-chip" class="m-0 text-sm font-semibold">{t('chip_ask_title')}</h3>
+      <p class="m-0 max-w-[75ch]">{t('chip_ask_text')}</p>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        {(['ipctool', 'photo'] as const).map((k) => (
+          <button key={k} type="button" aria-expanded={kind === k} class="site-btn site-btn-outline-primary site-btn-sm" onClick={() => setKind(kind === k ? null : k)}>
+            {t(`chip_ask_${k}`)}
+          </button>
+        ))}
+        <a href={pathFor(locale, '/cameras/report')}>{t('chip_ask_how')}</a>
+      </div>
+      {kind && <SendForm key={kind} model={model} kind={kind} locale={locale} t={t} />}
+    </section>
   );
 }
 

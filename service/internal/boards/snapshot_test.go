@@ -592,6 +592,21 @@ func TestABoardsOnlySourceCorrectsItsChipAndLineAndASharedBoardKeepsTheFirst(t *
 	if n := count(t, pool, `SELECT count(*) FROM board_models WHERE id = 'xiongmai-ivg-n12' AND category = 'IP Camera Module'`); n != 1 {
 		t.Error("sole source's corrected product line was not taken")
 	}
+	// A chip taken from an owner's report stands in only until a source names one.
+	if _, err := pool.Exec(ctx, `INSERT INTO reports (id, channel, yaml, yaml_public, yaml_sha256, backup_consent, client_hash) VALUES ('r-abcd2345', 'web', '', '', repeat('0', 64), 'none', '')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE board_models SET soc = NULL, soc_label = 'XM530', chip_from_report = 'r-abcd2345' WHERE id = 'xiongmai-ivg-n12'`); err != nil {
+		t.Fatal(err)
+	}
+	put("cctvsp", "IVG-N12", map[string]any{"soc_label": nil})
+	if c := chip("xiongmai-ivg-n12"); c != "XM530" {
+		t.Errorf("a source naming no chip changed the report's: %q", c)
+	}
+	put("cctvsp", "IVG-N12", map[string]any{"soc_label": "NT98560"})
+	if n := count(t, pool, `SELECT count(*) FROM board_models WHERE id = 'xiongmai-ivg-n12' AND soc_label = 'NT98560' AND chip_from_report IS NULL`); n != 1 {
+		t.Errorf("a source's chip did not replace the report's: %q", chip("xiongmai-ivg-n12"))
+	}
 	put("jftech", "IVG-N12", map[string]any{"soc_label": nil})
 	if c := chip("xiongmai-ivg-n12"); c != "NT98560" {
 		t.Errorf("an entry naming no chip cleared it: %q", c)

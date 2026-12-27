@@ -231,6 +231,11 @@ zh:
     units:
       one: '已收录 {count} 件实物'
       other: '已收录 {count} 件实物'
+    chip_ask_title: '尚不清楚它使用的芯片'
+    chip_ask_text: '芯片决定适用哪种固件。如果您有这款摄像头，请在上面运行 ipctool 并粘贴其输出，或发送一张能看清芯片丝印的主板照片。'
+    chip_ask_ipctool: '粘贴 ipctool 输出'
+    chip_ask_photo: '发送芯片照片'
+    chip_ask_how: '如何运行 ipctool'
     ask: 你有这块主板？
     send_photos: 把它的照片发给我们
     send_pinout: 把引脚图发给我们
@@ -586,11 +591,13 @@ zh:
       rules_none: '目录中已有的转储，或未通过的内容'
       rules_note: '报告在维护者通过时计星，上传时不计。摄像头每晚结算一次，按其持续发送画面的天数计星；被认定为伪造的摄像头，其星星会被收回。'
       send_kinds_label: '提交内容类型'
+      send_kind_ipctool: 'ipctool 输出'
       send_kind_boot_log: '启动日志'
       send_kind_uboot_env: 'U-Boot 控制台'
       send_kind_photo: '照片'
       send_kind_backup: '完整闪存转储'
       send_kind_firmware: '原厂固件'
+      send_hint_ipctool: '在摄像头上不带参数运行 ipctool 时打印的全部内容，从第一行开始。'
       send_hint_uboot_env: '从 UART 抓取 U-Boot 控制台：上电，按 Ctrl+C（或主板提示的按键）中断自动启动，然后执行 help、printenv 和 version。从第一行开始的全部内容：启动横幅、DRAM 和闪存那几行，以及这些命令的输出。'
       send_hint_boot_log: 'UART 从上电到登录提示符打印的全部内容，不要中断：先是 U-Boot，然后是内核和原厂固件的启动过程。'
       send_paste: '在此粘贴文本，或在下方选择文件'
