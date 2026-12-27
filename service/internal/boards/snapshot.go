@@ -109,6 +109,10 @@ var Snapshots = map[string]string{
 	// its Chinese site: specifications and a photo; 110 with a chip (35 of them
 	// by family only, as T23) and 76 with a sensor, as the pages name them.
 	"vstarcam": "fc87e2ffc17e8222c317502110baab7e045fd9b468f9ee41d74f35e67c433757",
+	// boards-donors/tiandy/snapshot-ae993aba7c92.tar: Tiandy's cameras, 132 models
+	// in 337 versions from its partner shop's list, each with a photo. The
+	// list names no chip.
+	"tiandy": "ae993aba7c9246bccf2c025ffdc2e307148250d45e433f1528b377880c7b3eef",
 }
 
 type Snapshot struct {

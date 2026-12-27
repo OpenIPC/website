@@ -1315,6 +1315,44 @@ func TestAVStarcamCameraKeepsItsOwnChip(t *testing.T) {
 	}
 }
 
+// Tiandy's list names no chip: a camera an owner sent keeps the chip and the
+// board marking it came with, and gets its versions; a new one has none.
+func TestATiandyCameraJoinsTheOneAnOwnerSent(t *testing.T) {
+	pool, root := imported(t)
+	im := &Importer{Pool: pool, Log: quiet(), Root: root, Resolve: supported}
+	ctx := context.Background()
+	for _, q := range []string{
+		`INSERT INTO board_manufacturers (id, name, aliases) VALUES ('tiandy', 'Tiandy', '{}')`,
+		`INSERT INTO board_models (id, manufacturer_id, model, soc, soc_label, kind) VALUES ('tiandy-tc-c320n', 'tiandy', 'TC-C320N', 'gk7205v210', 'gk7205v210', 'camera')`,
+		`INSERT INTO board_model_aliases (maker_id, code_norm, code_as_printed, model_id, source) VALUES ('tiandy', 'TC-C320N', 'TC-C320N', 'tiandy-tc-c320n', 'club'), ('tiandy', 'C2212610V1-0', 'C2212610V1.0', 'tiandy-tc-c320n', 'club')`,
+	} {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	camera := func(code string) map[string]any {
+		return model("tiandy", code, map[string]any{"category": "IP Camera", "soc_label": "", "sensor": "", "kind": "camera",
+			"original": []string{"en"}, "translated_from": "en"})
+	}
+	for range 2 {
+		if _, err := im.FromSnapshot(ctx, donor(t, "tiandy", camera("TC-C320N"), camera("TC-C32XN"))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for id, want := range map[string]string{"tiandy-tc-c320n": "gk7205v210 1 1", "tiandy-tc-c32xn": " 1 0"} {
+		var got string
+		if err := pool.QueryRow(ctx, `SELECT concat(coalesce(m.soc, ''), ' ',
+			(SELECT count(*) FROM board_units u WHERE u.model_id = m.id AND u.source = 'tiandy'), ' ',
+			(SELECT count(*) FROM board_model_aliases a WHERE a.model_id = m.id AND a.code_norm = 'C2212610V1-0'))
+			FROM board_models m WHERE id = $1`, id).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Errorf("%s: chip, units, marking %q, want %q", id, got, want)
+		}
+	}
+}
+
 // A Uniview page covers a camera's lens variants, and the one an owner sent may
 // be any of them: the page's camera is that board, chip and all, and its maker
 // answers to the UNV on the housing.
