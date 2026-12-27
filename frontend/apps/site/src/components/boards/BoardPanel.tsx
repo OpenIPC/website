@@ -164,7 +164,7 @@ export default function BoardPanel({ id, entry, all, loaded, locale, t, sources,
           </div>
         )}
 
-        {entry && chipUnknown(entry, inside) && <ChipAsk model={entry.id} locale={locale} t={t} />}
+        {entry && chipUnknown(entry, inside) && <ChipAsk model={entry.id} maker={entry.maker.id} locale={locale} t={t} />}
 
         {detail.state === 'ok' && detail.value.about.map((a, i) => (
           <section key={`${a.source}-${i}`} class="overflow-hidden rounded-lg border border-hairline" aria-label={sourceName(a.source)}>
@@ -351,20 +351,27 @@ export default function BoardPanel({ id, entry, all, loaded, locale, t, sources,
   );
 }
 
-/** What a board with no known chip asks its owner for: ipctool's output, or a photo of the chip. */
-export function ChipAsk({ model, locale, t }: { model: string; locale: Locale; t: BoardsT }) {
+/**
+ * What a board with no known chip asks its owner for: ipctool's output, or a
+ * photo of the chip. Hikvision prints its own codes on the chips, so there a
+ * boot log is asked for before a photo, and the codes have a page.
+ */
+export function ChipAsk({ model, maker, locale, t }: { model: string; maker?: string; locale: Locale; t: BoardsT }) {
   const [kind, setKind] = useState<SendKind | null>(null);
+  const hikvision = maker === 'hikvision';
+  const kinds = hikvision ? (['ipctool', 'boot_log', 'photo'] as const) : (['ipctool', 'photo'] as const);
   return (
     <section aria-labelledby="board-panel-chip" class="grid gap-2 rounded-md bg-[#fff4e2] px-3 py-2.5 text-sm">
       <h3 id="board-panel-chip" class="m-0 text-sm font-semibold">{t('chip_ask_title')}</h3>
-      <p class="m-0 max-w-[75ch]">{t('chip_ask_text')}</p>
+      <p class="m-0 max-w-[75ch]">{t(hikvision ? 'chip_ask_hikvision' : 'chip_ask_text')}</p>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        {(['ipctool', 'photo'] as const).map((k) => (
+        {kinds.map((k) => (
           <button key={k} type="button" aria-expanded={kind === k} class="site-btn site-btn-outline-primary site-btn-sm" onClick={() => setKind(kind === k ? null : k)}>
             {t(`chip_ask_${k}`)}
           </button>
         ))}
         <a href={pathFor(locale, '/cameras/report')}>{t('chip_ask_how')}</a>
+        {hikvision && <a href={pathFor(locale, '/cameras/hikvision-chips')}>{t('chip_ask_codes')}</a>}
       </div>
       {kind && <SendForm key={kind} model={model} kind={kind} locale={locale} t={t} />}
     </section>

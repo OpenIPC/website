@@ -506,6 +506,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/boards"/>
   </url>
   <url>
+    <loc>https://openipc.org/cameras/hikvision-chips</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/hikvision-chips"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/hikvision-chips"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/hikvision-chips"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/hikvision-chips"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/hikvision-chips</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/hikvision-chips"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/hikvision-chips"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/hikvision-chips"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/hikvision-chips"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/hikvision-chips</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/hikvision-chips"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/hikvision-chips"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/hikvision-chips"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/hikvision-chips"/>
+  </url>
+  <url>
     <loc>https://openipc.org/tools/high-resolution-timer</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/tools/high-resolution-timer"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/tools/high-resolution-timer"/>

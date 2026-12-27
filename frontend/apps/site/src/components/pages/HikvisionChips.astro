@@ -1,0 +1,61 @@
+---
+/**
+ * What the HK- codes Hikvision prints on its chips stand for, and what shows
+ * it (../../data/hikvision-chips.ts). A Hikvision camera with no known chip
+ * links here from its catalogue page (boards/BoardPanel, ChipAsk).
+ */
+import { HIKVISION_CHIPS, evidenceKey } from '../../data/hikvision-chips';
+import { allRows, socPath } from '../../lib/hardware';
+import { pathFor, useTranslations, type Locale } from '../../lib/i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const p = (key: string) => t(`pages.hikvision_chips.${key}`);
+
+const pages = new Map(allRows().map(({ vendor, soc }) => [soc.urlname, socPath(vendor, soc)]));
+const chipPage = (chip: string) => pages.get(chip.toLowerCase());
+const TONE: Record<string, string> = { confirmed: 'font-semibold text-ink', likely: 'text-ink' };
+---
+<div class="site-container mt-10 mb-16">
+  <p class="mb-1 text-xs font-semibold tracking-[.08em] text-body-secondary uppercase">{p('eyebrow')}</p>
+  <h1 class="mb-0 text-h1 font-semibold text-balance">{p('title')}</h1>
+  <p class="mt-3 mb-8 max-w-[62ch] text-lg text-body-secondary">{p('lede')}</p>
+
+  <table class="mb-4 block w-full text-left sm:table">
+    <thead class="sr-only sm:not-sr-only sm:table-header-group">
+      <tr class="text-sm text-body-secondary">
+        <th scope="col" class="py-2 pr-6 font-semibold">{p('col_code')}</th>
+        <th scope="col" class="py-2 pr-6 font-semibold">{p('col_chip')}</th>
+        <th scope="col" class="py-2 pr-6 font-semibold">{p('col_status')}</th>
+        <th scope="col" class="py-2 font-semibold">{p('col_evidence')}</th>
+      </tr>
+    </thead>
+    <tbody class="block sm:table-row-group">
+      {HIKVISION_CHIPS.map(({ code, status, chips }) => (
+        <tr id={code.toLowerCase()} class="grid gap-1 border-t border-hairline py-3 align-top sm:table-row sm:py-0">
+          <th scope="row" class="font-mono font-semibold whitespace-nowrap sm:py-3 sm:pr-6">{code}</th>
+          <td class:list={['sm:py-3 sm:pr-6', chips.length === 0 && 'hidden text-body-secondary sm:table-cell']}>
+            {chips.length === 0 && '—'}
+            {chips.map((chip, i) => {
+              const href = chipPage(chip);
+              return <>{i > 0 && ` ${p('or')} `}{href ? <a class="text-brand-blue" href={pathFor(locale, href)}>{chip}</a> : chip}</>;
+            })}
+          </td>
+          <td class:list={['sm:py-3 sm:pr-6', TONE[status] ?? 'text-body-secondary']}>{p(`status_${status}`)}</td>
+          <td class="max-w-[62ch] text-sm text-body-secondary sm:py-3">{p(`ev_${evidenceKey(code)}`)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="mb-10 max-w-[75ch] text-sm text-body-secondary">{p('own_marking')}</p>
+
+  <section class="rounded-xl border border-hairline p-6" aria-labelledby="hikvision-chips-help">
+    <h2 id="hikvision-chips-help" class="mb-2 text-xl font-semibold">{p('help_title')}</h2>
+    <p class="mb-4 max-w-[75ch]">{p('help_text')}</p>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <a class="site-btn site-btn-primary" href={pathFor(locale, '/cameras/boards')}>{p('help_find')}</a>
+      <a class="text-brand-blue" href={pathFor(locale, '/cameras/report')}>{p('help_report')}</a>
+    </div>
+  </section>
+</div>
