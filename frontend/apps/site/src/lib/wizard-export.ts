@@ -52,6 +52,15 @@ export interface PublishedBundle {
   firmware_file?: string;
 }
 
+/** One camera model's own build, which download_full_image takes as `device`. */
+export interface DeviceImage {
+  /** As OpenIPC/builder names the camera. */
+  name: string;
+  release: string;
+  /** The flash the build is made for, in MB. */
+  flash_size: number;
+}
+
 export interface WizardDocument {
   soc: string;
   model: string;
@@ -77,6 +86,8 @@ export interface WizardDocument {
   bl_nand_url?: string;
   bootloader_nand_published?: boolean;
   published: PublishedBundle[];
+  /** Camera models with an image of their own; absent where there are none. */
+  devices?: DeviceImage[];
   patterns: Patterns;
   editions: Availability;
   offerable: string[];

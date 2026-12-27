@@ -7,7 +7,7 @@
  * page is prerendered with the form, because that is what 105 of the 126 SoCs
  * show, and corrects itself when the export lands.
  */
-import type { WizardDocument } from '../../lib/wizard-export';
+import type { DeviceImage, WizardDocument } from '../../lib/wizard-export';
 import type { WizardSettings } from '../../lib/wizard-input';
 import { FLASH_CHIPS, PARTITION_LAYOUTS, type Narrowed } from '../../lib/wizard-menu';
 import { cardOnly, splitInstall, stockBootloaderOnly } from '../../lib/wizard-result';
@@ -62,6 +62,12 @@ export function versionName(t: Props['t'], release: string): string {
   return t(`firmware.version.${release}`, {
     fallback: release.charAt(0).toUpperCase() + release.slice(1),
   });
+}
+
+/** The full image of one camera model's own build. */
+function deviceImageHref(socHref: string, device: DeviceImage): string {
+  return `${socHref}/download_full_image?flash_size=${device.flash_size}`
+    + `&flash_type=nor&fw_release=${device.release}&device=${device.name}`;
 }
 
 export default function Form({
@@ -340,6 +346,20 @@ export default function Form({
                       </button>
                     </p>
                   </form>
+                  {doc?.devices && (
+                    <div class="site-alert site-alert-info" id="device-images">
+                      <h3>{show('device_images')}</h3>
+                      <p>{show('device_images_help')}</p>
+                      <ul class="mb-0">
+                        {doc.devices.map((device) => (
+                          <li key={`${device.name}-${device.release}`}>
+                            <a href={deviceImageHref(facts.socHref, device)}>{device.name}</a>
+                            {` (${versionName(t, device.release)}, ${device.flash_size} MB)`}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </>
             )

@@ -19,7 +19,8 @@ import (
 )
 
 // Handler answers .../socs/<soc>/download_full_image?flash_type=&flash_size=&fw_release=&layout=,
-// the address the installation wizard links to. It never sends the bytes
+// the address the installation wizard links to, with &device= for one camera
+// model's own build. It never sends the bytes
 // itself: it names the file and nginx sends it (X-Accel-Redirect), ranges and
 // all.
 type Handler struct {
@@ -56,6 +57,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.page(w, r, http.StatusNotFound, "This firmware does not exist.", soc)
 		return
 	}
+	spec.Device = q.Get("device")
 	idx, err := h.Index.Current()
 	if err != nil {
 		h.Log.Error("firmware: no index", "err", err)
@@ -226,6 +228,9 @@ func pathBase(path string) string { return filepath.Base(path) }
 // tooLargeMessage names the flash the build is made for when its build said so
 // (#285): "try the Lite edition" is no help to somebody already on Lite.
 func tooLargeMessage(spec Spec, idx *Index) string {
+	if spec.Device != "" {
+		return "This camera's firmware is too large for that flash size."
+	}
 	if f, ok := idx.Fit(BoardFor(spec.SoC, idx, spec.FlashType), spec.Release); ok && f.FlashMB > spec.SizeMB {
 		return fmt.Sprintf("This firmware is built for %d MB flash and does not fit %d MB. "+
 			"Choose a %d MB chip on the installation page.", f.FlashMB, spec.SizeMB, f.FlashMB)

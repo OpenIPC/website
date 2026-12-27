@@ -113,6 +113,9 @@ type Spec struct {
 	// package is published (the gk7205v200 family) the image keeps the fixed
 	// slots its bootloader boots as well.
 	Split bool
+	// Device is a camera model whose own builder build the image is made from
+	// (Index.Devices), "" for the SoC's. Always split.
+	Device string
 }
 
 // ErrInvalid is a request for something this builder does not make.
@@ -200,6 +203,9 @@ func (s Spec) Filename() string {
 	suffix := ""
 	if s.LayoutMB != NaturalLayout(s.SizeMB) {
 		suffix = fmt.Sprintf("-parts%dm", s.LayoutMB)
+	}
+	if s.Device != "" {
+		return fmt.Sprintf("openipc-%s-nor-%s-%s-%dmb.bin", model, s.Release, s.Device, s.SizeMB)
 	}
 	return fmt.Sprintf("openipc-%s-nor-%s-%dmb%s.bin", model, s.Release, s.SizeMB, suffix)
 }

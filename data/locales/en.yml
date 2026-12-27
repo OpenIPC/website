@@ -65,6 +65,8 @@ en:
         unavailable_nos_html: "Linux boots on a real {name} camera and its drivers load, but the ISP tuning and the streamer are not done, so there is no video stream yet. Progress shows up in the firmware channel in <a href=\"/community\">the chat</a>."
         bootloader: OpenIPC Bootloader
         bundle: OpenIPC Linux ({name})
+        device_images: "Images for one camera model"
+        device_images_help: "These carry the settings of the camera they are named for: its pins, sensor and Wi-Fi. If yours is in the list, take that image rather than the general one."
         camera_ip_address_title: four 8-bit fields separated by periods
         camera_mac_address_help: Optional. Leave it empty and the camera gives itself a stable unique address on first boot. Fill it in only to keep an address the camera already has — the one on its label.
         camera_mac_address_title: six 8-bit hex fields separated by columns or dashes

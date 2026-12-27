@@ -65,6 +65,8 @@ zh:
         unavailable_nos_html: "Linux 已能在真实的 {name} 摄像机上启动、驱动也能加载，但 ISP 调校和推流程序还没有完成，所以暂时没有视频流。进展会发布在<a href=\"/zh/community\">聊天室</a>的固件频道。"
         bootloader: OpenIPC 引导程序
         bundle: OpenIPC Linux ({name})
+        device_images: "特定摄像机型号的镜像"
+        device_images_help: "这些镜像包含对应摄像机的设置：引脚、传感器和 Wi-Fi。如果列表中有您的摄像机，请使用该镜像，而不是通用镜像。"
         camera_ip_address_title: 由小数点分隔的四个数字
         camera_mac_address_help: 可选。留空即可 — 摄像机会在首次启动时为自己分配一个固定的唯一地址。只有在想保留摄像机原有地址（即标签上那个）时才需要填写。
         camera_mac_address_title: 六个 8 位十六进制字段，用冒号或横线分隔

@@ -98,6 +98,9 @@ func (in Inputs) Key() string {
 
 // Resolve turns a spec into inputs against the current index.
 func Resolve(s Spec, idx *Index) (Inputs, error) {
+	if s.Device != "" {
+		return resolveDevice(s, idx)
+	}
 	s.Split = splitOnly(s, idx)
 	if s.Split {
 		// firmware.bin goes at the firmware offset whatever the partition
@@ -122,6 +125,28 @@ func Resolve(s Spec, idx *Index) (Inputs, error) {
 	in.UBoot, in.Linux = uboot, linux
 	in.Kernel, in.Rootfs = in.Spec.Members(idx)
 	return in, nil
+}
+
+// resolveDevice is Resolve for one camera model's build: the SoC's
+// bootloader, then the firmware.bin of the camera's own package. Refused for a
+// chip smaller than the build is made for.
+func resolveDevice(s Spec, idx *Index) (Inputs, error) {
+	s.Split = true
+	s.LayoutMB = NaturalLayout(s.SizeMB)
+	in := Inputs{Spec: s}
+	uboot, ok := idx.Asset(s.Bootloader())
+	if !ok {
+		return in, ErrUnknownAsset{s.Bootloader()}
+	}
+	if !s.nand() {
+		for _, d := range idx.Devices(s.SoC) {
+			if d.Name == s.Device && d.Edition == s.Release && d.Fit.FlashMB <= s.SizeMB {
+				in.UBoot, in.Linux, in.Rootfs = uboot, d.Asset, "firmware.bin."+d.Board
+				return in, nil
+			}
+		}
+	}
+	return in, ErrUnknownAsset{fmt.Sprintf("%s %s for %q on %d MB", s.SoC.Model, s.Release, s.Device, s.SizeMB)}
 }
 
 // plainName refuses anything that is not a bare file name.

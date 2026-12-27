@@ -827,6 +827,44 @@ func TestLoadIndexBuilderEditions(t *testing.T) {
 	}
 }
 
+// A camera model's split package enters the index under its own name, with the
+// flash its size report names; its plain package does not.
+func TestLoadIndexBuilderDevices(t *testing.T) {
+	pool := dbtest.New(t)
+	ctx := context.Background()
+	d1 := time.Date(2026, 12, 26, 21, 0, 0, 0, time.UTC)
+	if _, err := Save(ctx, pool, push(t, "nightly-20261226-a74b007", d1, "ak3918ev330"), "test"); err != nil {
+		t.Fatal(err)
+	}
+	eight, kernel, rootfs := 8, 1740, 5024
+	sizes := &SizeReport{Schema: 1, Board: "ak3918ev330", Variant: "lite", FlashMB: &eight}
+	sizes.Headroom.Kernel.UsedKB, sizes.Headroom.Rootfs.UsedKB = &kernel, &rootfs
+	b := &Payload{Schema: 1, Source: "builder",
+		Build: Build{ID: "nightly-20261226-31bbf17", Release: "nightly-20261226-31bbf17", SHA: strings.Repeat("b", 40),
+			BuiltAt: d1.Add(time.Hour), PublishedAt: d1.Add(2 * time.Hour)},
+		Platforms: []Platform{{Name: "ak3918ev330_lite_rollei-ipc88", Sizes: sizes}}}
+	for _, name := range []string{"ak3918ev330_lite_rollei-ipc88-nor.tgz", "ak3918ev330_lite_rollei-ipc88-nor-split.tgz"} {
+		b.Assets = append(b.Assets, Asset{Name: name, Size: 7_000_000, SHA256: sum})
+	}
+	if _, err := Save(ctx, pool, b, "test"); err != nil {
+		t.Fatal(err)
+	}
+	idx, err := LoadIndex(ctx, pool)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, ok := idx.Asset("ak3918ev330_lite_rollei-ipc88-nor-split.tgz")
+	if !ok || a.Repo != firmware.RepoBuilder || a.Release != "nightly-20261226-31bbf17" {
+		t.Errorf("split package: %+v %v", a, ok)
+	}
+	if _, ok := idx.Asset("ak3918ev330_lite_rollei-ipc88-nor.tgz"); ok {
+		t.Error("the plain package is in the index")
+	}
+	if f, ok := idx.DeviceFit("ak3918ev330_lite_rollei-ipc88"); !ok || f.FlashMB != 8 || f.RootfsKB != 5024 {
+		t.Errorf("fit %+v %v", f, ok)
+	}
+}
+
 // A board that goes split-only stops publishing its plain NOR package; the
 // index must stop offering the last one it kept. A board publishing both, an
 // edition with no split package and a board whose build failed keep theirs.

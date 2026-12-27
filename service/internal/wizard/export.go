@@ -91,6 +91,18 @@ func Document(soc *catalogue.SoC, idx *firmware.Index) []byte {
 		}
 	}
 	d.set("published", published)
+	// The camera models builder has an image of their own for. Only where
+	// there are any, as nand_stock_only below.
+	if e.bootloaderPublished() {
+		devices := []any{}
+		for _, dev := range e.idx.Devices(e.soc) {
+			devices = append(devices, obj{{"name", dev.Name}, {"release", dev.Edition},
+				{"flash_size", dev.Fit.FlashMB}})
+		}
+		if len(devices) > 0 {
+			d.set("devices", devices)
+		}
+	}
 	// Only where it is so, so every other document stays byte for byte what
 	// it was. The page then answers a NAND choice as it does a SoC with no
 	// OpenIPC bootloader: the package, the backup and the restore, and no

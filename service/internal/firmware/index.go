@@ -17,6 +17,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/OpenIPC/website/service/internal/catalogue"
 )
 
 // Asset is one file a build published, as the build pushed it.
@@ -73,6 +75,27 @@ func BuilderEdition(name string) (board, storage, edition string, ok bool) {
 		return "", "", "", false
 	}
 	return board, storage, edition, true
+}
+
+// builderDevice is one camera model's build on the split NOR layout:
+// <soc>_<edition>_<device>-nor-split.tgz.
+var builderDevice = regexp.MustCompile(`^([a-z0-9]+)_([a-z0-9]+)_([a-z0-9][a-z0-9_-]*)-nor-split\.tgz$`)
+
+// BuilderDevice says which board, edition and camera a builder asset is, when
+// it is a camera model's own build with a split NOR package. Its one
+// firmware.bin.<board> is what a full image takes, as firmware's own.
+func BuilderDevice(name string) (board, edition, device string, ok bool) {
+	m := builderDevice.FindStringSubmatch(name)
+	if m == nil || m[3] == "generic" {
+		return "", "", "", false
+	}
+	return m[1], m[2], m[3], true
+}
+
+// DeviceName is the name builder gives a camera's build, in its size report
+// and, with -nor-split.tgz, as the package.
+func DeviceName(board, edition, device string) string {
+	return board + "_" + edition + "_" + device
 }
 
 // SplitName is the split NOR package of a board's edition.
@@ -210,6 +233,48 @@ func (i *Index) Releases(board, storage string) []string {
 func (i *Index) Fit(board, edition string) (Fit, bool) {
 	f, ok := i.fits[board+"-"+edition]
 	return f, ok && f.FlashMB > 0
+}
+
+// DeviceFit is the flash fit of a camera model's build (DeviceName).
+func (i *Index) DeviceFit(name string) (Fit, bool) {
+	f, ok := i.fits[name]
+	return f, ok && f.FlashMB > 0
+}
+
+// Device is a camera model's own build that a SoC's full image can be made
+// from.
+type Device struct {
+	Board   string // the board its files are named for
+	Edition string
+	Name    string // the camera, as builder names it
+	Asset   Asset
+	Fit     Fit
+}
+
+// Devices are the camera builds a SoC installs, by name. Only behind an
+// OpenIPC bootloader that finds the split layout, and only where the build
+// reported the flash it is made for: nothing else says which chip it fits.
+func (i *Index) Devices(soc *catalogue.SoC) []Device {
+	if !soc.NORSplit || !ScansNORLayout(soc) {
+		return nil
+	}
+	var out []Device
+	for name, a := range i.assets {
+		if a.Repo != RepoBuilder {
+			continue
+		}
+		board, edition, device, ok := BuilderDevice(name)
+		if !ok || (board != soc.ModelDowncase() && board != Board(soc, nil)) {
+			continue
+		}
+		f, ok := i.DeviceFit(DeviceName(board, edition, device))
+		if !ok {
+			continue
+		}
+		out = append(out, Device{board, edition, device, a, f})
+	}
+	slices.SortFunc(out, func(a, b Device) int { return strings.Compare(a.Asset.Name, b.Asset.Name) })
+	return out
 }
 
 // Source hands out the current Index.

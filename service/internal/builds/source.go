@@ -143,7 +143,48 @@ func LoadIndex(ctx context.Context, pool *pgxpool.Pool) (*firmware.Index, error)
 		}
 	}
 	rows.Close()
-	return firmware.NewIndex(newest, assets, aliases, fits), rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	devices, err := loadBuilderDevices(ctx, pool, fits)
+	if err != nil {
+		return nil, err
+	}
+	return firmware.NewIndex(newest, append(assets, devices...), aliases, fits), nil
+}
+
+// loadBuilderDevices is the newest retained split NOR package of each camera
+// model builder builds for, under its own name, with the flash fit its size
+// report gives added to fits.
+func loadBuilderDevices(ctx context.Context, pool *pgxpool.Pool, fits map[string]firmware.Fit) ([]firmware.Asset, error) {
+	rows, err := pool.Query(ctx, `
+		SELECT DISTINCT ON (a.name) a.name, a.size, a.sha256, b.release,
+			coalesce(r.flash_mb, 0), coalesce(r.kernel_used_kb, 0), coalesce(r.rootfs_used_kb, 0)
+		FROM build_assets a JOIN builds b ON b.id = a.build_id
+		LEFT JOIN platform_reports r ON r.build_id = b.id AND r.platform || '-nor-split.tgz' = a.name
+		WHERE b.source = 'builder' AND a.name LIKE '%-nor-split.tgz'
+		ORDER BY a.name, b.built_at DESC, b.id DESC`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []firmware.Asset
+	for rows.Next() {
+		a := firmware.Asset{Repo: firmware.RepoBuilder}
+		var sha string
+		var f firmware.Fit
+		if err := rows.Scan(&a.Name, &a.Size, &sha, &a.Release, &f.FlashMB, &f.KernelKB, &f.RootfsKB); err != nil {
+			return nil, err
+		}
+		board, edition, device, ok := firmware.BuilderDevice(a.Name)
+		if !ok {
+			continue
+		}
+		a.Digest = "sha256:" + sha
+		fits[firmware.DeviceName(board, edition, device)] = f
+		out = append(out, a)
+	}
+	return out, rows.Err()
 }
 
 // loadPublished is, per board and storage, the editions each retained
