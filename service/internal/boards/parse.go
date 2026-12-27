@@ -101,6 +101,9 @@ var makers = map[string]Manufacturer{
 	// VStarcam (威视达康): first added by owners' reports, then its cameras
 	// from its Chinese site.
 	"VSTARCAM": {ID: "vstarcam", Name: "VStarcam", Aliases: []string{"威视达康"}, Position: 14},
+	// Tiandy (天地伟业): first added by owners' reports, then its cameras from
+	// its partner shop's list.
+	"TIANDY": {ID: "tiandy", Name: "Tiandy", Aliases: []string{"天地伟业"}, Position: 15},
 	"?":      {ID: "unknown", Name: "Unidentified maker", Position: 99},
 }
 

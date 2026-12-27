@@ -84,13 +84,19 @@ class Capture:
             time.sleep(self.delay - dt)
         self._last = time.monotonic()
 
-    def get(self, url, headers=None, wayback=False, refetch=False):
+    def post(self, url, query):
+        """The answer to a JSON query, kept as get's are, under the address and
+        the query."""
+        data = json.dumps(query, sort_keys=True)
+        return self.get(url + "#" + data, {"Content-Type": "application/json"}, data=data.encode())
+
+    def get(self, url, headers=None, wayback=False, refetch=False, data=None):
         """The body of url, fetched once per capture. Returns (entry, bytes) or
         (entry, None) when there is no body worth keeping."""
         if not refetch and url in self.seen and self.seen[url]["status"] == 200:
             e = self.seen[url]
             return e, self.read(e)
-        entry, body = self._fetch(url, headers)
+        entry, body = self._fetch(url, headers, data)
         host = urllib.parse.urlsplit(url).hostname or ""
         if entry["status"] != 200 and wayback and self.wayback_misses.get(host, 0) < 3:
             wb = "https://web.archive.org/web/2026id_/" + url
@@ -106,7 +112,7 @@ class Capture:
         self._record(entry)
         return entry, body
 
-    def _fetch(self, url, headers):
+    def _fetch(self, url, headers, data=None):
         host = urllib.parse.urlsplit(url).hostname or ""
         entry = {"url": url, "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "via": "direct"}
         if self.hosts is not None and not within(url, self.hosts):
@@ -117,8 +123,8 @@ class Capture:
             return entry, None
         self._wait()
         # Vendor paths carry Chinese directory names; urllib wants them encoded.
-        wire = urllib.parse.quote(url, safe=":/?&=%#@+,;~!$'()*[]")
-        req = urllib.request.Request(wire, headers={"User-Agent": UA, **(headers or {})})
+        wire = urllib.parse.quote(url.split("#")[0] if data else url, safe=":/?&=%#@+,;~!$'()*[]")
+        req = urllib.request.Request(wire, data=data, headers={"User-Agent": UA, **(headers or {})})
         for attempt in range(3):
             try:
                 with self._open(req, url) as r:
