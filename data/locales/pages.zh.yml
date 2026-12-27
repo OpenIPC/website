@@ -27,7 +27,7 @@ zh:
       how3: 一个交付物明确的试点项目。
       how4: 按你的需要提供持续的支持或开发。
       how_title: 合作是怎样进行的
-      licensing_html: '平台核心采用 MIT 许可证，欢迎商业使用。Majestic 推流器以二进制形式在 Prosperity 许可证下分发，可通过<a href="/partners">认证合作伙伴计划</a>另行商谈商业条款。不允许将 OpenIPC 及其组件用于军事用途。'
+      licensing_html: '平台核心采用 MIT 许可证，欢迎商业使用。Majestic 推流器以二进制形式按 Majestic EULA 分发，可通过<a href="/partners">认证合作伙伴计划</a>另行商谈商业条款。不允许将 OpenIPC 及其组件用于军事用途。'
       licensing_title: 授权，直说
       offer1_text: 优先修复、有保障的响应时间，以及对你产品所依赖平台的长期维护。
       offer1_title: 商业支持
@@ -357,7 +357,7 @@ zh:
       proj_latency_probe: 把端到端延迟拆成摄像头一半和浏览器一半，各自用同一时钟测量：无需 LED 和光电二极管。
       proj_libsalvage: 面向丢包链路的 RTP 视频接收器：先做 FlexFEC 恢复，再显示已到达的切片，而不是丢弃整帧。
       proj_lpr_wasm: 在浏览器中用两个 ONNX 模型查找并识别车牌：无需服务器，无需上传。权重采用 CC BY-NC。
-      proj_majestic: '固件核心中的推流器：RTSP、ONVIF、WebRTC、HLS、音频、夜视模式。以二进制形式在 Prosperity 许可证下分发，可另行商谈商业条款。'
+      proj_majestic: '固件核心中的推流器：RTSP、ONVIF、WebRTC、HLS、音频、夜视模式。以二进制形式按 Majestic EULA 分发，可另行商谈商业条款。'
       proj_majestic_af: 以运行时插件形式由 majestic 加载的自动对焦与 PTZ：对焦搜索和镜头电机协议独立于 majestic 核心。
       proj_motors: 为我们从原厂固件中还原出电机协议的摄像头提供水平、俯仰、变焦、对焦和光圈控制。
       proj_msposd: 在 OpenIPC 视频流上叠加 Betaflight、INAV 或 ArduPilot 的 OSD。
