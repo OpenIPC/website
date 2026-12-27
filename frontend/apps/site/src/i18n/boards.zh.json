@@ -13,7 +13,7 @@
     "chip_ask_how": "如何运行 ipctool",
     "chip_ask_ipctool": "粘贴 ipctool 输出",
     "chip_ask_photo": "发送芯片照片",
-    "chip_ask_text": "芯片决定适用哪种固件。如果您有这款摄像头，请在上面运行 ipctool 并粘贴其输出，或发送一张能看清芯片丝印的主板照片。",
+    "chip_ask_text": "芯片决定适用哪种固件。如果您有这款主板或摄像头，请在上面运行 ipctool 并粘贴其输出，或发送一张能看清芯片丝印的主板照片。",
     "chip_ask_title": "尚不清楚它使用的芯片",
     "clear": "清除筛选",
     "close": "关闭",

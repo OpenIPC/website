@@ -240,7 +240,7 @@ en:
       one: '{count} unit on record'
       other: '{count} units on record'
     chip_ask_title: 'Its chip is not known yet'
-    chip_ask_text: 'The chip decides which firmware fits. If you have this camera, run ipctool on it and paste what it prints, or send a photo of the board where the marking on the chip can be read.'
+    chip_ask_text: 'The chip decides which firmware fits. If you have this board or camera, run ipctool on it and paste what it prints, or send a photo of the board where the marking on the chip can be read.'
     chip_ask_ipctool: 'Paste ipctool''s output'
     chip_ask_photo: 'Send a photo of the chip'
     chip_ask_how: 'How to run ipctool'
