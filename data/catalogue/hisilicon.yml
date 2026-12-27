@@ -423,7 +423,9 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: ''
-  linux_filename: ''
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.hi3518ev201-nor-lite.tgz
   notes: ''
   urlname: hi3518ev201
   featured: false
@@ -446,7 +448,7 @@ socs:
 - family: HI3519DV500
   model: HI3519DV500
   version: ''
-  status: wip
+  status: mvp
   load_address: '0x42000000'
   sdk: ''
   kernel: ''

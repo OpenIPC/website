@@ -12,11 +12,13 @@ socs:
 - family: AX620
   model: AX620E
   version: ''
-  status: wip
+  status: mvp
   load_address: ''
   sdk: ''
   kernel: ''
   uboot_filename: ''
+  nor_split: true
+  nor_split_only: true
   linux_filename: openipc.ax620e-nor-lite.tgz
   notes: ''
   urlname: ax620e

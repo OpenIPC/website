@@ -30,6 +30,8 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: ''
+  nor_split: true
+  nor_split_only: true
   linux_filename: openipc.s3l-nor-ultimate.tgz
   notes: ''
   urlname: s3l

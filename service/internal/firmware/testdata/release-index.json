@@ -2126,6 +2126,168 @@
       "digest": "sha256:385187e5eb47ae7829da17554405ab33f99fc91663c0185e2599c1df5f33b6ea",
       "updated_at": "2026-12-20T15:53:18Z",
       "release": "latest"
+    },
+    "openipc.gk7102ca-nor-lite-split.tgz": {
+      "size": 6085753,
+      "digest": "sha256:325bdc56bab57e17c0161749bf0ea58ec1d34b2e6c81bb937960116e44b56143",
+      "updated_at": "2026-12-26T20:06:22Z",
+      "release": "latest"
+    },
+    "openipc.ssc359g-nor-lite-split.tgz": {
+      "size": 8121108,
+      "digest": "sha256:1161fb6bdc0aa295886735e9b272b490fa1e0bbd4a6cc144a14b0b8fab9a0a6a",
+      "updated_at": "2026-12-26T20:17:57Z",
+      "release": "latest"
+    },
+    "openipc.hi3518ev201-nor-lite-split.tgz": {
+      "size": 6539793,
+      "digest": "sha256:eb48a10bf4205f8c7154fc3af28f11d72d04c1082896fecac48b2c0d88b3bc33",
+      "updated_at": "2026-12-26T20:11:46Z",
+      "release": "latest"
+    },
+    "openipc.ak3910-nor-lite-split.tgz": {
+      "size": 6689507,
+      "digest": "sha256:4903f6d81b18982d0ef7c98256d215b360b466387c792f35c92d430458130cab",
+      "updated_at": "2026-12-26T20:03:32Z",
+      "release": "latest"
+    },
+    "openipc.ak3918-nor-lite-split.tgz": {
+      "size": 6689732,
+      "digest": "sha256:843c2c43e63b0c9f616a5cbbd1c69f2b8399fdb1ad2a7486be2b6a818fe0080b",
+      "updated_at": "2026-12-26T20:03:39Z",
+      "release": "latest"
+    },
+    "openipc.ak3918av130-nor-lite-split.tgz": {
+      "size": 6447325,
+      "digest": "sha256:566dec05275d0f1694cbe4e2d9474e697c53d2692f07408574ae3f1fe224d273",
+      "updated_at": "2026-12-26T20:03:49Z",
+      "release": "latest"
+    },
+    "u-boot-ak3918av130-nor.bin": {
+      "size": 252004,
+      "digest": "sha256:bbfeddc52e91d1baf79b8139ac1cdad1f42d0d310c073e691784e3323c7cc568",
+      "updated_at": "2026-12-26T11:51:38Z",
+      "release": "latest"
+    },
+    "u-boot-ssc325de-nor.bin": {
+      "size": 232148,
+      "digest": "sha256:de86b515a226f093ab5a4cf4f8b6a486328e1745d7dda77c53342ecbbceaa457",
+      "updated_at": "2026-12-26T22:18:44Z",
+      "release": "latest"
+    },
+    "u-boot-ssc327de-nor.bin": {
+      "size": 232152,
+      "digest": "sha256:cde955beb4c6c83985a5486652d02fd08fd923c9af547b8509a9a6dd0f27cd2f",
+      "updated_at": "2026-12-26T22:18:46Z",
+      "release": "latest"
+    },
+    "u-boot-ssc339g-nor.bin": {
+      "size": 232240,
+      "digest": "sha256:f3cb7a1e20180e6ec9e49fd7caa43cb1e38c867e00f01373b44bf6a18afcbbd4",
+      "updated_at": "2026-12-26T22:19:01Z",
+      "release": "latest"
+    },
+    "u-boot-ssc359g-nor.bin": {
+      "size": 232172,
+      "digest": "sha256:6fb3f4e4b8f247ea07e9f0ef0860addbf6da1cb9945ecb856c366dcabbdd72e3",
+      "updated_at": "2026-12-26T22:19:02Z",
+      "release": "latest"
+    },
+    "u-boot-ssc373-nor.bin": {
+      "size": 233736,
+      "digest": "sha256:9c528eb21faa65d190942cc020bd39e7217f81eac2c8774af9e70fa1bb9fd9ef",
+      "updated_at": "2026-12-26T22:19:05Z",
+      "release": "latest"
+    },
+    "u-boot-ssc375-nor.bin": {
+      "size": 233772,
+      "digest": "sha256:541e3e3ef8d89a8cda9d4ceaaffd299de9be290b46f93f8be3b1885289ef3e4b",
+      "updated_at": "2026-12-26T22:19:07Z",
+      "release": "latest"
+    },
+    "u-boot-ssc385-nor.bin": {
+      "size": 248708,
+      "digest": "sha256:a6eb883696ff9d997f33e9bcc5718b3be21edb8a08cd7ba9a2edd5602763c5ad",
+      "updated_at": "2026-12-26T22:19:21Z",
+      "release": "latest"
+    },
+    "u-boot-ssc385d-nor.bin": {
+      "size": 248752,
+      "digest": "sha256:596be65ac644444042d9336f7a856a255bf6f872f16e0db93f24419af62dcab3",
+      "updated_at": "2026-12-26T22:19:23Z",
+      "release": "latest"
+    },
+    "u-boot-ssc387-nor.bin": {
+      "size": 248708,
+      "digest": "sha256:cd7ef9591272ed0cb495b24f9ea7f125a21c891654629534d5ccd9b3fad9f530",
+      "updated_at": "2026-12-26T22:19:24Z",
+      "release": "latest"
+    },
+    "u-boot-ssd201-nor.bin": {
+      "size": 232336,
+      "digest": "sha256:dd5e9549c31c6ba6d20143db83780a91e4fe3f09557b503e5cde348353a995eb",
+      "updated_at": "2026-12-26T22:19:26Z",
+      "release": "latest"
+    },
+    "u-boot-ssd202d-nor.bin": {
+      "size": 232352,
+      "digest": "sha256:8c0eb2eb5310e11356079936aa6b2666132a68e787067c56da67f669afa371dd",
+      "updated_at": "2026-12-26T22:19:27Z",
+      "release": "latest"
+    },
+    "u-boot-ssc029a-nor.bin": {
+      "size": 228248,
+      "digest": "sha256:e5270fffa04291fc83c56b6d84247fa3b80c92ec4d29eb82b98293172849e8fd",
+      "updated_at": "2026-12-26T22:18:30Z",
+      "release": "latest"
+    },
+    "u-boot-ssc029b-nor.bin": {
+      "size": 228248,
+      "digest": "sha256:4ab78def3bda0e690931def435f6616ded42fa4cbd47e94328181f8e81e51eb1",
+      "updated_at": "2026-12-26T22:18:31Z",
+      "release": "latest"
+    },
+    "u-boot-ssc029c-nor.bin": {
+      "size": 228248,
+      "digest": "sha256:4ac999353eaf20e1f53ece901f49a0b8f8141058c76173be3fe71766a3af84f4",
+      "updated_at": "2026-12-26T22:18:33Z",
+      "release": "latest"
+    },
+    "u-boot-ssc034a-nor.bin": {
+      "size": 248748,
+      "digest": "sha256:e3e6d0f0f1e0dfab4611a4900af50e38887f8374e402793d9ece22ae4125f1fb",
+      "updated_at": "2026-12-26T22:18:35Z",
+      "release": "latest"
+    },
+    "u-boot-ssc034b-nor.bin": {
+      "size": 248756,
+      "digest": "sha256:a6cbc8d7c8294e15aefdb2d2f32d25bcc74f9efe5fb1047c0e6811981bccdbeb",
+      "updated_at": "2026-12-26T22:18:36Z",
+      "release": "latest"
+    },
+    "openipc.ax620e-nor-lite-split.tgz": {
+      "size": 14032641,
+      "digest": "sha256:c7eb43d6080194ea6a690cdd36faf61e2fc882adf90a68decd944e7324432f94",
+      "updated_at": "2026-12-25T08:19:15Z",
+      "release": "latest"
+    },
+    "openipc.s3l-nor-ultimate-split.tgz": {
+      "size": 7496847,
+      "digest": "sha256:5445a24bbc73453f4921cea81ce09e2e347d5bb7c24d55e9263cbeb2d0004e37",
+      "updated_at": "2026-12-26T20:15:32Z",
+      "release": "latest"
+    },
+    "openipc.ssc373-nor-lite-split.tgz": {
+      "size": 5119990,
+      "digest": "sha256:974b99984a92c9ad34c5cf3f53cb5dfd03b01a9d546af93afa15f8f4edbc3488",
+      "updated_at": "2026-12-26T20:18:00Z",
+      "release": "latest"
+    },
+    "openipc.ssc375-nor-lite-split.tgz": {
+      "size": 5119612,
+      "digest": "sha256:8cbf532088e62920cf3b1eba0ea7442fcf29f61fb9c69b53522242302dcc8cae",
+      "updated_at": "2026-12-26T20:18:02Z",
+      "release": "latest"
     }
   },
   "fits": {

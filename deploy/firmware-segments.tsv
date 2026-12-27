@@ -3,8 +3,10 @@
 # Regenerate: jq -r '.vendors[] as $v | $v.socs[] | [.urlname,$v.urlname,(.family//""),(.segment//"")] | @tsv' \
 #   frontend/apps/site/src/data/catalogue.json | LC_ALL=C sort > deploy/firmware-segments.tsv
 # service/deploytest keeps this in step with the catalogue; a stale file fails the suite.
+ak3910	anyka	AK3918EV300	
 ak3916ev300	anyka	AK3918EV300	
 ak3916ev301	anyka		
+ak3918	anyka	AK3918EV300	
 ak3918av100	anyka	AK3918AV100	
 ak3918av100x	anyka	AK3918AV100	
 ak3918av130	anyka	AK3918EV300	
@@ -124,6 +126,8 @@ nt98561	novatek	NT9856X
 nt98562	novatek	NT9856X	
 nt98566	novatek	NT9856X	
 nt98633	novatek	NT9863X	cctv
+rk3568	rockchip	RK35XX	
+rk3588	rockchip	RK35XX	
 rv1103	rockchip	RV110X	
 rv1103b	rockchip	RV110X	
 rv1106	rockchip	RV110X	
@@ -163,7 +167,8 @@ ssc338g	sigmastar	INFINITY6E
 ssc338q	sigmastar	INFINITY6E	fpv
 ssc339g	sigmastar	INFINITY6E	
 ssc359g	sigmastar	MERCURY6	
-ssc375	sigmastar		
+ssc373	sigmastar	IFADO	
+ssc375	sigmastar	IFADO	
 ssc377	sigmastar	INFINITY6C	
 ssc377d	sigmastar	INFINITY6C	
 ssc377de	sigmastar	INFINITY6C	

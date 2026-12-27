@@ -25,7 +25,7 @@ socs:
 - family: GM8136
   model: GM8135
   version: ''
-  status: wip
+  status: mvp
   load_address: '0x2000000'
   sdk: ''
   kernel: ''

@@ -1,4 +1,4 @@
-# Anyka — 12 SoC(s).
+# Anyka — 14 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -9,6 +9,21 @@ full_name: null
 website_url: null
 notes: null
 socs:
+- family: AK3918EV300
+  model: AK3910
+  version: ''
+  status: nos
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.ak3910-nor-lite.tgz
+  notes: 'No video streamer in the image yet.'
+  urlname: ak3910
+  featured: false
+  segment: null
 - family: AK3918EV300
   model: AK3916EV300
   version: ''
@@ -37,10 +52,25 @@ socs:
   urlname: ak3916ev301
   featured: false
   segment: null
+- family: AK3918EV300
+  model: AK3918
+  version: ''
+  status: nos
+  load_address: '0x82000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.ak3918-nor-lite.tgz
+  notes: 'Also marked AK3916. No video streamer in the image yet.'
+  urlname: ak3918
+  featured: false
+  segment: null
 - family: AK3918AV100
   model: AK3918AV100
   version: ''
-  status: wip
+  status: mvp
   load_address: '0x82000000'
   sdk: ''
   kernel: ''
@@ -54,7 +84,7 @@ socs:
 - family: AK3918AV100
   model: AK3918AV100X
   version: ''
-  status: wip
+  status: mvp
   load_address: '0x82000000'
   sdk: ''
   kernel: ''
@@ -76,7 +106,7 @@ socs:
   nor_split: true
   nor_split_only: true
   linux_filename: openipc.ak3918av130-nor-lite-split.tgz
-  notes: 'Firmware only, no U-Boot of OpenIPC''s yet, and no video streamer in the image (OpenIPC/firmware#2962).'
+  notes: 'No video streamer in the image yet (OpenIPC/firmware#2962).'
   urlname: ak3918av130
   featured: false
   segment: null
