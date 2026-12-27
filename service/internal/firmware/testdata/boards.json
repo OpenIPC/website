@@ -112,7 +112,7 @@
     "vendor": "Anyka",
     "model": "AK3918AV130",
     "board": "ak3918av130",
-    "uboot": "u-boot-ak3918av130-nor.bin",
+    "uboot": "",
     "nor_lite": "openipc.ak3918av130-nor-lite.tgz",
     "nand_lite": "openipc.ak3918av130-nand-lite.tgz"
   },

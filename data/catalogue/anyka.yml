@@ -102,7 +102,7 @@ socs:
   load_address: '0x82000000'
   sdk: ''
   kernel: ''
-  uboot_filename: u-boot-ak3918av130-nor.bin
+  uboot_filename: ''
   nor_split: true
   nor_split_only: true
   linux_filename: openipc.ak3918av130-nor-lite-split.tgz
