@@ -682,7 +682,7 @@
       "flight_title": "See it on a real flight",
       "fpv_text": "A fully open digital FPV system: no locked ecosystem, no paired hardware, no firmware ceiling. Build the air unit from a supported camera, pick your ground station, and tune every stage of the pipeline.",
       "fpv_title": "FPV: from lens to goggles",
-      "handover_text": "devourer can run several access points on one shared clock and hand a moving robot from one to the next, making the new connection before dropping the old. It works on our test rig and is not a product yet.",
+      "handover_text": "devourer can run several access points on one shared clock and hand a moving robot from one to the next, making the new connection before dropping the old.",
       "handover_title": "Drive from one cell to the next",
       "hardware_text_html": "Air units are built from supported cameras and AIO boards — start from the <a href=\"/supported-hardware\">supported hardware list</a>. RunCam and other vendors ship OpenIPC-based FPV hardware out of the box.",
       "hardware_title": "Hardware",
