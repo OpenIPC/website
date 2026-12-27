@@ -22,14 +22,20 @@ import urllib.request
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
 
 
+def within(url, hosts):
+    u = urllib.parse.urlsplit(url)
+    return u.scheme == "https" and u.hostname in hosts
+
+
 class _Within(urllib.request.HTTPRedirectHandler):
-    """Follows a redirect to one of hosts only; any other fails as its 3xx."""
+    """Follows a redirect to one of hosts, over HTTPS, only; any other fails as
+    its 3xx."""
 
     def __init__(self, hosts):
         self.hosts = hosts
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if urllib.parse.urlsplit(newurl).hostname not in self.hosts:
+        if not within(newurl, self.hosts):
             return None
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -39,7 +45,7 @@ class Capture:
         self.root = root
         self.delay = delay
         self.insecure_hosts = set(insecure_hosts)
-        # Where given, the only hosts a redirect may lead to.
+        # Where given, the only hosts asked, over HTTPS, redirects included.
         self.hosts = hosts
         os.makedirs(os.path.join(root, "files"), exist_ok=True)
         self.log_path = os.path.join(root, "log.jsonl")
@@ -103,6 +109,9 @@ class Capture:
     def _fetch(self, url, headers):
         host = urllib.parse.urlsplit(url).hostname or ""
         entry = {"url": url, "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "via": "direct"}
+        if self.hosts is not None and not within(url, self.hosts):
+            entry.update(status=0, error="not one of the hosts this capture asks")
+            return entry, None
         if host in self.dead_hosts:
             entry.update(status=0, error="host does not resolve (seen earlier in this run)")
             return entry, None

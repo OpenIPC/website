@@ -271,13 +271,24 @@ def entry_of(cap, p, what, codes, lines, rows, files, dropped):
              "links": [{"kind": "vendor_page", "label": "vstarcam.cn", "url": p["url"]}], "files": []}
     if chip_of(cpu):
         entry["soc_label"] = chip_of(cpu)
-    if s := sensor_of(got.get("图像传感器") or got.get("传感器")):
+    if s := sensor_of(got.get("图像传感器") or got.get("传感器") or got.get("CPU/图像传感器")):
         entry["sensor"] = s
     if p["photo"]:
         ext, _ = picture(os.path.join(cap, p["photo"]["file"]))
         n, pth = files.add(p["photo"]["file"], f"{codes[0]}-photo{ext}", set())
         entry["files"].append({"kind": "photo_front", "name": n, "path": pth})
     return entry
+
+
+def joined(models, codes):
+    """Whether one of codes is a camera here already; its other codes then
+    become that camera's aliases."""
+    owners = [m for m in models.values() if {m["code"], *m["aliases"]} & set(codes)]
+    if len(owners) > 1:
+        sys.exit(f"{codes} are {[m['code'] for m in owners]}, listed as different cameras")
+    for m in owners:
+        m["aliases"] += [c for c in codes if c not in (m["code"], *m["aliases"])]
+    return bool(owners)
 
 
 def check():
@@ -295,6 +306,12 @@ def check():
     for raw in (side, after, after.replace("</tr><tr><td>B1", "</tr></table><table><tr><td>B1")):
         if specs_of(raw) != [(["A1"], [("处理器", "T23")]), (["B1"], [("处理器", "T31")])]:
             sys.exit(f"two cameras read as {specs_of(raw)}")
+    here = {"A1": {"code": "A1", "aliases": []}}
+    if not joined(here, ["A1", "B1"]) or not joined(here, ["B1"]) or joined(here, ["C1"]) or here["A1"]["aliases"] != ["B1"]:
+        sys.exit(f"a code listed again reads as {here}")
+    both = entry_of("", {"section": "", "url": "", "photo": None}, "摄像机", ["A1"], [], [("CPU/图像传感器", "君正T40，GC2083")], None, collections.Counter())
+    if (both.get("soc_label"), both.get("sensor")) != ("T40", "GC2083"):
+        sys.exit(f"a processor and sensor row reads as {both}")
     if name_of("AOV双目枪球机", 0) != "AOV dual-lens fixed and PTZ camera":
         sys.exit(name_of("AOV双目枪球机", 0))
 
@@ -307,7 +324,7 @@ def main():
     check()
     with open(os.path.join(args.cap, "capture.json")) as f:
         pages = json.load(f)["pages"]
-    files, models, taken, out, dropped = Files(args.cap), {}, set(), [], collections.Counter()
+    files, models, out, dropped = Files(args.cap), {}, [], collections.Counter()
     for p in pages:
         with open(os.path.join(args.cap, p["file"]), encoding="utf-8", errors="replace") as f:
             raw = f.read()
@@ -324,12 +341,10 @@ def main():
         else:
             sys.exit(f"{title}: {len(found)} specifications for {codes}")
         for own, lines, rows in each:
-            mine = [c for c in own if c not in taken]
-            if not mine:
+            if joined(models, own):
                 out.append(f"already listed: {title}")
                 continue
-            taken.update(mine)
-            models[mine[0]] = entry_of(args.cap, p, what, mine, lines, rows, files, dropped)
+            models[own[0]] = entry_of(args.cap, p, what, own, lines, rows, files, dropped)
     left = {x for m in models.values() for l in ("en", "ru") for x in [*m["texts"][l].values(), *(c for r in m["specs"][l] for c in r)] if HAN.search(x)}
     if left:
         sys.exit("still Chinese:\n  " + "\n  ".join(sorted(left)))
