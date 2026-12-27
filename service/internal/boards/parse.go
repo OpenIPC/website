@@ -98,6 +98,9 @@ var makers = map[string]Manufacturer{
 	// Uniview (宇视科技), UNV on its cameras: first added by owners' reports,
 	// then its network cameras from its site.
 	"UNIVIEW": {ID: "uniview", Name: "Uniview", Aliases: []string{"UNV", "宇视"}, Position: 13},
+	// VStarcam (威视达康): first added by owners' reports, then its cameras
+	// from its Chinese site.
+	"VSTARCAM": {ID: "vstarcam", Name: "VStarcam", Aliases: []string{"威视达康"}, Position: 14},
 	"?":      {ID: "unknown", Name: "Unidentified maker", Position: 99},
 }
 

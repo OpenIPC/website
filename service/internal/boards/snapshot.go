@@ -105,6 +105,10 @@ var Snapshots = map[string]string{
 	// cameras, 370 product pages of its site: specifications, a photo and the
 	// datasheets of each. No chip: its pages name none.
 	"uniview": "46b9653ed976c04457e8985d0503d6a77df8093959f9b4b02908e9e9066f98b3",
+	// boards-donors/vstarcam/snapshot-fc87e2ffc17e.tar: VStarcam's cameras, 177 from
+	// its Chinese site: specifications and a photo; 110 with a chip (35 of them
+	// by family only, as T23) and 76 with a sensor, as the pages name them.
+	"vstarcam": "fc87e2ffc17e8222c317502110baab7e045fd9b468f9ee41d74f35e67c433757",
 }
 
 type Snapshot struct {
