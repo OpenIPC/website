@@ -1279,6 +1279,42 @@ func TestAHikvisionCameraAnswersToItsSubModels(t *testing.T) {
 	}
 }
 
+// VStarcam's Wi-Fi and 4G models of one camera can have different chips, so each
+// is a camera of its own; a chip named only by its family resolves to none, and
+// the one an owner's camera gave stands.
+func TestAVStarcamCameraKeepsItsOwnChip(t *testing.T) {
+	pool, root := imported(t)
+	im := &Importer{Pool: pool, Log: quiet(), Root: root, Resolve: supported}
+	ctx := context.Background()
+	for _, q := range []string{
+		`INSERT INTO board_manufacturers (id, name, aliases) VALUES ('vstarcam', 'Vstarcam', '{}')`,
+		`INSERT INTO board_models (id, manufacturer_id, model, soc, soc_label, kind) VALUES ('vstarcam-c662', 'vstarcam', 'C662', 't23n', 'T23N', 'camera')`,
+		`INSERT INTO board_model_aliases (maker_id, code_norm, code_as_printed, model_id, source) VALUES ('vstarcam', 'C662', 'C662', 'vstarcam-c662', 'club')`,
+	} {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	camera := func(code, soc string) map[string]any {
+		return model("vstarcam", code, map[string]any{"category": "Wi-Fi Camera", "soc_label": soc, "sensor": "", "kind": "camera",
+			"original": []string{"zh"}, "translated_from": "zh"})
+	}
+	for range 2 {
+		if _, err := im.FromSnapshot(ctx, donor(t, "vstarcam", camera("C662", ""), camera("CG622", "Hi3516CV610"), camera("CB65", "T23"))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for id, want := range map[string]string{"vstarcam-c662": "t23n T23N", "vstarcam-cg622": "hi3516cv610 Hi3516CV610", "vstarcam-cb65": " T23"} {
+		var got string
+		if err := pool.QueryRow(ctx, `SELECT coalesce(soc, '') || ' ' || coalesce(soc_label, '') FROM board_models WHERE id = $1`, id).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Errorf("%s is on %q, want %q", id, got, want)
+		}
+	}
+}
+
 // A Uniview page covers a camera's lens variants, and the one an owner sent may
 // be any of them: the page's camera is that board, chip and all, and its maker
 // answers to the UNV on the housing.
