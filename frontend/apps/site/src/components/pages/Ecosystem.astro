@@ -188,7 +188,7 @@ const FAQ = ['streamers', 'recorders'];
       {FAQ.map((entry) => (
         <div class="mb-6 max-w-[70ch]">
           <h3 class="mb-2 text-lg font-semibold">{k(`faq_${entry}_q`)}</h3>
-          <p class="mb-0 text-body-secondary">{k(`faq_${entry}_a`)}</p>
+          <p class="mb-0 text-body-secondary" set:html={k(`faq_${entry}_a_html`)} />
         </div>
       ))}
     </section>
