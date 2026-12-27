@@ -2,6 +2,12 @@
 /**
  * The low latency page (#160).
  *
+ * Built around the adapter: the same Wi-Fi dongle carries the digital link,
+ * receives analog video and shows the spectrum, and the three cards under the
+ * header jump to each. The analog and spectrum parts are community projects
+ * on top of devourer, so the page says whose they are and whose figures it
+ * quotes; what they receive beyond analog is left to their own pages.
+ *
  * The air-unit builds section (#190) exists because the FPV copy above it
  * tells the reader to "pick your ground station" and the site never said what
  * there was to pick from. Since #390 each build can be installed from here:
@@ -42,7 +48,8 @@ import { getImage } from 'astro:assets';
 import FlightCompare, { type FlightLabels } from '../flight/FlightCompare';
 import { FLIGHT, rndPlayerUrl } from '../../data/flight';
 import flightPoster from '../../assets/pages/flight-mabur-2026-10.jpg';
-import { FPV_STACKS } from '../../data/fpv-stacks';
+import { FPV_STACKS, MANUAL_LINKS } from '../../data/fpv-stacks';
+import { ANALOG_ADAPTERS, ANALOG_APPS } from '../../data/analog-rx';
 import { VENDORS } from '../../lib/hardware';
 
 const { locale } = Astro.props as { locale: Locale };
@@ -53,6 +60,20 @@ const CHAIN: [string, string][] = [
   ['camera-video', 'how_tx'],
   ['broadcast-pin', 'how_link'],
   ['display', 'how_rx'],
+];
+
+const JOBS: [string, string][] = [
+  ['broadcast-pin', 'link'],
+  ['headset-vr', 'analog'],
+  ['speedometer2', 'spectrum'],
+];
+
+const DOCS = 'https://github.com/OpenIPC/devourer/blob/master/docs';
+const FEATURES: [string, string][] = [
+  ['hop', 'fhss.md'],
+  ['move', 'adaptive-channel-migration.md'],
+  ['range', 'narrowband.md'],
+  ['resend', 'aggregation.md'],
 ];
 
 const GUIDE = 'https://github.com/OpenIPC/wiki/blob/master/en/fpv.md';
@@ -94,11 +115,26 @@ const flightLabels: FlightLabels = {
 
 <div class="site-container">
   <article>
-    <h2 class="mb-6 text-2xl">{k('how_title')}</h2>
+    <nav class="mb-12 grid gap-4 md:grid-cols-3" aria-label={k('jobs_label')}>
+      {JOBS.map(([icon, key]) => (
+        <a
+          class="flex h-full gap-4 rounded-lg border border-hairline bg-white p-5 text-inherit no-underline hover:border-brand-blue"
+          href={`#${key}`}
+        >
+          <Icon name={icon} class="mt-1 block size-6 shrink-0 text-brand-blue [&>svg]:size-full" />
+          <span>
+            <span class="block font-semibold text-brand-blue">{k(`job_${key}_title`)}</span>
+            <span class="block text-sm text-body-secondary">{k(`job_${key}_text`)}</span>
+          </span>
+        </a>
+      ))}
+    </nav>
+
+    <h2 class="mb-6 text-2xl" id="link">{k('how_title')}</h2>
     <div class="mb-4 grid gap-6 text-center md:grid-cols-3">
       {CHAIN.map(([icon, key]) => (
         <div class="h-full rounded-lg border border-hairline bg-white p-5">
-          <Icon name={icon} class="mx-auto size-7 text-brand-blue" />
+          <Icon name={icon} class="mx-auto block size-7 text-brand-blue [&>svg]:size-full" />
           <h3 class="mt-3 mb-2 text-base font-semibold">{k(`${key}_title`)}</h3>
           <p class="mb-0 text-sm text-body-secondary" set:html={k(`${key}_text_html`)} />
         </div>
@@ -106,26 +142,31 @@ const flightLabels: FlightLabels = {
     </div>
     <p class="mb-12 text-center text-sm text-body-secondary">TX&nbsp;&rarr;&nbsp;devourer&nbsp;&rarr;&nbsp;RX</p>
 
-    <div class="mb-12 grid gap-12 lg:grid-cols-2" id="fpv">
-      <div>
-        <h2 class="mb-3 text-2xl">{k('fpv_title')}</h2>
-        <p class="mb-4 text-body-secondary">{k('fpv_text')}</p>
-        <p class="flex flex-wrap gap-3">
-          <a class="site-btn site-btn-primary" href={GUIDE}>{k('cta_guide')}</a>
-          <a class="site-btn site-btn-outline-primary" href={FPV_CHAT}>{k('cta_chat')}</a>
-        </p>
-      </div>
-      <div>
-        <h2 class="mb-3 text-2xl">{k('robotics_title')}</h2>
-        <p class="mb-3 text-body-secondary">{k('robotics_text1')}</p>
-        <p class="mb-4 text-body-secondary">{k('robotics_text2')}</p>
-        <p class="mb-4 flex flex-wrap gap-3">
-          <a class="site-btn site-btn-outline-primary" href={pathFor(locale, '/teleoperation')}>
-            {k('robotics_cta')}
-          </a>
-        </p>
-        <p class="mb-0" set:html={k('business_bridge_html')} />
-      </div>
+    <h3 class="mb-1 text-xl font-semibold">{k('features_title')}</h3>
+    <p class="mb-6 text-body-secondary">{k('features_note')}</p>
+    <div class="mb-12 grid gap-x-10 gap-y-6 md:grid-cols-2">
+      {FEATURES.map(([key, doc]) => (
+        <div class="border-t border-hairline pt-4">
+          <h4 class="mb-1 text-base font-semibold">{k(`feature_${key}_title`)}</h4>
+          {key === 'range' ? (
+            <p class="mb-1 text-sm text-body-secondary" set:html={k('feature_range_text_html')} />
+          ) : (
+            <p class="mb-1 text-sm text-body-secondary">{k(`feature_${key}_text`)}</p>
+          )}
+          <p class="mb-0 text-sm">
+            <a href={`${DOCS}/${doc}`} aria-label={`${k('feature_more')}: ${k(`feature_${key}_title`)}`}>{k('feature_more')}</a>
+          </p>
+        </div>
+      ))}
+    </div>
+
+    <div class="mb-12" id="fpv">
+      <h2 class="mb-3 text-2xl">{k('fpv_title')}</h2>
+      <p class="mb-4 max-w-[75ch] text-body-secondary">{k('fpv_text')}</p>
+      <p class="mb-0 flex flex-wrap gap-3">
+        <a class="site-btn site-btn-primary" href={GUIDE}>{k('cta_guide')}</a>
+        <a class="site-btn site-btn-outline-primary" href={FPV_CHAT}>{k('cta_chat')}</a>
+      </p>
     </div>
 
     <div class="mb-12" id="builds">
@@ -150,23 +191,15 @@ const flightLabels: FlightLabels = {
           </div>
         ))}
       </div>
-    </div>
-
-    <div
-      class="mb-12 grid items-center gap-x-10 gap-y-5 rounded-lg border border-hairline bg-surface-alt p-6 md:grid-cols-[minmax(0,1fr)_auto]"
-      id="support"
-    >
-      <div>
-        <h2 class="mb-1 text-2xl">{k('support_title')}</h2>
-        <p class="mb-3 text-body-secondary">{k('support_text')}</p>
-        <p class="mb-0 font-mono text-[.8125rem] text-body-secondary" set:html={k('support_rate_html')} />
-      </div>
-      <div class="flex flex-col items-start gap-3">
-        <a class="site-btn site-btn-primary" href={SUPPORT_HOURS} data-event="lowlat:offer">{k('support_cta')}</a>
-        <a
-          href={`${pathFor(locale, '/business')}?ref=lowlat&segment=fpv`}
-          data-event="lowlat:offer:business"
-        >{k('support_business')}</a>
+      <h3 class="mt-8 mb-1 text-base font-semibold">{k('manual_title')}</h3>
+      <p class="mb-4 text-sm text-body-secondary">{k('manual_lede')}</p>
+      <div class="grid gap-x-10 gap-y-4 md:grid-cols-2">
+        {MANUAL_LINKS.map((link) => (
+          <p class="mb-0 border-t border-hairline pt-4 text-sm text-body-secondary">
+            <a class="font-semibold" href={link.href}>{link.name}</a><br />
+            {k(`manual_${link.key}_text`)}
+          </p>
+        ))}
       </div>
     </div>
 
@@ -213,6 +246,94 @@ const flightLabels: FlightLabels = {
         <h3 class="mb-2 text-xl font-semibold">{k('flight_title')}</h3>
         <p class="mb-3 text-body-secondary">{k('flight_text')}</p>
         <p class="mb-0 text-sm text-body-secondary" set:html={k('flight_credit_html')} />
+      </div>
+    </div>
+
+    <section class="mb-12 border-t border-hairline pt-8" aria-labelledby="analog">
+      <h2 class="mb-1 text-2xl" id="analog">{k('analog_title')}</h2>
+      <p class="mb-6 max-w-[75ch] text-body-secondary">{k('analog_lede')}</p>
+      <ol class="mb-8 grid list-none gap-6 pl-0 sm:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((n) => (
+          <li class="border-t-2 border-brand-blue pt-3">
+            <h3 class="mb-1 text-base font-semibold">{`${n}. ${k(`analog_step${n}_title`)}`}</h3>
+            <p class="mb-0 text-sm text-body-secondary">{k(`analog_step${n}_text`)}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="mb-6 grid gap-10 lg:grid-cols-2">
+        <div>
+          <h3 class="mb-3 text-base font-semibold">{k('analog_adapters_title')}</h3>
+          <table class="mb-0 w-full text-left text-sm">
+            <thead class="sr-only">
+              <tr><th scope="col">{k('analog_col_adapter')}</th><th scope="col">{k('analog_col_result')}</th></tr>
+            </thead>
+            <tbody>
+              {ANALOG_ADAPTERS.map((a) => (
+                <tr class="border-t border-hairline align-top">
+                  <th scope="row" class="py-2 pr-4 font-normal">{k(`analog_adapter_${a.key}`)}</th>
+                  <td class:list={['py-2', a.works ? 'font-semibold' : 'text-body-secondary']}>{k(`analog_result_${a.key}`)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3 class="mb-3 text-base font-semibold">{k('analog_apps_title')}</h3>
+          <ul class="mb-0 list-none pl-0 text-sm">
+            {ANALOG_APPS.map((app) => (
+              <li class="border-t border-hairline py-2">
+                <a class="font-semibold" href={app.href} data-event={`lowlat:analog:${app.key}`}>{app.name}</a>
+                <span class="block text-body-secondary">{k(`analog_app_${app.key}`)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p class="mb-3 max-w-[75ch]" set:html={k('analog_latency_html')} />
+      <p class="mb-0 max-w-[75ch] text-sm text-body-secondary">{k('analog_caveat')}</p>
+    </section>
+
+    <section class="mb-12 border-t border-hairline pt-8" aria-labelledby="spectrum">
+      <h2 class="mb-3 text-2xl" id="spectrum">{k('spectrum_title')}</h2>
+      <p class="mb-0 max-w-[75ch] text-body-secondary" set:html={k('spectrum_text_html')} />
+    </section>
+
+    <section class="mb-12 grid gap-12 border-t border-hairline pt-8 lg:grid-cols-2" aria-labelledby="robotics">
+      <div>
+        <h2 class="mb-3 text-2xl" id="robotics">{k('robotics_title')}</h2>
+        <p class="mb-3 text-body-secondary">{k('robotics_text1')}</p>
+        <p class="mb-4 text-body-secondary">{k('robotics_text2')}</p>
+        <p class="mb-4 flex flex-wrap gap-3">
+          <a class="site-btn site-btn-outline-primary" href={pathFor(locale, '/teleoperation')}>
+            {k('robotics_cta')}
+          </a>
+        </p>
+        <p class="mb-0" set:html={k('business_bridge_html')} />
+      </div>
+      <div>
+        <h3 class="mb-3 text-xl font-semibold">{k('handover_title')}</h3>
+        <p class="mb-3 text-body-secondary">{k('handover_text')}</p>
+        <p class="mb-0">
+          <a href={`${DOCS}/multi-ap-cellular.md`} aria-label={`${k('feature_more')}: ${k('handover_title')}`}>{k('feature_more')}</a>
+        </p>
+      </div>
+    </section>
+
+    <div
+      class="mb-12 grid items-center gap-x-10 gap-y-5 rounded-lg border border-hairline bg-surface-alt p-6 md:grid-cols-[minmax(0,1fr)_auto]"
+      id="support"
+    >
+      <div>
+        <h2 class="mb-1 text-2xl">{k('support_title')}</h2>
+        <p class="mb-3 text-body-secondary">{k('support_text')}</p>
+        <p class="mb-0 font-mono text-[.8125rem] text-body-secondary" set:html={k('support_rate_html')} />
+      </div>
+      <div class="flex flex-col items-start gap-3">
+        <a class="site-btn site-btn-primary" href={SUPPORT_HOURS} data-event="lowlat:offer">{k('support_cta')}</a>
+        <a
+          href={`${pathFor(locale, '/business')}?ref=lowlat&segment=fpv`}
+          data-event="lowlat:offer:business"
+        >{k('support_business')}</a>
       </div>
     </div>
 
