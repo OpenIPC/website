@@ -1640,6 +1640,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8852v200"/>
   </url>
   <url>
+    <loc>https://openipc.org/cameras/vendors/fullhan/socs/fh8852v201</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8852v201"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8852v201"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8852v201"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8852v201"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8852v201</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8852v201"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8852v201"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8852v201"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8852v201"/>
+  </url>
+  <url>
+    <loc>https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8852v201</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8852v201"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8852v201"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://openipc.org/zh/cameras/vendors/fullhan/socs/fh8852v201"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8852v201"/>
+  </url>
+  <url>
     <loc>https://openipc.org/cameras/vendors/fullhan/socs/fh8852v210</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://openipc.org/cameras/vendors/fullhan/socs/fh8852v210"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://openipc.org/ru/cameras/vendors/fullhan/socs/fh8852v210"/>
