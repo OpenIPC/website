@@ -513,7 +513,13 @@ func web(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpoo
 			handlers[r.Method+" "+r.Path] = upload
 		}
 	}
-	for k, h := range (&builds.Explorer{DB: pool, Log: log}).Handlers() {
+	explorer := &builds.Explorer{DB: pool, Log: log}
+	if cat, err := catalogue.Load(cfg.CatalogueDir); err == nil {
+		explorer.FirmwareOffset = firmware.OffsetOf(cat)
+	} else {
+		log.Warn("explorer: no catalogue; every board's firmware is taken to start at 0x50000", "err", err)
+	}
+	for k, h := range explorer.Handlers() {
 		handlers[k] = h
 	}
 	for k, h := range (&drift.API{DB: pool, Log: log}).Handlers() {

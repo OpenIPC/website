@@ -1,7 +1,8 @@
 /**
  * A build, picked by its day on a calendar. Only days with a build can be
- * chosen; a day with more than one build offers them by time, which is the
- * only place a reader meets a time or a commit.
+ * chosen, and they are the shaded ones; a day with more than one build says
+ * how many and offers them by time, which is the only place a reader meets a
+ * time or a commit.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Build } from '../../lib/explorer/types';
@@ -84,7 +85,7 @@ export default function BuildPicker({ id, labelId, builds, value, onChange, excl
   return (
     <div class="relative min-w-0" ref={root}>
       <button type="button" id={id} ref={button} aria-haspopup="dialog" aria-expanded={open} aria-labelledby={`${labelId} ${id}`}
-        class="inline-flex max-w-full cursor-pointer items-center gap-2 rounded-md border border-hairline bg-white px-2.5 py-1.5 text-left text-[15px]"
+        class="inline-flex h-10 max-w-full cursor-pointer items-center gap-2 rounded-md border border-hairline bg-white px-2.5 text-left text-[15px]"
         onClick={toggle}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" class="shrink-0 text-body-secondary">
           <rect x="2" y="3" width="12" height="11" rx="2" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" />
@@ -108,7 +109,7 @@ export default function BuildPicker({ id, labelId, builds, value, onChange, excl
             <strong class="font-semibold">{fmtMonth(month, locale)}</strong>
             <MonthButton label={t('calendar_next')} disabled={month >= last} onClick={() => page(1)}>›</MonthButton>
           </div>
-          <div class="grid grid-cols-7 gap-0.5 text-center">
+          <div class="grid grid-cols-7 gap-1 text-center">
             {weekdays(locale).map((w) => <div key={w} class="py-1 text-[11px] font-semibold text-[#8a93a3] uppercase">{w}</div>)}
             {Array.from({ length: grid.lead }, (_, i) => <div key={`lead-${i}`} />)}
             {grid.days.map((d) => {
@@ -125,10 +126,10 @@ export default function BuildPicker({ id, labelId, builds, value, onChange, excl
               }
               return (
                 <button key={d} type="button" aria-label={label} aria-pressed={on}
-                  class={`${DAY} cursor-pointer font-medium ${on ? 'bg-brand-blue text-white' : 'text-body hover:bg-surface-alt'} ${excluded && d === dayOf(excluded.built_at) ? 'shadow-[inset_0_0_0_1.5px_#8a93a3]' : ''}`}
+                  class={`${DAY} cursor-pointer font-medium ${on ? 'bg-brand-blue text-white' : 'bg-[#e6eaf8] text-body hover:bg-[#d3daf4]'} ${excluded && d === dayOf(excluded.built_at) ? 'shadow-[inset_0_0_0_1.5px_#8a93a3]' : ''}`}
                   onClick={() => (pickable.length === 1 ? pick(pickable[0]) : setDay(d))}>
                   {n}
-                  {list.length > 1 && <span aria-hidden="true" class={`absolute bottom-1 left-1/2 -ml-0.5 size-1 rounded-full ${on ? 'bg-white' : 'bg-brand-blue'}`} />}
+                  {list.length > 1 && <span aria-hidden="true" class={`absolute top-0.5 right-1 text-[10px] leading-3 font-semibold ${on ? 'text-white' : 'text-brand-blue'}`}>×{list.length}</span>}
                 </button>
               );
             })}

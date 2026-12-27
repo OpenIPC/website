@@ -462,7 +462,7 @@ en:
       step3_title: Integrate and keep
       title: Edge AI
     firmware_explorer:
-      lede: 'What goes into every OpenIPC build: where the flash goes, which packages and kernel modules take it, how that changed over 90 nightlies, and what you could leave out.'
+      lede: 'What goes into every OpenIPC build: where the flash goes, which packages and kernel modules take it, how that changed from build to build, and what you could leave out.'
       title: Firmware explorer
     firmware_upstream:
       lede: 'Every device OpenIPC/builder makes firmware for, against the OpenIPC/firmware it is built on: which firmware files a device replaces with its own copy, which of those firmware has changed since, and which defconfig symbols firmware no longer uses. Checked once a day.'

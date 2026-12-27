@@ -94,6 +94,8 @@ export type Sizes = {
     kernel: { used_kb: number | null; cap_kb: number | null; headroom_kb: number | null };
     rootfs: { used_kb: number | null; cap_kb: number | null; headroom_kb: number | null };
   };
+  /** What a NOR chip needs besides the two images, added by the service. */
+  nor?: { firmware_offset_kb: number; overlay_min_kb: number };
   packages: SizesPackage[];
   linux_components: {
     kernel_image: {
