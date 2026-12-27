@@ -2288,6 +2288,36 @@
       "digest": "sha256:8cbf532088e62920cf3b1eba0ea7442fcf29f61fb9c69b53522242302dcc8cae",
       "updated_at": "2026-12-26T20:18:02Z",
       "release": "latest"
+    },
+    "openipc.rk3568-emmc-lite.tgz": {
+      "size": 19785584,
+      "digest": "sha256:3afbf31b9640479aaab064f52cd8b1b1e3dd354340300c01ea7e2688716af101",
+      "updated_at": "2026-12-25T08:28:59Z",
+      "release": "latest"
+    },
+    "openipc.rk3568-sd-lite.tgz": {
+      "size": 20066794,
+      "digest": "sha256:0ad207202c38d95b9ed5c85f945b3e9cfc56aed15cd2c968b495edd4db96b08f",
+      "updated_at": "2026-12-25T08:29:15Z",
+      "release": "latest"
+    },
+    "openipc.rk3588-emmc-lite.tgz": {
+      "size": 19850744,
+      "digest": "sha256:23f146e4ad89a3e338dfb9c3c757c032fc06942b1f04f018e4a5ff5a114af9d8",
+      "updated_at": "2026-12-25T08:29:31Z",
+      "release": "latest"
+    },
+    "openipc.rk3588-sd-lite.tgz": {
+      "size": 20138732,
+      "digest": "sha256:88db2baff17e399ef2d0c8dc648583e9231663d8107ec371af68558dae2a364a",
+      "updated_at": "2026-12-25T08:29:48Z",
+      "release": "latest"
+    },
+    "openipc.rv1109-emmc-ultimate.tgz": {
+      "size": 44771411,
+      "digest": "sha256:ad27e4ad3648a748cd1cb28b9573e325fea538faa8082f46a474385956e14457",
+      "updated_at": "2026-12-26T20:15:01Z",
+      "release": "latest"
     }
   },
   "fits": {

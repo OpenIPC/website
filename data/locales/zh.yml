@@ -71,6 +71,7 @@ zh:
         for: 对于 {name}
         generate_button: 生成安装指南
         generate_mac: 或生成一个随机地址。
+        card_image_alert: "OpenIPC 为 {name} 提供的固件是 SD 卡或 eMMC 镜像。引导式安装和现成的刷机镜像仅支持 NOR 和 NAND 闪存。"
         no_bootloader_alert: OpenIPC 为 {name} 提供固件，但没有为它提供引导加载程序。引导式安装和现成的刷机镜像都要先写入 OpenIPC 引导加载程序，因此这两者都无法为该 SoC 提供。下方的固件包是确实存在的部分。
         notes: 备注
         paragraph1: 请在右侧输入摄像机配置，然后点击“生成安装指南”按钮。在下一页中，您将找到二进制文件和在摄像机上安装 OpenIPC 固件时必须执行的命令。
@@ -84,6 +85,7 @@ zh:
         paragraph1: 在具有 NAND 闪存的 SigmaStar 模块上安装 OpenIPC 固件需要特定的过程，本指南中未包含该过程。
         paragraph2: 请参阅我们的 Wiki 上提供的详细说明：
       soc:
+        card_image: "下载 SD 卡或 eMMC 镜像"
         firmware_only: "通过摄像机原厂引导程序手动安装"
         unavailable: "暂不可用"
         unavailable_hlp: "不可用——正在寻找开发者"

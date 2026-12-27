@@ -45,7 +45,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: ''
-  linux_filename: ''
+  linux_filename: openipc.ax630c-sd-lite.tgz
   notes: ''
   urlname: ax630c
   featured: false

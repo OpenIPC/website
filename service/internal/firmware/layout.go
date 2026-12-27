@@ -86,7 +86,7 @@ var (
 	familyBuilds      = []string{"t31", "t40", "t30", "t23"}
 	// The catalogue's linux_filename: the plain package, or on a split-only
 	// SoC the split one it installs (openipc.<board>-nor-<edition>-split.tgz).
-	boardFromFilename = regexp.MustCompile(`^openipc\.(.+)-(?:nor|nand)-[a-z0-9]+(?:-split)?\.tgz$`)
+	boardFromFilename = regexp.MustCompile(`^openipc\.(.+)-(?:nor|nand|emmc|sd)-[a-z0-9]+(?:-split)?\.tgz$`)
 )
 
 // NaturalLayout is the partition layout a chip of this size carries.

@@ -34,6 +34,13 @@ func Availability(soc *catalogue.SoC, idx *Index) string {
 	}
 	nand := BoardFor(soc, idx, "nand")
 	if len(NORReleases(soc, idx)) == 0 && len(idx.Releases(nand, "nand")) == 0 {
+		// A board that boots from eMMC or an SD card has its image to
+		// download, and nothing the wizard installs.
+		for _, storage := range CardStorages {
+			if len(idx.Releases(Board(soc, idx), storage)) > 0 {
+				return "firmware_only"
+			}
+		}
 		return "none"
 	}
 	// A flash type counts when it has firmware and the bootloader that flash
@@ -53,6 +60,10 @@ func Availability(soc *catalogue.SoC, idx *Index) string {
 	}
 	return "firmware_only"
 }
+
+// CardStorages are the storage types whose images are only linked: the wizard
+// installs NOR and NAND.
+var CardStorages = []string{"emmc", "sd"}
 
 // BootloaderPublished says whether the bootloader a flash type installs is in
 // the index.

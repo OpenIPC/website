@@ -1198,3 +1198,32 @@ func TestEthernetCameraInstallsFromTheCard(t *testing.T) {
 		t.Fatal("no Ethernet combination from the card")
 	}
 }
+
+// A board that boots from eMMC or an SD card links its images, each at the
+// release that holds it, and the wizard offers no edition for them.
+func TestCardImagesAreLinked(t *testing.T) {
+	cat, idx := inputs(t)
+	for soc, want := range map[string][]string{
+		"ax630c": {"openipc.ax630c-sd-lite.tgz"},
+		"rk3568": {"openipc.rk3568-emmc-lite.tgz", "openipc.rk3568-sd-lite.tgz"},
+	} {
+		var doc struct {
+			Availability string
+			Offerable    []string
+			Published    []struct{ Filename, URL string }
+		}
+		if err := json.Unmarshal(Document(cat.SoC(soc), idx), &doc); err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, p := range doc.Published {
+			got = append(got, p.Filename)
+			if !strings.HasSuffix(p.URL, "/"+p.Filename) {
+				t.Errorf("%s: %s links %s", soc, p.Filename, p.URL)
+			}
+		}
+		if doc.Availability != "firmware_only" || len(doc.Offerable) != 0 || !slices.Equal(got, want) {
+			t.Errorf("%s: %s, offers %v, links %v, want %v", soc, doc.Availability, doc.Offerable, got, want)
+		}
+	}
+}

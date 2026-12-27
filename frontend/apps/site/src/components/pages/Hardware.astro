@@ -210,13 +210,14 @@ const here = p(view === 'featured' ? '/supported-hardware/featured'
             data-state={stateOf(soc.urlname)}
             data-href={p(socPath(v, soc))}
             data-unavailable={unavailableFor(soc.status)}
+            data-card-image={soc.card_image ? rowKey('card_image') : undefined}
           >
             <span class={`soc-verdict soc-verdict-${stateOf(soc.urlname)}`}>{k(`verdict_${stateOf(soc.urlname)}`)}</span>
             <span class="soc-action">
               {stateOf(soc.urlname) === 'wizard' ? (
                 <a href={p(socPath(v, soc))}>{rowKey('generate_guide')}</a>
               ) : stateOf(soc.urlname) === 'firmware_only' ? (
-                <a href={p(socPath(v, soc))}>{rowKey('firmware_only')}</a>
+                <a href={p(socPath(v, soc))}>{rowKey(soc.card_image ? 'card_image' : 'firmware_only')}</a>
               ) : (
                 <span class="text-body-secondary">{unavailableFor(soc.status)}</span>
               )}
@@ -336,7 +337,7 @@ const here = p(view === 'featured' ? '/supported-hardware/featured'
       } else {
         const anchor = document.createElement('a');
         anchor.href = cell.dataset.href;
-        anchor.textContent = words[state];
+        anchor.textContent = (state === 'firmware_only' && cell.dataset.cardImage) || words[state];
         action.append(anchor);
       }
     }

@@ -43,6 +43,8 @@ export interface Soc {
   community_notes?: CommunityNotes;
   /** The wiki page that installs this chip, where it is not its vendor's (installGuide). */
   install_guide?: string;
+  /** Its image is written to an SD card or eMMC. */
+  card_image?: boolean;
 }
 
 export interface CommunityNotes {

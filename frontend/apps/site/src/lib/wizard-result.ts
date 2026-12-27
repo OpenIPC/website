@@ -48,6 +48,13 @@ export interface SocRules {
   specialPages: Record<string, string | undefined>;
 }
 
+/** Whether the only images published are for eMMC or an SD card, which the guide does not install. */
+export function cardOnly(doc: { published?: { flash_type: string }[] }): boolean {
+  const published = doc.published ?? [];
+  return published.length > 0
+    && published.every((one) => one.flash_type === 'emmc' || one.flash_type === 'sd');
+}
+
 /**
  * Whether this SoC is installed from the bootloader the camera already has.
  *
@@ -65,8 +72,10 @@ export interface SocRules {
  */
 export function stockBootloaderOnly(doc: {
   bootloader_published: boolean; availability: string; load_address: string;
+  published?: { flash_type: string }[];
 }): boolean {
   return !doc.bootloader_published
+    && !cardOnly(doc)
     && doc.availability === 'firmware_only'
     && doc.load_address !== '';
 }

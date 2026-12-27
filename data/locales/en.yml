@@ -71,6 +71,7 @@ en:
         for: for {name}
         generate_button: Generate Installation Guide
         generate_mac: Or generate a random one.
+        card_image_alert: "OpenIPC publishes firmware for the {name} as an image for an SD card or eMMC. The guided installation and the ready-made flash image cover NOR and NAND flash only."
         no_bootloader_alert: OpenIPC publishes firmware for the {name}, but not a bootloader for it. Both the guided installation and the ready-made flash image begin by writing an OpenIPC bootloader, so neither can be offered for this SoC. The firmware bundle below is the part that does exist.
         notes: Notes
         paragraph1: Please enter the camera configuration in the provided form and press the "Generate Installation Guide" button. On the next page, you will find the binary files and the commands you have to execute for the installation of the OpenIPC firmware on the camera.
@@ -84,6 +85,7 @@ en:
         paragraph1: The installation of OpenIPC firmware on a SigmaStar module with NAND flash memory requires a specific procedure that is not included in this guide.
         paragraph2: Please refer to the detailed instructions available on our Wiki at
       soc:
+        card_image: "Download the SD card or eMMC image"
         firmware_only: "Install by hand from the camera’s own bootloader"
         unavailable: "Not available yet"
         unavailable_hlp: "Not available — looking for a developer"
