@@ -258,7 +258,8 @@
           "status": "wip",
           "load_address": "0x48000000",
           "featured": false,
-          "segment": null
+          "segment": null,
+          "card_image": true
         }
       ]
     },
@@ -1902,7 +1903,8 @@
           "status": "wip",
           "load_address": "",
           "featured": false,
-          "segment": null
+          "segment": null,
+          "card_image": true
         },
         {
           "model": "RK3588",
@@ -1912,7 +1914,8 @@
           "status": "wip",
           "load_address": "",
           "featured": false,
-          "segment": null
+          "segment": null,
+          "card_image": true
         }
       ]
     },

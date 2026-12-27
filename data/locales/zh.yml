@@ -84,6 +84,7 @@ zh:
         paragraph1: 在具有 NAND 闪存的 SigmaStar 模块上安装 OpenIPC 固件需要特定的过程，本指南中未包含该过程。
         paragraph2: 请参阅我们的 Wiki 上提供的详细说明：
       soc:
+        card_image: "下载 SD 卡或 eMMC 镜像"
         firmware_only: "通过摄像机原厂引导程序手动安装"
         unavailable: "暂不可用"
         unavailable_hlp: "不可用——正在寻找开发者"

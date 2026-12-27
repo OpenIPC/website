@@ -83,6 +83,13 @@ func Document(soc *catalogue.SoC, idx *firmware.Index) []byte {
 			published = append(published, bundle)
 		}
 	}
+	for _, storage := range firmware.CardStorages {
+		for _, rel := range e.releases(storage) {
+			name := e.linuxFilename(rel, storage)
+			published = append(published, obj{{"flash_type", storage}, {"release", rel},
+				{"url", e.url(name)}, {"filename", e.upstream(name)}})
+		}
+	}
 	d.set("published", published)
 	// Only where it is so, so every other document stays byte for byte what
 	// it was. The page then answers a NAND choice as it does a SoC with no

@@ -84,6 +84,7 @@ en:
         paragraph1: The installation of OpenIPC firmware on a SigmaStar module with NAND flash memory requires a specific procedure that is not included in this guide.
         paragraph2: Please refer to the detailed instructions available on our Wiki at
       soc:
+        card_image: "Download the SD card or eMMC image"
         firmware_only: "Install by hand from the camera’s own bootloader"
         unavailable: "Not available yet"
         unavailable_hlp: "Not available — looking for a developer"

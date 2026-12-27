@@ -203,6 +203,11 @@ describe('installing from the bootloader the camera already has', () => {
     expect(stockBootloaderOnly(soc({ bootloader_published: true, availability: 'wizard' }))).toBe(false);
   });
 
+  test('images for eMMC or an SD card only are links, not a guide', () => {
+    expect(stockBootloaderOnly(soc({ published: [{ flash_type: 'sd' }] }))).toBe(false);
+    expect(stockBootloaderOnly(soc({ published: [{ flash_type: 'nand' }, { flash_type: 'emmc' }] }))).toBe(true);
+  });
+
   test('a SoC with nothing published has nothing to install', () => {
     expect(stockBootloaderOnly(soc({ availability: 'none' }))).toBe(false);
   });

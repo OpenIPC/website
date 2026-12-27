@@ -160,7 +160,7 @@ export function islandCatalogue(name, locale, root = REPO) {
 // Each vendor file's fields in a fixed order, vendors by name. Only the fields
 // present are written.
 
-const SOC_FIELDS = ['model', 'family', 'version', 'urlname', 'status', 'load_address', 'featured', 'ram_mb', 'ram_external', 'npu_tops', 'npu_tops_estimated', 'object_detection', 'segment', 'community_notes', 'install_guide'];
+const SOC_FIELDS = ['model', 'family', 'version', 'urlname', 'status', 'load_address', 'featured', 'ram_mb', 'ram_external', 'npu_tops', 'npu_tops_estimated', 'object_detection', 'segment', 'community_notes', 'install_guide', 'card_image'];
 const VENDOR_FIELDS = ['name', 'urlname', 'full_name', 'website_url', 'install_guide'];
 
 // install_guide is the wiki page that installs this vendor's chips (or this
@@ -172,6 +172,12 @@ function checkInstallGuide(where, value) {
   if (value !== undefined && !WIKI_PAGE.test(String(value))) {
     throw new Error(`${where}: install_guide ${JSON.stringify(value)} is not a page of github.com/OpenIPC/wiki`);
   }
+}
+
+// card_image: the chip's image is written to an SD card or eMMC, not installed
+// from a camera's own bootloader. The package's name says so.
+function withCardImage(soc) {
+  return /-(?:emmc|sd)-[a-z0-9]+\.tgz$/.test(soc.linux_filename ?? '') ? { ...soc, card_image: true } : soc;
 }
 
 // A recommended (featured) chip has an NPU, and says what a buyer compares it
@@ -203,7 +209,7 @@ export function catalogue(root = REPO) {
       checkInstallGuide(`data/catalogue/${data.urlname}.yml`, data.install_guide);
       for (const s of data.socs) checkInstallGuide(`data/catalogue/${data.urlname}.yml: ${s.model}`, s.install_guide);
       for (const s of data.socs) checkRecommended(`data/catalogue/${data.urlname}.yml: ${s.model}`, s);
-      return { ...pick(data, VENDOR_FIELDS), socs: data.socs.map((s) => pick(withFamilyNotes(communityNotes(data.urlname, s), families), SOC_FIELDS)) };
+      return { ...pick(data, VENDOR_FIELDS), socs: data.socs.map((s) => pick(withCardImage(withFamilyNotes(communityNotes(data.urlname, s), families)), SOC_FIELDS)) };
     });
   return { vendors };
 }

@@ -47,6 +47,7 @@
         "title": "Installation Guide"
       },
       "soc": {
+        "card_image": "Download the SD card or eMMC image",
         "community_intro": "From {by}'s messages in the OpenIPC Telegram groups. Each point links to the messages it comes from.",
         "community_source": "message {n}",
         "community_title": "What the community knows about the {chip}",

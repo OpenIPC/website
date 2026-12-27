@@ -10,7 +10,7 @@
 import type { WizardDocument } from '../../lib/wizard-export';
 import type { WizardSettings } from '../../lib/wizard-input';
 import { FLASH_CHIPS, PARTITION_LAYOUTS, type Narrowed } from '../../lib/wizard-menu';
-import { splitInstall, stockBootloaderOnly } from '../../lib/wizard-result';
+import { cardOnly, splitInstall, stockBootloaderOnly } from '../../lib/wizard-result';
 import Icon from './Icon.tsx';
 
 export interface SocFacts {
@@ -372,7 +372,9 @@ function Unavailable({ t, facts, doc }: { t: Props['t']; facts: SocFacts; doc: W
             ? (
               <>
                 <p>{show('no_bootloader_alert', { name: facts.fullName })}</p>
-                <p class="mb-0" dangerouslySetInnerHTML={{ __html: show('stock_bootloader_html') }} />
+                {!cardOnly(doc) && (
+                  <p class="mb-0" dangerouslySetInnerHTML={{ __html: show('stock_bootloader_html') }} />
+                )}
               </>
             )
             : (
@@ -426,7 +428,7 @@ function Unavailable({ t, facts, doc }: { t: Props['t']; facts: SocFacts; doc: W
             <h5 class="site-h5 mb-1">
               <a href={bundle.url} title={bundle.filename}>
                 {show('bundle', {
-                  name: `${versionName(t, bundle.release)} ${bundle.flash_type.toUpperCase()}`,
+                  name: `${versionName(t, bundle.release)} ${bundle.flash_type === 'emmc' ? 'eMMC' : bundle.flash_type.toUpperCase()}`,
                 })}
               </a>
             </h5>
