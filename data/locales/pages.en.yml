@@ -338,16 +338,34 @@ en:
       where_title: Where the money goes
     ecosystem:
       contribute_cta_html: Pick a project and make it better. <a href="/community">Start here</a>.
+      faq_recorders_a_html: 'vigil runs on the recorder itself: it is an open-source replacement for the manufacturer''s firmware on a hardware DVR or NVR, with the cameras on the recorder''s own screen. nvr runs on a server, and is built for GPU-heavy analytics across many cameras.'
+      faq_recorders_q: "What is the difference between vigil and nvr?"
+      faq_streamers_a_html: 'Majestic is professional software distributed as a binary under the Majestic EULA: free for personal and noncommercial use, with a 30-day evaluation for commercial use. Selling devices with it, or using it commercially for longer, needs a commercial licence through the <a href="/partners">Certified Partner program</a>. Divinus is the community''s fully open-source streamer, under the MIT licence, and anyone may modify it.'
+      faq_streamers_q: "What is the difference between Majestic and Divinus?"
       hero_lede: 'OpenIPC is an ecosystem of more than a hundred open repositories: the firmware itself, the video pipeline, the tools around it, and the research that keeps old silicon alive.'
       hero_title: More than firmware.
+      labs_colorchecker: "A light meter that stands beside a colour chart and reports lux, colour temperature and flicker, so a script can tune a camera's exposure and colour."
+      labs_free_drm: "One open-source licence server for protected video: FairPlay, PlayReady, Widevine and ClearKey, with viewer sessions, device limits and forensic watermarking."
+      labs_latency_meter: "A handheld meter for glass-to-glass latency: it flashes an LED in front of the camera, times when the light reaches the screen, and announces each flash over Wi-Fi so other receivers can measure against it."
+      labs_not_public: "Not public yet"
+      labs_openvqe: "One open voice engine for camera microphones: noise reduction and echo cancellation in place of each chip vendor's binary, measured against them on the same recordings."
+      labs_status_bench: "On a bench"
+      labs_status_prototype: "Prototype"
+      labs_status_public: "Code public"
+      labs_svac3d: "An open decoder for SVAC3, China's draft surveillance video standard, which newer HiSilicon chips can encode."
+      labs_updated: "Updated 27 December 2026."
+      labs_zynq: "A low-latency video decoder on a low-cost Zynq-7010 FPGA board: H.264 in over Ethernet, HDMI out. The HDMI output already runs at 720p60."
       proj_android_qa: "Reproduces client-side bug reports: drives the real Android app on an emulator and captures the ONVIF and RTSP it sends."
       proj_aviateur: 'Cross-platform receiver: watch the link on Windows, Linux, or macOS.'
+      proj_axnpu_models: "Object detection and licence plates for the NPU of Axera's AX620Q and AX630C."
       proj_builder: "Firmware for named retail cameras, layered on the firmware tree: each device's defconfig, GPIO map, first-boot customizer and excludes. The images sysupgrade fetches for those cameras come from here."
-      proj_camex: "A small UDP/TCP tunnel for embedded Linux, with optional ChaCha20-Poly1305: libc only, about 3,500 lines."
+      proj_camex: "A UDP/TCP tunnel for embedded Linux: cameras behind NAT connect out to one server and open by name. Always encrypted, and needs only libc."
+      proj_cerberus: "An agent inside the camera that puts it on a private WireGuard network, so video, settings and SSH are reachable from anywhere through the OpenIPC cloud. Source available under the Prosperity license."
       proj_chrome_qa: "Chrome with hardware HEVC decoding on a headless Linux GPU server, with a pass/fail driver: does this stream play?"
       proj_coupler: The smooth migration path from vendor firmware to OpenIPC and back. No soldering, no special skills.
+      proj_cpu_models: "Detection for cameras without an NPU: a small person detector that runs on the camera's own CPU."
       proj_defib: Brings bricked cameras back over UART — HiSilicon, Goke and more. Runs in the browser over WebSerial, nothing to install; a CLI for the rest.
-      proj_devourer: 'The link itself: a userspace driver for Realtek Wi-Fi adapters, setting rate, power, and channel packet by packet.'
+      proj_devourer: "The link itself: a userspace driver for Realtek Wi-Fi adapters, with optional MediaTek support, setting rate, power, and channel packet by packet."
       proj_divinus: An open-source streamer for a growing set of platforms.
       proj_firmware: Universal, Buildroot-based firmware for IP cameras — replaces abandoned vendor systems on dozens of SoC families.
       proj_hevc_wasm: H.265 decoding in WebAssembly, for browsers that will not play a camera's HEVC stream natively.
@@ -359,31 +377,43 @@ en:
       proj_lpr_wasm: "Number plates found and read in the browser by two ONNX models: no server, no upload. The weights are CC BY-NC."
       proj_majestic: 'The streamer at the heart of the firmware: RTSP, ONVIF, WebRTC, HLS, audio, night modes. Distributed as a binary under the Majestic EULA; commercial terms available.'
       proj_majestic_af: "Autofocus and PTZ as a plugin majestic loads at run time: the focus search and the lens motor protocols, outside majestic's core."
+      proj_microsnander: "Reads and writes SPI NOR and NAND flash with inexpensive CH341A, CH347 and EZP programmers, from Linux or an Android phone."
       proj_motors: Pan, tilt, zoom, focus and iris for cameras whose motor protocols we recovered from stock firmware.
       proj_msposd: Draws the Betaflight, INAV or ArduPilot OSD over the OpenIPC video stream.
       proj_nvr: "A video surveillance server: recording, object and sound detection on neural networks, face and plate recognition, access control."
+      proj_nvtnpu_models: "Object detection, licence plates and faces for Novatek's CNN engine, compiled with a compiler of our own."
       proj_onvif_tt: "ONVIF conformance tests against a real camera: what it actually implements, as JUnit for CI and JSON for agents."
+      proj_openaxera: "Sensor drivers, API headers and samples for the Axera AX620E family, built with OpenIPC's toolchain."
+      proj_openfullhan: "Sensor libraries for the Fullhan FH885x V100 and V200, built from source in place of the SDK's binaries."
       proj_openhisilicon: Keeps the HiSilicon vendor SDK alive on mainline kernels — CVE fixes and modern features after the vendor walks away.
       proj_openingenic: "The open SDK for Ingenic SoCs that the firmware builds on: MIT libraries, GPL kernel modules."
+      proj_opennovatek: "Sensor drivers for Novatek SoCs built from source, and the NT9856x boot ROM reconstructed as readable C and assembly."
+      proj_opensigmastar: "SigmaStar kernel modules built from source, with the headers applications need for the vendor's media libraries."
       proj_openxiongmai: 'The same idea for Xiongmai SoCs: an open SDK replacement.'
       proj_pixelpilot: 'The RX side: turns a Rockchip board into a dedicated ground station with display output.'
       proj_pixelpilot_android: "The Android ground station: decodes the wfb-ng video feed on a phone or tablet."
       proj_python_anjoy: A library and CLI for what stock Anjoy cameras do outside ONVIF and RTSP.
       proj_python_dhip: A pure-stdlib Python client for Dahua DHIP, the binary RPC of Dahua and Dahua-derived cameras.
       proj_python_dvr: Configures the many cameras that speak the XMeye/NETsurveillance protocol, from Python.
-      proj_qemu: A QEMU emulator of HiSilicon, Goke, Xiongmai, Anyka, SigmaStar and Novatek camera, DVR and set-top box SoCs — develop and test firmware without hardware on your desk.
+      proj_qemu: "A QEMU emulator of camera, DVR and set-top box SoCs from eleven vendors, from HiSilicon, Goke and SigmaStar to Ingenic, Fullhan and Ambarella — develop and test firmware without hardware on your desk."
       proj_raw_editor: "Develops the raw DNG a camera serves, in the browser: for sensor diagnostics and tuning."
+      proj_rknpu_models: 'Object detection and licence plates for the NPU of Rockchip''s RV1126 and RV1109.'
       proj_rnd_player: 'A player built for media engineers: inspect streams the way a developer needs to.'
       proj_safari_qa: "The Safari counterpart: VideoToolbox HEVC decoding on a GitHub-hosted macOS runner, with no Mac on anyone's desk."
+      proj_sgsnpu_models: "Object detection and licence plates for the NPU of SigmaStar infinity6c and infinity6e: SSC377x, SSC378x, SSC338Q and SSC30Kx."
       proj_sip_tt: "The same for SIP: whether a camera, doorbell or softphone behaves as RFC 3261 and RFC 3264 require."
       proj_smolrtsp: An embeddable RTSP 1.0 server library for cameras and other constrained devices. TCP and UDP, any payload format.
+      proj_svpnpu_models: "Object detection and licence plates for the NPU of the Hi3516CV610, CV613 and CV608."
+      proj_uboot: "The bootloader, in one repository for every vendor: HiSilicon, Goke, Xiongmai, SigmaStar, Ingenic, Novatek, Fullhan, Rockchip and more. It replaces the old repository per chip."
       proj_uget: A wget replacement in under 5 KB, for cameras whose stock firmware has neither curl nor wget.
       proj_vectis: "A serial console for the OpenIPC UART 38x38 board: local or over the network, with reset and break on a key."
       proj_viewer: "A viewer for Windows, Linux, macOS and Android: live RTSP with hardware decoding, a multi-camera grid, recording, two-way audio and ONVIF discovery."
+      proj_vigil: "Open-source software for hardware recorders: cameras on an HDMI screen with a mouse, recording to disk, RTSP and ONVIF servers. Runs on HiSilicon, Rockchip and Intel, with more platforms on the way."
       proj_waybeam: 'The TX side of the link: a flexible video encoder for FPV drones and URLLC devices.'
       proj_wbcam: "Puts cameras into a WebRTC conference room, one participant each: a whole fleet in a browser tab, no NVR, no port forwarding."
       proj_webui: "The web interface on port 80 of every camera: claim it, set it up, watch it."
-      proj_xmnpu_models: YOLOv8 detectors compiled for the NPU of the GK7205V500/V510/V530, released by CI for majestic's NPU detection.
+      proj_xmdpu_models: "Object detection and licence plates for the CNN accelerator of Xiongmai's XM530V200."
+      proj_xmnpu_models: "Object detection and licence plates for the NPU of the GK7205V500, V510 and V530, built and released by CI."
       proj_yamlcli: A small console tool for editing YAML configs from scripts.
       section_ai_harness_text: "Test benches that CI and AI agents run without a person in the loop: headless, a verdict as JSON or JUnit, an exit code."
       section_ai_harness_title: AI harnesses
@@ -393,6 +423,9 @@ en:
       section_community_title: Community projects
       section_core_text: The operating system, the streamer, and the tools that get you from stock firmware to OpenIPC.
       section_core_title: Core firmware
+      section_faq_title: "Which one do I need?"
+      section_labs_text: "What we are working on before it is ready. Each card says how far it has got."
+      section_labs_title: "Labs"
       section_longevity_text: 'Vendor SDKs assume vendor kernels: ancient, unpatched, abandoned. We port them to mainline — CVE fixes and modern kernel features long after end-of-life.'
       section_longevity_title: Longevity & security
       section_lowlat_text_html: The open video link for drones, robots, and teleoperation. <a href="/low-latency">Read the overview</a>.

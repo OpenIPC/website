@@ -338,16 +338,34 @@ zh:
       where_title: 钱用在哪里
     ecosystem:
       contribute_cta_html: 选一个项目，把它做得更好。<a href="/community">从这里开始</a>。
+      faq_recorders_a_html: 'vigil 运行在录像机本身：它以开源方案取代硬件 DVR 或 NVR 的原厂固件，并在录像机自己的屏幕上显示画面。nvr 运行在服务器上，专为面向大量摄像头、重度依赖 GPU 的分析而设计。'
+      faq_recorders_q: "vigil 和 nvr 有什么区别？"
+      faq_streamers_a_html: 'Majestic 是专业软件，以二进制形式按 Majestic EULA 分发：个人和非商业用途免费，商业用途可免费评估 30 天。销售搭载它的设备，或更长期的商业使用，需要通过<a href="/partners">认证合作伙伴计划</a>获得商业许可。Divinus 是社区开发的完全开源推流器，采用 MIT 许可证，任何人都可以修改。'
+      faq_streamers_q: "Majestic 和 Divinus 有什么区别？"
       hero_lede: 'OpenIPC 是一个由一百多个开放仓库组成的生态：固件本身、视频管线、周边工具，以及让老芯片继续存活的研究工作。'
       hero_title: 不只是固件。
+      labs_colorchecker: "放在色卡旁的测光装置，报告照度、色温和频闪，让脚本即可调校摄像头的曝光与色彩。"
+      labs_free_drm: "面向受保护视频的统一开源许可证服务器：支持 FairPlay、PlayReady、Widevine 和 ClearKey，并提供观看会话、设备数量限制与取证水印。"
+      labs_latency_meter: "手持式端到端延迟测量仪：在摄像头前点亮 LED，计时光线何时到达屏幕，并通过 Wi-Fi 广播每次闪光，供其他接收端据此测量。"
+      labs_not_public: "尚未公开"
+      labs_openvqe: "面向摄像头麦克风的统一开源语音引擎：以降噪和回声消除取代各芯片厂商的二进制库，并在相同录音上与之对比测评。"
+      labs_status_bench: "台架测试中"
+      labs_status_prototype: "原型"
+      labs_status_public: "代码已公开"
+      labs_svac3d: "SVAC3（中国安防视频标准草案）的开源解码器，较新的海思芯片可编码该格式。"
+      labs_updated: "更新于 2026 年 12 月 27 日。"
+      labs_zynq: "基于低成本 Zynq-7010 FPGA 板的低延迟视频解码器：以太网输入 H.264，HDMI 输出。HDMI 输出已可运行在 720p60。"
       proj_android_qa: 复现客户端问题报告：在模拟器中操作真实的 Android 应用，并抓取它发出的 ONVIF 和 RTSP。
       proj_aviateur: '跨平台接收端：在 Windows、Linux 或 macOS 上观看链路画面。'
+      proj_axnpu_models: "面向爱芯元智 AX620Q 与 AX630C NPU 的目标检测和车牌识别模型。"
       proj_builder: 基于 firmware 构建树、为具体零售摄像头型号构建的固件：每台设备的 defconfig、GPIO 映射、首次启动脚本和排除列表。sysupgrade 为这些摄像头下载的镜像就来自这里。
-      proj_camex: 面向嵌入式 Linux 的小型 UDP/TCP 隧道，可选 ChaCha20-Poly1305：只依赖 libc，约 3500 行。
+      proj_camex: "面向嵌入式 Linux 的 UDP/TCP 隧道：NAT 后的摄像头主动连接同一台服务器，并可按名称打开。始终加密，只依赖 libc。"
+      proj_cerberus: "运行在摄像头内部的代理，把摄像头接入私有 WireGuard 网络：通过 OpenIPC 云可在任何地方访问视频、设置和 SSH。源代码在 Prosperity 许可证下提供。"
       proj_chrome_qa: 在无头 Linux GPU 服务器上启用硬件 HEVC 解码的 Chrome，附带通过/失败测试：这个流能播放吗？
       proj_coupler: 在原厂固件与 OpenIPC 之间平滑迁移、并可回退的方案。无需焊接，也不需要特殊技能。
+      proj_cpu_models: "面向没有 NPU 的摄像头：在摄像头自身 CPU 上运行的小型人形检测模型。"
       proj_defib: 通过 UART 救活变砖的摄像头——HiSilicon、Goke 等。在浏览器中通过 WebSerial 运行，无需安装；其余情况使用命令行版本。
-      proj_devourer: '链路本身：用户态的 Realtek Wi-Fi 网卡驱动，逐包设定速率、功率与信道。'
+      proj_devourer: "链路本身：用户态的 Realtek Wi-Fi 网卡驱动，可选支持 MediaTek，逐包设定速率、功率与信道。"
       proj_divinus: 面向不断增加的平台的开源推流器。
       proj_firmware: 基于 Buildroot 的通用 IP 摄像机固件——在数十个 SoC 系列上取代已被弃用的原厂系统。
       proj_hevc_wasm: WebAssembly 实现的 H.265 解码，供无法原生播放摄像头 HEVC 流的浏览器使用。
@@ -359,31 +377,43 @@ zh:
       proj_lpr_wasm: 在浏览器中用两个 ONNX 模型查找并识别车牌：无需服务器，无需上传。权重采用 CC BY-NC。
       proj_majestic: '固件核心中的推流器：RTSP、ONVIF、WebRTC、HLS、音频、夜视模式。以二进制形式按 Majestic EULA 分发，可另行商谈商业条款。'
       proj_majestic_af: 以运行时插件形式由 majestic 加载的自动对焦与 PTZ：对焦搜索和镜头电机协议独立于 majestic 核心。
+      proj_microsnander: "使用廉价的 CH341A、CH347 和 EZP 编程器读写 SPI NOR 与 NAND 闪存，可在 Linux 或 Android 手机上运行。"
       proj_motors: 为我们从原厂固件中还原出电机协议的摄像头提供水平、俯仰、变焦、对焦和光圈控制。
       proj_msposd: 在 OpenIPC 视频流上叠加 Betaflight、INAV 或 ArduPilot 的 OSD。
       proj_nvr: 视频监控服务器：录像、基于神经网络的物体与声音检测、人脸与车牌识别、门禁。
+      proj_nvtnpu_models: "面向联咏 CNN 引擎的目标检测、车牌与人脸模型，使用我们自研的编译器编译。"
       proj_onvif_tt: 在真实摄像头上进行 ONVIF 一致性测试：它实际实现了什么，输出供 CI 使用的 JUnit 和供智能体使用的 JSON。
+      proj_openaxera: "爱芯元智 AX620E 系列的传感器驱动、API 头文件与示例，使用 OpenIPC 工具链构建。"
+      proj_openfullhan: "富瀚微 FH885x V100 与 V200 的传感器库，从源码构建，取代 SDK 中的二进制文件。"
       proj_openhisilicon: 让海思原厂 SDK 在主线内核上继续存活——在厂商撒手之后，仍能获得 CVE 修复与现代特性。
       proj_openingenic: 固件所依赖的君正（Ingenic）SoC 开源 SDK：库采用 MIT，内核模块采用 GPL。
+      proj_opennovatek: "从源码构建的联咏 SoC 传感器驱动，以及还原为可读 C 与汇编代码的 NT9856x 启动 ROM。"
+      proj_opensigmastar: "从源码构建的 SigmaStar 内核模块，以及应用程序使用原厂媒体库所需的头文件。"
       proj_openxiongmai: '面向雄迈 SoC 的同类工作：一套开放的 SDK 替代方案。'
       proj_pixelpilot: '接收端：把一块 Rockchip 板子变成带显示输出的专用地面站。'
       proj_pixelpilot_android: Android 地面站：在手机或平板上解码 wfb-ng 视频流。
       proj_python_anjoy: 针对原厂安佳威视（Anjoy）摄像头在 ONVIF 和 RTSP 之外功能的库与命令行工具。
       proj_python_dhip: 纯标准库实现的 Dahua DHIP（大华及其 OEM 摄像头的二进制 RPC）Python 客户端。
       proj_python_dvr: 用 Python 配置大量使用 XMeye/NETsurveillance 协议的摄像头。
-      proj_qemu: 基于 QEMU 的海思、国科、雄迈、安凯、星宸和联咏摄像机、录像机及机顶盒 SoC 模拟器——桌面上没有硬件也能开发和测试固件。
+      proj_qemu: "基于 QEMU 的摄像机、录像机及机顶盒 SoC 模拟器，覆盖十一家厂商：从海思、国科、星宸到君正、富瀚微和安霸——桌面上没有硬件也能开发和测试固件。"
       proj_raw_editor: 在浏览器中显影摄像头提供的 RAW DNG：用于传感器诊断与调校。
+      proj_rknpu_models: '面向 Rockchip RV1126 与 RV1109 NPU 的目标检测和车牌识别模型。'
       proj_rnd_player: '为媒体工程师打造的播放器：以开发者需要的方式检视码流。'
       proj_safari_qa: Safari 版本：在 GitHub 托管的 macOS runner 上用 VideoToolbox 解码 HEVC，无需桌上有 Mac。
+      proj_sgsnpu_models: "面向 SigmaStar infinity6c 与 infinity6e（SSC377x、SSC378x、SSC338Q、SSC30Kx）NPU 的目标检测和车牌识别模型。"
       proj_sip_tt: SIP 的同类工具：摄像头、门铃或软电话是否符合 RFC 3261 和 RFC 3264 的要求。
       proj_smolrtsp: 可嵌入的 RTSP 1.0 服务端库，适用于摄像机等资源受限设备。支持 TCP 与 UDP，任意负载格式。
+      proj_svpnpu_models: "面向 Hi3516CV610、CV613 与 CV608 NPU 的目标检测和车牌识别模型。"
+      proj_uboot: "所有厂商共用一个仓库的引导程序：HiSilicon、Goke、雄迈、SigmaStar、君正、联咏、富瀚微、Rockchip 等，取代过去按芯片划分的多个仓库。"
       proj_uget: 不到 5 KB 的 wget 替代品，适用于原厂固件既没有 curl 也没有 wget 的摄像头。
       proj_vectis: 用于 OpenIPC UART 38x38 板的串口控制台：本地或经网络使用，按键即可复位和发送 break。
       proj_viewer: 适用于 Windows、Linux、macOS 和 Android 的查看器：硬件解码的实时 RTSP、多画面网格、录像、双向音频和 ONVIF 发现。
+      proj_vigil: "面向硬件录像机的开源软件：通过 HDMI 显示画面并用鼠标操作，录像到硬盘，提供 RTSP 与 ONVIF 服务。支持 HiSilicon、Rockchip 和 Intel，更多平台正在加入。"
       proj_waybeam: '链路的发送端：面向 FPV 无人机与 URLLC 设备的灵活视频编码器。'
       proj_wbcam: 把摄像头接入 WebRTC 会议室，每台一个参与者：浏览器标签页里看整批摄像头，无需 NVR，无需端口转发。
       proj_webui: 每台摄像头 80 端口上的 Web 界面：认领、配置、观看。
-      proj_xmnpu_models: 为 GK7205V500/V510/V530 的 NPU 编译的 YOLOv8 检测模型，由 CI 发布，供 majestic 的 NPU 检测使用。
+      proj_xmdpu_models: "面向雄迈 XM530V200 CNN 加速器的目标检测和车牌识别模型。"
+      proj_xmnpu_models: "面向 GK7205V500、V510 与 V530 NPU 的目标检测和车牌识别模型，由 CI 构建并发布。"
       proj_yamlcli: 一个用于在脚本中编辑 YAML 配置的小型命令行工具。
       section_ai_harness_text: 由 CI 和 AI 智能体在无人值守下运行的测试平台：无界面，以 JSON 或 JUnit 给出结论，并返回退出码。
       section_ai_harness_title: AI 测试平台
@@ -393,6 +423,9 @@ zh:
       section_community_title: 社区项目
       section_core_text: 操作系统、推流器，以及把你从原厂固件带到 OpenIPC 的各种工具。
       section_core_title: 核心固件
+      section_faq_title: "我该选哪个？"
+      section_labs_text: "我们正在开发、尚未完成的项目。每张卡片都标明了当前进展。"
+      section_labs_title: "实验室"
       section_longevity_text: '原厂 SDK 默认搭配原厂内核：陈旧、未打补丁、无人维护。我们把它们移植到主线内核——在停产很久之后仍能获得 CVE 修复与现代内核特性。'
       section_longevity_title: 长期维护与安全
       section_lowlat_text_html: 面向无人机、机器人与遥操作的开放视频链路。<a href="/low-latency">阅读概览</a>。

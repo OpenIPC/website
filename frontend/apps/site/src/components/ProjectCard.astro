@@ -4,13 +4,18 @@ import StageBadge from './StageBadge.astro';
 import Icon from './Icon.astro';
 import type { Locale } from '../lib/i18n';
 
-interface Props { name: string; desc: string; repo?: string; stage?: string; locale: Locale }
-const { name, desc, repo, stage, locale } = Astro.props;
+interface Props {
+  name: string; desc: string; repo?: string; stage?: string; locale: Locale;
+  /** Labs: a status in words instead of a stage, and what stands where the link would. */
+  status?: string; note?: string;
+}
+const { name, desc, repo, stage, locale, status, note } = Astro.props;
 ---
 <div class="flex h-full flex-col rounded-lg border border-hairline bg-white p-4">
   <div class="mb-2 flex items-start justify-between gap-2">
     <h4 class="mb-0 text-base font-semibold">{name}</h4>
     {stage && <StageBadge stage={stage} locale={locale} />}
+    {status && <span class="shrink-0 rounded border border-accent/40 bg-accent/20 px-2 py-0.5 text-xs text-ink">{status}</span>}
   </div>
   <p class="mb-2 text-sm text-body-secondary">{desc}</p>
   {repo && (
@@ -19,4 +24,5 @@ const { name, desc, repo, stage, locale } = Astro.props;
       {repo.replace('https://github.com/', '')}
     </a>
   )}
+  {note && <p class="mt-auto mb-0 text-sm text-body-secondary">{note}</p>}
 </div>
