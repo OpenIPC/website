@@ -123,7 +123,9 @@ export type OverflowProjection = {
  * `windowDays`. Returns `null` if the trend is flat or positive, or if there
  * aren't enough qualifying points to fit a line.
  *
- * Uses simple OLS: minimise the squared residuals of (kb − (a·day + b)).
+ * The slope is simple OLS over the window, applied from the newest build's
+ * headroom: sizes move in steps, and the fitted line can stand well away from
+ * where the platform is now.
  */
 export function projectOverflow(
   headroom: readonly HeadroomPoint[],
@@ -156,10 +158,8 @@ export function projectOverflow(
   const slope = num / den; // KB per day
   if (slope >= 0) return null; // flat or growing — no overflow projected
 
-  const intercept = yMean - slope * xMean;
-  // Solve for kb = 0 ⇒ day = -intercept / slope
-  const dayAtZero = -intercept / slope;
-  if (dayAtZero <= 0) return null; // overflow already implied to be in the past; treat as no-info
+  const dayAtZero = xs[xs.length - 1] - ys[ys.length - 1] / slope;
+  if (dayAtZero <= 0) return null; // already over; treat as no-info
 
   return {
     daysToZero: dayAtZero,

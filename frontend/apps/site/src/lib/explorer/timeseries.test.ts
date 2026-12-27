@@ -148,6 +148,20 @@ describe("projectOverflow", () => {
     expect(proj!.slopeKbPerDay).toBeLessThan(0);
   });
 
+  it("starts from the newest build, not from the fitted line", () => {
+    // One step of 256 KB early in the window: the line has it past zero by
+    // now, the platform has 64 KB left.
+    const step = [
+      head(28, 4_800, 5_120, now),
+      head(21, 5_056, 5_120, now),
+      head(14, 5_056, 5_120, now),
+      head(7, 5_056, 5_120, now),
+      head(0, 5_056, 5_120, now),
+    ];
+    const proj = projectOverflow(step, 30, now)!;
+    expect(proj.daysToZero).toBeCloseTo(64 / -proj.slopeKbPerDay, 5);
+  });
+
   it("requires at least two non-null points in window", () => {
     expect(projectOverflow([], 30, now)).toBeNull();
     expect(projectOverflow([head(0, 5_000, 5_120, now)], 30, now)).toBeNull();

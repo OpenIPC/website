@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/OpenIPC/website/service/internal/firmware"
 	"github.com/OpenIPC/website/service/internal/httpx"
 )
 
@@ -29,7 +30,14 @@ import (
 type Explorer struct {
 	DB  *pgxpool.Pool
 	Log *slog.Logger
+	// NORLimits is a board's firmware offset and kernel read on NOR; the
+	// usual offset and no known read for every board when nil.
+	NORLimits func(board string) firmware.NORLimits
 }
+
+// reportShape goes into the ETag: raised when the documents change shape, so
+// a browser holding the old one is not told it is still current.
+const reportShape = 2
 
 // Handlers is the four addresses, keyed "METHOD pattern" as the service's
 // routes table names them.
@@ -71,7 +79,7 @@ func (e *Explorer) serve(w http.ResponseWriter, r *http.Request, src string, loa
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "try again"})
 		return
 	}
-	sum := sha256.Sum256([]byte(fmt.Sprintf("%d|%d|%s", n, last.UnixNano(), r.URL.Path)))
+	sum := sha256.Sum256([]byte(fmt.Sprintf("%d|%d|%d|%s", reportShape, n, last.UnixNano(), r.URL.Path)))
 	etag := `"` + hex.EncodeToString(sum[:12]) + `"`
 	h := w.Header()
 	h.Set("Cache-Control", "public, max-age=300")
@@ -150,7 +158,7 @@ func (e *Explorer) report(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	build, plat := r.PathValue("build"), r.PathValue("platform")
-	e.serve(w, r, src, func(ctx context.Context) (any, error) { return loadReport(ctx, e.DB, src, build, plat) })
+	e.serve(w, r, src, func(ctx context.Context) (any, error) { return e.loadReport(ctx, src, build, plat) })
 }
 
 // releaseDownload is where each source's release assets are fetched from;
@@ -160,8 +168,9 @@ var releaseDownload = map[string]string{
 	"builder":  "https://github.com/OpenIPC/builder/releases/download/",
 }
 
-// builderTarball is builder's device tarball, <device>-<storage>.tgz.
-var builderTarball = regexp.MustCompile(`^(.+)-(nor|nand|emmc|sd)\.tgz$`)
+// builderTarball is builder's device tarball, <device>-<storage>.tgz, or
+// <device>-nor-split.tgz on the split NOR layout.
+var builderTarball = regexp.MustCompile(`^(.+)-(nor|nand|emmc|sd)(?:-split)?\.tgz$`)
 
 type download struct {
 	Name    string  `json:"name"`
@@ -173,7 +182,7 @@ type download struct {
 
 // downloads is the tarballs this build published for one platform: firmware's
 // openipc.<board>-<storage>-<edition>.tgz for the report's board and variant,
-// builder's <device>-<storage>.tgz for the device.
+// builder's <device>-<storage>.tgz for the device, either also as -split.
 func downloads(ctx context.Context, db *pgxpool.Pool, src, build, release, plat string, board, variant *string) ([]download, error) {
 	rows, err := db.Query(ctx, `SELECT name, size, sha256, board, storage::text, edition FROM build_assets
 		WHERE build_id = $1 AND name LIKE '%.tgz' ORDER BY storage NULLS LAST, name`, build)
@@ -190,6 +199,13 @@ func downloads(ctx context.Context, db *pgxpool.Pool, src, build, release, plat 
 		}
 		switch src {
 		case "firmware":
+			if b == nil {
+				// The columns hold only what ParseAssetName reads, which
+				// leaves a split package's name alone.
+				if p, edition, ok := editionOf(d.Name); ok {
+					b, ed, d.Storage = &p.board, &edition, &p.storage
+				}
+			}
 			if b == nil || ed == nil || board == nil || variant == nil || *b != *board || *ed != *variant {
 				continue
 			}
@@ -206,9 +222,27 @@ func downloads(ctx context.Context, db *pgxpool.Pool, src, build, release, plat 
 	return out, rows.Err()
 }
 
+// nor is what a NOR chip needs besides the kernel and root filesystem, which
+// lie back to back in whole erase blocks: the area before them, the least the
+// overlay after them can be, and how much of a kernel the bootloaders read
+// (null when not known). The page adds up which chips a build fits.
+func (e *Explorer) nor(board *string) map[string]any {
+	limits := firmware.NORLimits{FirmwareOffset: 0x50000}
+	if e.NORLimits != nil && board != nil {
+		limits = e.NORLimits(*board)
+	}
+	var read any
+	if limits.KernelRead > 0 {
+		read = limits.KernelRead / 1024
+	}
+	return map[string]any{"firmware_offset_kb": limits.FirmwareOffset / 1024,
+		"overlay_min_kb": firmware.SplitOverlayMin / 1024, "kernel_read_kb": read}
+}
+
 // loadReport reassembles size_report.py's document from rows, with the
 // tarballs the build published for the platform.
-func loadReport(ctx context.Context, db *pgxpool.Pool, src, build, plat string) (map[string]any, error) {
+func (e *Explorer) loadReport(ctx context.Context, src, build, plat string) (map[string]any, error) {
+	db := e.DB
 	var (
 		id                                int64
 		release                           string
@@ -243,6 +277,7 @@ func loadReport(ctx context.Context, db *pgxpool.Pool, src, build, plat string) 
 		"rootfs":   map[string]any{"uncompressed_bytes": runcomp, "compressed_bytes": rcomp, "compression": comp, "compression_ratio": ratio},
 		"kernel":   kernel,
 		"headroom": map[string]any{"kernel": headroom(kused, kcap), "rootfs": headroom(rused, rcap)},
+		"nor":      e.nor(board),
 	}
 
 	files := map[string][]map[string]any{}

@@ -71,6 +71,7 @@ socs:
   kernel: ''
   uboot_filename: u-boot-nt98562-nor.bin
   nor_split: true
+  nor_kernel_read: '0x3b0000'
   linux_filename: openipc.nt98562-nor-lite.tgz
   notes: ''
   urlname: nt98562
@@ -85,6 +86,7 @@ socs:
   kernel: ''
   uboot_filename: u-boot-nt98566-nor.bin
   nor_split: true
+  nor_kernel_read: '0x3b0000'
   linux_filename: openipc.nt98566-nor-lite.tgz
   notes: ''
   urlname: nt98566
@@ -177,6 +179,7 @@ socs:
   kernel: ''
   uboot_filename: u-boot-nt98321-nor.bin
   nor_split: true
+  nor_kernel_read: '0x3b0000'
   linux_filename: openipc.nt98321-nor-lite.tgz
   notes: 'NA51068, Xiongmai DVR/NVR'
   urlname: nt98321
@@ -191,6 +194,7 @@ socs:
   kernel: ''
   uboot_filename: u-boot-nt98323-nor.bin
   nor_split: true
+  nor_kernel_read: '0x3b0000'
   linux_filename: openipc.nt98323-nor-lite.tgz
   notes: 'NA51068, Xiongmai DVR/NVR'
   urlname: nt98323
@@ -205,6 +209,7 @@ socs:
   kernel: ''
   uboot_filename: u-boot-nt98331-nor.bin
   nor_split: true
+  nor_kernel_read: '0x300000'
   linux_filename: openipc.nt98331-nor-lite.tgz
   notes: 'NA51103 in AArch32, Xiongmai DVR (AHB80N04R-MH-V3)'
   urlname: nt98331
@@ -219,6 +224,7 @@ socs:
   kernel: ''
   uboot_filename: u-boot-nt98332-nor.bin
   nor_split: true
+  nor_kernel_read: '0x300000'
   linux_filename: openipc.nt98332-nor-lite.tgz
   notes: 'NA51103 in AArch64, Xiongmai NVR (NBD80N36RA-KL-V3)'
   urlname: nt98332

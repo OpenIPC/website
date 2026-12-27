@@ -84,7 +84,7 @@ export default function SocPicker({ id, labelId, groups, value, onChange, t }: P
         aria-labelledby={labelId} aria-expanded={open} aria-controls={listId} aria-autocomplete="list"
         aria-activedescendant={open && flat[active] ? optionId(flat[active]) : undefined}
         placeholder={t('soc_search')}
-        class="w-[11.5rem] max-w-full rounded-md border border-hairline bg-white py-1.5 pr-8 pl-2.5 text-[15px]"
+        class="h-10 w-[11.5rem] max-w-full rounded-md border border-hairline bg-white pr-8 pl-2.5 text-[15px]"
         value={open && query !== null ? query : value ?? ''}
         onFocus={(e) => { show(); (e.target as HTMLInputElement).select(); }}
         onClick={show}

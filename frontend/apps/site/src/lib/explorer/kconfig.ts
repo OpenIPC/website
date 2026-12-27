@@ -170,7 +170,8 @@ export type BuildRequestInput = {
   graph: KconfigGraph;
   disabled: ReadonlySet<string>;
   savingsBytes: number;
-  newHeadroomKb: number | null;
+  /** What the overlay would have on the chip shown; null off NOR. */
+  overlayKb: number | null;
   shareUrl: string;
 };
 
@@ -188,7 +189,7 @@ export type BuildRequest = {
  * shareUrl that the caller passes through).
  */
 export function buildRequest(input: BuildRequestInput): BuildRequest {
-  const { source, platform, graph, disabled, savingsBytes, newHeadroomKb, shareUrl } = input;
+  const { source, platform, graph, disabled, savingsBytes, overlayKb, shareUrl } = input;
   const repo = BUILD_REQUEST_REPOS[source];
   const target = buildPlatform(source, platform);
 
@@ -200,8 +201,8 @@ export function buildRequest(input: BuildRequestInput): BuildRequest {
     `**Platform**: \`${target}\``,
     `**Disabled symbols**: ${disabled.size}`,
     `**Estimated rootfs savings**: ~${Math.round(savingsBytes / 1024)} KB`,
-    newHeadroomKb !== null
-      ? `**Projected rootfs headroom**: ≈ ${newHeadroomKb} KB`
+    overlayKb !== null
+      ? `**Projected space for settings**: ≈ ${overlayKb} KB`
       : null,
     `**Composed at**: ${shareUrl}`,
   ]

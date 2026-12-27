@@ -8,10 +8,21 @@ import type { KconfigGraph, KconfigHelp, Sizes, Source } from '../../lib/explore
 import { fetchKconfig, NotFound } from '../../lib/explorer/api';
 import { buildRequest, closeDisable, defconfigFragment } from '../../lib/explorer/kconfig';
 import { fmtBytes, fmtKiB } from '../../lib/explorer/format';
+import { fitOn, useOf, type FlashUse } from '../../lib/explorer/summary';
 import type { ExplorerT } from '../../lib/explorer-i18n';
 import { NUM, TABLE, TD, TH, TableBox } from './Tables';
 
-export default function WhatIf({ source, platform, sizes, t }: { source: Source; platform: string; sizes: Sizes; t: ExplorerT }) {
+interface Props {
+  source: Source;
+  platform: string;
+  sizes: Sizes;
+  use: FlashUse | null;
+  /** The NOR chip to count against, in MB; null off NOR. */
+  chip: number | null;
+  t: ExplorerT;
+}
+
+export default function WhatIf({ source, platform, sizes, use, chip, t }: Props) {
   const [graph, setGraph] = useState<KconfigGraph | null>(null);
   const [help, setHelp] = useState<KconfigHelp | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -54,11 +65,14 @@ export default function WhatIf({ source, platform, sizes, t }: { source: Source;
   if (error) return <p class="text-red">{t('error_generic', { error })}</p>;
   if (!graph || !closure) return <p class="text-body-secondary">{t('loading')}</p>;
 
-  const headroom = sizes.headroom.rootfs.headroom_kb ?? 0;
-  const newHeadroom = headroom + Math.round(saved / 1024);
+  // The packages go from the root filesystem compressed, at about its ratio.
+  const savedKb = (saved * (sizes.rootfs.compression_ratio ?? 1)) / 1024;
+  const overlayKb = use && chip !== null
+    ? fitOn(useOf(sizes, use.kernelKb, Math.max(0, (sizes.headroom.rootfs.used_kb ?? 0) - savedKb)), chip).overlayKb
+    : null;
   const fragment = defconfigFragment(graph, closure.disabled);
   const request = buildRequest({
-    source, platform, graph, disabled: closure.disabled, savingsBytes: saved, newHeadroomKb: newHeadroom,
+    source, platform, graph, disabled: closure.disabled, savingsBytes: saved, overlayKb,
     shareUrl: typeof window === 'undefined' ? '' : window.location.href,
   });
   const none = closure.disabled.size === 0;
@@ -85,7 +99,8 @@ export default function WhatIf({ source, platform, sizes, t }: { source: Source;
         <Kpi label={t('whatif_disabled')} value={String(closure.disabled.size)} />
         <Kpi label={t('whatif_blocked')} value={String(closure.blocked.size)} />
         <Kpi label={t('whatif_savings')} value={fmtBytes(saved)} />
-        <Kpi label={t('whatif_headroom')} value={`≈ ${fmtKiB(newHeadroom)}`} tone={newHeadroom > 0 ? 'text-green' : 'text-red'} />
+        {overlayKb !== null && <Kpi label={t('whatif_overlay', { mb: chip ?? 0 })} value={`≈ ${fmtKiB(overlayKb)}`}
+          tone={use && overlayKb < use.overlayMinKb ? 'text-red' : ''} />}
         <div class="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
           <button type="button" class="site-btn site-btn-primary" disabled={none} onClick={copyFragment}>
             {copy === 'done' ? t('whatif_copied') : t('whatif_copy')}

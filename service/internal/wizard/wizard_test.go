@@ -212,9 +212,9 @@ func TestSplitFitsEight(t *testing.T) {
 		want bool
 	}{
 		{firmware.Fit{FlashMB: 8, KernelKB: 1822, RootfsKB: 5136}, true},
-		// 0x50000 + 2048 KiB + 5760 KiB leaves exactly the last block.
-		{firmware.Fit{FlashMB: 8, KernelKB: 2048, RootfsKB: 5760}, true},
-		{firmware.Fit{FlashMB: 8, KernelKB: 2048, RootfsKB: 5761}, false},
+		// 0x50000 + 2048 KiB + 5504 KiB leaves exactly five blocks.
+		{firmware.Fit{FlashMB: 8, KernelKB: 2048, RootfsKB: 5504}, true},
+		{firmware.Fit{FlashMB: 8, KernelKB: 2048, RootfsKB: 5505}, false},
 		// Longer than the 2 MiB the bootloaders read.
 		{firmware.Fit{FlashMB: 8, KernelKB: 2049, RootfsKB: 4000}, false},
 		{firmware.Fit{FlashMB: 8, KernelKB: 0, RootfsKB: 4000}, false},

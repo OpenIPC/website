@@ -463,7 +463,7 @@
       "title": "Edge AI"
     },
     "firmware_explorer": {
-      "lede": "What goes into every OpenIPC build: where the flash goes, which packages and kernel modules take it, how that changed over 90 nightlies, and what you could leave out.",
+      "lede": "What goes into every OpenIPC build: where the flash goes, which packages and kernel modules take it, how that changed from build to build, and what you could leave out.",
       "title": "Firmware explorer"
     },
     "firmware_upstream": {

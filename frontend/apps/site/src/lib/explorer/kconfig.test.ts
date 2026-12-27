@@ -181,7 +181,7 @@ describe("buildRequest", () => {
       graph: g,
       disabled: new Set(["BR2_PACKAGE_FOO"]),
       savingsBytes: 50_000,
-      newHeadroomKb: 120,
+      overlayKb: 120,
       shareUrl,
     });
     expect(r.url).toContain(`github.com/${BUILD_REQUEST_REPOS.firmware}/issues/new`);
@@ -201,7 +201,7 @@ describe("buildRequest", () => {
       graph: g,
       disabled: new Set(["BR2_PACKAGE_MAJESTIC", "BR2_PACKAGE_R8188EU"]),
       savingsBytes: 200_000,
-      newHeadroomKb: 270,
+      overlayKb: 270,
       shareUrl,
     });
     expect(r.body).toContain("# BR2_PACKAGE_MAJESTIC is not set");
@@ -222,7 +222,7 @@ describe("buildRequest", () => {
       graph: g,
       disabled: new Set(["BR2_PACKAGE_A", "BR2_PACKAGE_B"]),
       savingsBytes: 0,
-      newHeadroomKb: null,
+      overlayKb: null,
       shareUrl,
     });
     expect(r.title).toBe("Build request: hi3518ev300_lite (2 symbols off)");
@@ -240,7 +240,7 @@ describe("buildRequest", () => {
       graph: g,
       disabled: new Set(["BR2_PACKAGE_X"]),
       savingsBytes: 0,
-      newHeadroomKb: null,
+      overlayKb: null,
       shareUrl,
     });
     // The raw URL must not contain bare # or newline — both would break
@@ -263,7 +263,7 @@ describe("buildRequest", () => {
       graph: g,
       disabled: new Set(Object.keys(syms)),
       savingsBytes: 9_999_999,
-      newHeadroomKb: 999,
+      overlayKb: 999,
       shareUrl,
     });
     expect(r.truncated).toBe(true);
@@ -273,7 +273,7 @@ describe("buildRequest", () => {
     expect(r.url.length).toBeLessThan(8000);
   });
 
-  it("omits the projected-headroom line when newHeadroomKb is null", () => {
+  it("omits the projected-space line when overlayKb is null", () => {
     const g = graph({ BR2_PACKAGE_X: sym() });
     const r = buildRequest({
       source: "firmware",
@@ -281,10 +281,10 @@ describe("buildRequest", () => {
       graph: g,
       disabled: new Set(["BR2_PACKAGE_X"]),
       savingsBytes: 1024,
-      newHeadroomKb: null,
+      overlayKb: null,
       shareUrl,
     });
-    expect(r.body).not.toContain("Projected rootfs headroom");
+    expect(r.body).not.toContain("Projected space for settings");
   });
 });
 
@@ -307,7 +307,7 @@ describe("build-one's platform name", () => {
       graph: g,
       disabled: new Set(["BR2_PACKAGE_X"]),
       savingsBytes: 0,
-      newHeadroomKb: null,
+      overlayKb: null,
       shareUrl: "https://openipc.org/firmware-explorer",
     });
     expect(r.url).toContain("github.com/OpenIPC/builder/issues/new");

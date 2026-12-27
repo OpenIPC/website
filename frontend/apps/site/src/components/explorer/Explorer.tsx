@@ -17,6 +17,7 @@ import { buildCatalog, buildsFor, carryBuild, carryVariant, settle, type Catalog
 import { readQueryString, writeQueryString, TABS, type Tab } from '../../lib/explorer/url';
 import { useExplorerTranslations } from '../../lib/explorer-i18n';
 import type { Locale } from '../../lib/i18n';
+import { defaultChip, fitOn, flashUse, measureChip } from '../../lib/explorer/summary';
 import Summary from './Summary';
 import Treemap from './Treemap';
 import { ModuleTable, PackageTable, RemovedTable } from './Tables';
@@ -30,7 +31,7 @@ import SocPicker from './SocPicker';
 
 type Load<T> = { state: 'loading' } | { state: 'ok'; value: T } | { state: 'missing' } | { state: 'error'; error: string };
 
-const SELECT = 'max-w-full rounded-md border border-hairline bg-white px-2.5 py-1.5 text-[15px]';
+const SELECT = 'h-10 max-w-full rounded-md border border-hairline bg-white px-2.5 text-[15px]';
 const LABEL = 'text-xs font-semibold tracking-wide text-[#8a93a3] uppercase';
 
 export default function Explorer({ locale }: { locale: Locale }) {
@@ -47,6 +48,8 @@ export default function Explorer({ locale }: { locale: Locale }) {
   const [index, setIndex] = useState<Load<Catalog>>({ state: 'loading' });
   /** Why a source's list did not load, when the other's did. */
   const [partial, setPartial] = useState<string | null>(null);
+  /** The chip the reader chose to see the build on, in MB. */
+  const [chosenChip, setChip] = useState<number | null>(null);
   const [sizes, setSizes] = useState<Load<Sizes>>({ state: 'loading' });
 
   useEffect(() => {
@@ -70,6 +73,13 @@ export default function Explorer({ locale }: { locale: Locale }) {
   const build = builds.find((b) => b.id === buildId) ?? null;
   // Each build's reports are fetched from the source that built it.
   const source = build?.source ?? null;
+
+  // How the build sits on a NOR chip, and which: the reader's while the build
+  // fits it, else the one it is made for.
+  const report = sizes.state === 'ok' ? sizes.value : null;
+  const use = useMemo(() => (report ? flashUse(report) : null), [report]);
+  const chip = use && (chosenChip !== null && fitOn(use, chosenChip).fits ? chosenChip : defaultChip(use, report?.flash_mb ?? null));
+  const measured = use && measureChip(chip, report?.flash_mb ?? null);
 
   // Settle what the address asked for against what loaded (see settle()).
   useEffect(() => {
@@ -189,7 +199,7 @@ export default function Explorer({ locale }: { locale: Locale }) {
 
         {sizes.state === 'ok' && source && build && platform && (
           <>
-            <Summary sizes={sizes.value} title={variant ? `${variant.soc} · ${variant.label}` : undefined} t={t} />
+            <Summary sizes={sizes.value} title={variant ? `${variant.soc} · ${variant.label}` : undefined} use={use} chip={chip} onChip={setChip} t={t} />
             <div class="mt-9 flex gap-1 overflow-x-auto border-b border-hairline" role="tablist">
               {tabs.map((k) => (
                 <button key={k} type="button" role="tab" id={`explorer-tab-${k}`} aria-selected={shown === k} aria-controls="explorer-panel"
@@ -215,10 +225,10 @@ export default function Explorer({ locale }: { locale: Locale }) {
               {shown === 'drift' && (
                 <Drift source={compareSource ?? source} builds={builds} base={sizes.value} baseBuild={build.id} compareBuild={compare} platform={platform} t={t} />
               )}
-              {shown === 'trends' && <Trends source={source} platform={platform} t={t} />}
+              {shown === 'trends' && <Trends source={source} platform={platform} sizes={sizes.value} chip={measured} t={t} />}
               {shown === 'upstream' && catalog && <Upstream catalog={catalog} platform={platform} build={build} sizes={sizes.value} locale={locale} t={t} />}
               {shown === 'whatif' && (kconfigSource
-                ? <WhatIf source={kconfigSource} platform={platform} sizes={sizes.value} t={t} />
+                ? <WhatIf source={kconfigSource} platform={platform} sizes={sizes.value} use={use} chip={measured} t={t} />
                 : <p class="text-body-secondary">{t('whatif_unavailable')}</p>)}
             </section>
           </>

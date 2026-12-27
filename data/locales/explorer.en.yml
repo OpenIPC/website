@@ -31,33 +31,31 @@ en:
     error_generic: 'This could not be loaded ({error}).'
     empty: 'No builds have reached openipc.org yet. They arrive from the CI once per nightly build.'
     missing_report: 'The build did not report sizes for {platform}. Its size report failed or the platform did not build that night.'
-    flash_layout: '{mb} MB NOR flash layout'
+    flash_layout: 'The build on a {mb} MB NOR chip'
     kernel_version: 'kernel {version}'
-    segment_boot: Boot
-    segment_kernel: Kernel
-    segment_rootfs: Root filesystem
-    segment_overlay: Overlay
     legend_boot: U-Boot + env
     legend_kernel: Kernel
     legend_rootfs: Root filesystem
-    legend_overlay: Overlay — your settings
-    legend_used: Darker = used
-    segment_used: 'used {kb}'
+    legend_overlay: 'Your settings (overlay)'
+    legend_reserve: 'The least the settings need: {min}'
+    chip_mb: '{mb} MB'
+    fits_title: 'NOR chips it fits'
+    fits_yes: 'Fits: {kb} left for settings, {blocks} blocks'
+    fits_spare: 'can grow by {kb}'
+    fits_full: 'no room to grow'
+    fits_over: 'Does not fit: {kb} too large'
+    fits_note: 'The kernel and root filesystem lie back to back in {block} blocks, and the settings get the rest of the chip: at least {blocks} blocks ({min}).'
+    fits_other: 'This build ships for {storage}, not for NOR flash.'
+    fits_unknown: 'This build did not report how large its kernel and root filesystem are.'
+    fits_spare_kernel: 'can grow by {kb}, the kernel by {kernel}'
+    fits_kernel: 'Does not fit: the kernel is {kb} longer than bootloaders read'
+    fits_made_for: 'Made for {mb} MB: the installer does not offer it here'
+    fits_fixed: 'This build uses the old fixed partitions, so which chips it fits is not worked out here.'
     fact_installed: Installed
     fact_compressed: Compressed
     fact_counts: '{packages} packages · {modules} modules'
     download_label: 'Download this build:'
     download_title: 'Release tarball for {storage} flash, SHA-256 {sha}'
-    needs_16mb: 'This build is made for {mb} MB flash only: its root filesystem ({rootfs} KiB) does not fit the 5,120 KiB slot of an 8 MB chip, so the installer offers it for {mb} MB chips only.'
-    meter_kernel: Kernel
-    meter_rootfs: Root filesystem
-    meter_free: '{kb} KiB free'
-    meter_over: '{kb} KiB over the cap'
-    state_ok: room to grow
-    state_warn: tight
-    state_crit: almost full
-    state_over: over the cap
-    state_unknown: not reported
     tab_composition: Composition
     tab_packages: Packages
     tab_modules: Kernel modules
@@ -172,10 +170,11 @@ en:
     kind_module: module
     trends_summary: '{count} builds, {first} → {last}'
     trends_none: No history for this platform yet.
-    chart_rootfs: Root filesystem over the retained builds
-    chart_kernel: Kernel over the retained builds
-    chart_cap: 'cap {kb} KiB'
-    projection: 'At this rate it runs out in {days} days ({date})'
+    chart_rootfs: 'Root filesystem'
+    chart_kernel: 'Kernel'
+    projection: 'At this rate it outgrows {mb} MB in {days} days ({date})'
+    chart_flash: 'Flash taken'
+    chart_limit: 'limit on {mb} MB: {kb}'
     window_label: Window
     window_days: '{days} d'
     kind_label: Kind
@@ -189,7 +188,7 @@ en:
     whatif_disabled: Switched off
     whatif_blocked: Held on
     whatif_savings: Installed size saved
-    whatif_headroom: New rootfs headroom
+    whatif_overlay: 'Left for settings on {mb} MB'
     whatif_copy: Copy defconfig fragment
     whatif_copied: Copied
     whatif_copy_failed: 'Copying was refused; the fragment is selected below — copy it with your keyboard.'
@@ -207,16 +206,16 @@ en:
         html: '<p>A read-only view of what goes into every OpenIPC build: which packages and kernel modules ship in the root filesystem, how much space each takes, how that has moved over the retained builds, and — where the build published its Kconfig graph — what leaving packages out would save. From there you can copy a Buildroot defconfig fragment or open a build request on <code>OpenIPC/builder</code>.</p><p>Everything shown comes from the size report and Kconfig graph each nightly build of <code>OpenIPC/firmware</code> and <code>OpenIPC/builder</code> sends to openipc.org when it publishes. Nothing is fetched from GitHub while you use the page.</p>'
       first_look:
         title: First look
-        html: '<ol><li><strong>SoC.</strong> Pick the chip in your camera (<code>gk7205v300</code>), grouped by maker.</li><li><strong>Variant.</strong> Every build made for that chip: the firmware variants (<code>lite</code>, <code>ultimate</code>, <code>fpv</code>…) first, then builds for a particular device (<code>lite · xg521</code>).</li><li><strong>Build.</strong> Pick a day on the calendar; only days that built that variant can be picked, and the newest is selected. A dot marks a day with more than one build, which are then offered by time (UTC).</li><li><strong>Tabs.</strong> Composition for what dominates, Packages and Kernel modules for detail, Drift against another build, Trends for the long view, What if… to model removals.</li></ol>'
+        html: '<ol><li><strong>SoC.</strong> Pick the chip in your camera (<code>gk7205v300</code>), grouped by maker.</li><li><strong>Variant.</strong> Every build made for that chip: the firmware variants (<code>lite</code>, <code>ultimate</code>, <code>fpv</code>…) first, then builds for a particular device (<code>lite · xg521</code>).</li><li><strong>Build.</strong> Pick a day on the calendar; the shaded days built that variant, and the newest is selected. ×2 marks a day with two builds, which are then offered by time (UTC).</li><li><strong>Tabs.</strong> Composition for what dominates, Packages and Kernel modules for detail, Drift against another build, Trends for the long view, What if… to model removals.</li></ol>'
       flash_map:
-        title: The flash map and the meters
-        html: '<p>The bar is the chip as the build lays it out: U-Boot and its environment, the kernel partition, the root filesystem partition and the overlay that keeps your settings, drawn to the caps the build checks against. The darker part of each partition is what the build uses. The meters give the same numbers and a state: <em>tight</em> under 10% free, <em>almost full</em> under 2%.</p>'
+        title: The flash map
+        html: '<p>A NOR chip holds U-Boot and its environment, then the kernel, then the root filesystem, each starting on the next 64 KiB block. Neither has a partition size to keep to, though bootloaders read only so much of a kernel. What is left is the overlay, where your settings live; its file system needs at least five blocks (320 KiB). A build fits a chip when all of it adds up. Pick a chip to see the build drawn on it.</p>'
       tabs:
         title: The tabs
-        html: '<p><strong>Composition</strong> draws each package as a rectangle whose area is the bytes it installs, coloured by kind. <strong>Packages</strong> sorts them; a row opens to its largest files. <strong>Kernel modules</strong> lists every <code>.ko</code> and whether it loads at boot; large on-demand modules are the usual candidates to drop. <strong>Removed by finalize</strong> lists what OpenIPC''s hooks strip after install. <strong>Drift</strong> compares two builds of the same platform. <strong>Trends</strong> follows headroom and the fastest-growing packages over the retained builds, and projects when headroom runs out if the trend continues. On a build made for a particular device, <strong>Vs firmware</strong> compares it with the firmware build it is based on: sizes from the same night, and the packages its configuration adds or leaves out.</p>'
+        html: '<p><strong>Composition</strong> draws each package as a rectangle whose area is the bytes it installs, coloured by kind. <strong>Packages</strong> sorts them; a row opens to its largest files. <strong>Kernel modules</strong> lists every <code>.ko</code> and whether it loads at boot; large on-demand modules are the usual candidates to drop. <strong>Removed by finalize</strong> lists what OpenIPC''s hooks strip after install. <strong>Drift</strong> compares two builds of the same platform. <strong>Trends</strong> follows the flash the build takes and the fastest-growing packages over the retained builds, and projects when it outgrows the chip if the trend continues. On a build made for a particular device, <strong>Vs firmware</strong> compares it with the firmware build it is based on: sizes from the same night, and the packages its configuration adds or leaves out.</p>'
       what_if:
         title: What if…
         html: '<p>Buildroot''s Kconfig has <code>depends on</code> and <code>select</code>. Switching off a package also switches off what only it selects; if something still enabled selects a package, it stays on and the table says what holds it. Savings are the installed bytes of the packages that go, measured by this build. <em>Copy defconfig fragment</em> gives lines of the form <code># BR2_PACKAGE_FOO is not set</code> to append to a board defconfig; <em>Request this build</em> opens a pre-filled issue on <code>OpenIPC/builder</code>.</p>'
       links:
         title: Links and history
-        html: '<p>The address carries the view — <code>soc</code>, <code>plat</code>, <code>build</code>, <code>compare</code>, <code>tab</code> — so any view can be shared; <code>?soc=t31</code> alone opens that chip''s first variant at its newest build. openipc.org keeps the newest 90 builds, as the release pages do; a variant that failed to build one night is missing from that build and leaves a gap in its trends.</p>'
+        html: '<p>The address carries the view — <code>soc</code>, <code>plat</code>, <code>build</code>, <code>compare</code>, <code>tab</code> — so any view can be shared; <code>?soc=t31</code> alone opens that chip''s first variant at its newest build. openipc.org keeps the newest builds, not all of them; a variant that failed to build one night is missing from that build and leaves a gap in its trends.</p>'

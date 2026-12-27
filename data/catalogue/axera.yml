@@ -19,6 +19,7 @@ socs:
   uboot_filename: ''
   nor_split: true
   nor_split_only: true
+  nor_firmware_offset: '0x60000'
   linux_filename: openipc.ax620e-nor-lite.tgz
   notes: ''
   urlname: ax620e

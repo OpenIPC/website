@@ -1,14 +1,15 @@
 /**
- * The long view of one platform: kernel and root-filesystem use against their
- * caps over the retained builds, when the headroom runs out if the trend
- * holds, and the packages or modules that grew the most.
+ * The long view of one platform: the flash its builds take against what the
+ * chip holds, when they outgrow it if the trend holds, the kernel and root
+ * filesystem on their own, and the packages or modules that grew the most.
  */
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import type { Source } from '../../lib/explorer/types';
+import type { Sizes, Source } from '../../lib/explorer/types';
 import { fetchTrends, NotFound } from '../../lib/explorer/api';
-import { projectOverflow, sortedByDate, topGrowers, type HeadroomPoint, type SeriesPoint, type TrendsFile } from '../../lib/explorer/timeseries';
+import { projectOverflow, sortedByDate, topGrowers, type SeriesPoint, type TrendsFile } from '../../lib/explorer/timeseries';
 import { fmtBytes, fmtKiB, fmtNum, fmtPerWeek, fmtSignedBytes } from '../../lib/explorer/format';
+import { useOf } from '../../lib/explorer/summary';
 import type { ExplorerT } from '../../lib/explorer-i18n';
 import { NUM, TABLE, TD, TH, TableBox } from './Tables';
 
@@ -17,7 +18,16 @@ const TOP_N = 20;
 const DAY = 86_400_000;
 const day = (iso: string) => iso.slice(0, 10);
 
-export default function Trends({ source, platform, t }: { source: Source; platform: string; t: ExplorerT }) {
+interface Props {
+  source: Source;
+  platform: string;
+  sizes: Sizes;
+  /** The NOR chip the flash is measured against, in MB; null off NOR. */
+  chip: number | null;
+  t: ExplorerT;
+}
+
+export default function Trends({ source, platform, sizes, chip, t }: Props) {
   const [trends, setTrends] = useState<TrendsFile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
@@ -36,6 +46,23 @@ export default function Trends({ source, platform, t }: { source: Source; platfo
       .catch((e: Error) => live && (e instanceof NotFound ? setMissing(true) : setError(e.message)));
     return () => { live = false; };
   }, [source, platform]);
+
+  // A size a build did not report comes as 0.
+  const { kernel, rootfs, flash } = useMemo(() => {
+    const points = (list: TrendsFile['headroom_kernel']): KbPoint[] =>
+      list.filter((p) => p.used_kb).map((p) => ({ build_id: p.build_id, built_at: p.built_at, kb: p.used_kb }));
+    const k = points(trends?.headroom_kernel ?? []);
+    const r = points(trends?.headroom_rootfs ?? []);
+    const kernelOf = new Map(k.map((p) => [p.build_id, p.kb]));
+    const f = r.flatMap((p) => {
+      const kb = kernelOf.get(p.build_id);
+      if (!kb) return [];
+      const u = useOf(sizes, kb, p.kb);
+      return [{ ...p, kb: u.bootKb + u.kernelKb + u.rootfsKb }];
+    });
+    return { kernel: k, rootfs: r, flash: f };
+  }, [trends, sizes]);
+  const limit = chip === null ? null : { mb: chip, kb: chip * 1024 - useOf(sizes, 0, 0).overlayMinKb };
 
   const series = trends ? (kind === 'packages' ? trends.packages : trends.modules) : {};
   const growers = useMemo(() => {
@@ -58,8 +85,13 @@ export default function Trends({ source, platform, t }: { source: Source; platfo
     <div>
       <p class="mt-0 mb-4 text-body-secondary">{t('trends_summary', { count: hr.length, first: day(hr[0].built_at), last: day(hr[hr.length - 1].built_at) })}</p>
       <div class="grid gap-6 lg:grid-cols-2">
-        <HeadroomChart title={t('chart_rootfs')} points={trends.headroom_rootfs} windowDays={windowDays} t={t} />
-        <HeadroomChart title={t('chart_kernel')} points={trends.headroom_kernel} windowDays={windowDays} t={t} />
+        {limit && (
+          <div class="lg:col-span-2 lg:max-w-[50rem]">
+            <SizeChart title={t('chart_flash')} points={flash} windowDays={windowDays} limit={limit} t={t} />
+          </div>
+        )}
+        <SizeChart title={t('chart_rootfs')} points={rootfs} windowDays={windowDays} t={t} />
+        <SizeChart title={t('chart_kernel')} points={kernel} windowDays={windowDays} t={t} />
       </div>
 
       <div class="mt-6 mb-3 flex flex-wrap items-end gap-x-5 gap-y-3">
@@ -140,55 +172,65 @@ function inWindow<T extends { built_at: string }>(points: readonly T[], windowDa
   return points.filter((p) => new Date(p.built_at).getTime() >= cutoff);
 }
 
-function HeadroomChart({ title, points, windowDays, t }: { title: string; points: HeadroomPoint[]; windowDays: number; t: ExplorerT }) {
-  const visible = inWindow(points, windowDays).filter((p) => p.used_kb != null && p.cap_kb);
-  const proj = useMemo(() => projectOverflow(points, windowDays), [points, windowDays]);
+type KbPoint = { build_id: string; built_at: string; kb: number };
+
+/** A size over the builds; with a limit, how close it comes and when it gets there. */
+function SizeChart({ title, points, windowDays, limit, t }: {
+  title: string; points: KbPoint[]; windowDays: number; limit?: { kb: number; mb: number }; t: ExplorerT;
+}) {
+  const visible = inWindow(points, windowDays);
+  const proj = useMemo(() => limit ? projectOverflow(
+    points.map((p) => ({ ...p, used_kb: p.kb, cap_kb: limit.kb, headroom_kb: limit.kb - p.kb })), windowDays) : null,
+  [points, windowDays, limit?.kb]);
   if (visible.length === 0) return null;
 
   const W = 640;
   const H = 220;
-  const pad = { l: 58, r: 12, t: 14, b: 26 };
-  const cap = visible[visible.length - 1].cap_kb;
-  const used = visible.map((p) => p.used_kb);
-  const lo = Math.max(0, Math.min(...used) - Math.max(16, (cap - Math.min(...used)) * 0.4));
-  const hi = Math.max(cap, ...used) + 8;
+  const pad = { l: 58, r: 12, t: 20, b: 26 };
+  const kbs = visible.map((p) => p.kb);
+  const top = Math.max(limit?.kb ?? 0, ...kbs);
+  const min = Math.min(...kbs);
+  const lo = Math.max(0, min - Math.max(16, (top - min) * 0.4));
+  const hi = top + 8;
   const t0 = new Date(visible[0].built_at).getTime();
   const span = Math.max(1, new Date(visible[visible.length - 1].built_at).getTime() - t0);
   const x = (iso: string) => pad.l + ((new Date(iso).getTime() - t0) / span) * (W - pad.l - pad.r);
   const y = (kb: number) => pad.t + ((hi - kb) / (hi - lo)) * (H - pad.t - pad.b);
-  const path = visible.map((p, i) => `${i ? 'L' : 'M'}${x(p.built_at).toFixed(1)} ${y(p.used_kb).toFixed(1)}`).join(' ');
+  const path = visible.map((p, i) => `${i ? 'L' : 'M'}${x(p.built_at).toFixed(1)} ${y(p.kb).toFixed(1)}`).join(' ');
   const last = visible[visible.length - 1];
-  const ticks = [Math.round(lo), Math.round((lo + cap) / 2)];
+  const ticks = [Math.round(lo), Math.round((lo + top) / 2)];
 
   return (
     <div class="min-w-0">
       <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 class="m-0 text-xs font-semibold tracking-wide text-[#8a93a3] uppercase">{title}</h3>
+        <h3 class="m-0 text-sm font-semibold">{title} <span class="font-normal text-body-secondary tabular-nums">{fmtKiB(last.kb)}</span></h3>
         {proj && proj.daysToZero < 365 && (
-          <span class="rounded-full bg-[#fbe4e6] px-2 py-0.5 text-xs font-semibold text-red">
-            {t('projection', { days: Math.round(proj.daysToZero), date: day(proj.projectedDate) })}
+          <span class="rounded-full bg-[#fbf0dd] px-2 py-0.5 text-xs font-semibold text-[#8a5300]">
+            {t('projection', { mb: limit!.mb, days: Math.round(proj.daysToZero), date: day(proj.projectedDate) })}
           </span>
         )}
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} class="block h-auto w-full" role="img"
-        aria-label={`${title}: ${fmtNum(last.used_kb)} / ${fmtKiB(last.cap_kb)}`}>
+        aria-label={`${title}: ${fmtKiB(last.kb)}${limit ? `, ${t('chart_limit', { mb: limit.mb, kb: fmtKiB(limit.kb) })}` : ''}`}>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="#e3e7f0" />
-            <text x={pad.l - 8} y={y(v) + 4} text-anchor="end" class="fill-[#8a93a3] font-mono text-[12px]">{fmtNum(v)}</text>
+            <text x={pad.l - 8} y={y(v) + 4} text-anchor="end" class="fill-[#6b7385] font-mono text-[12px]">{fmtNum(v)}</text>
           </g>
         ))}
-        <line x1={pad.l} x2={W - pad.r} y1={y(cap)} y2={y(cap)} stroke="#d92839" stroke-dasharray="4 4" />
-        <text x={W - pad.r} y={y(cap) - 6} text-anchor="end" class="fill-red font-mono text-[12px]">{t('chart_cap', { kb: fmtNum(cap) })}</text>
+        {limit && (
+          <>
+            <line x1={pad.l} x2={W - pad.r} y1={y(limit.kb)} y2={y(limit.kb)} stroke="#d92839" stroke-dasharray="4 4" />
+            <text x={W - pad.r} y={y(limit.kb) - 6} text-anchor="end" class="fill-red font-mono text-[12px]">{t('chart_limit', { mb: limit.mb, kb: fmtKiB(limit.kb) })}</text>
+          </>
+        )}
         <path d={`${path} L${x(last.built_at)} ${H - pad.b} L${x(visible[0].built_at)} ${H - pad.b}Z`} fill="#4c60d8" fill-opacity="0.12" />
         <path d={path} fill="none" stroke="#4c60d8" stroke-width="2" />
-        {visible.map((p) => (
-          <circle key={p.build_id} cx={x(p.built_at)} cy={y(p.used_kb)} r={p === last ? 4 : 0} fill="#4c60d8">
-            <title>{p.build_id} · {fmtNum(p.used_kb)} / {fmtKiB(p.cap_kb)}</title>
-          </circle>
-        ))}
-        <text x={pad.l} y={H - 8} class="fill-[#8a93a3] font-mono text-[12px]">{day(visible[0].built_at)}</text>
-        <text x={W - pad.r} y={H - 8} text-anchor="end" class="fill-[#8a93a3] font-mono text-[12px]">{day(last.built_at)}</text>
+        <circle cx={x(last.built_at)} cy={y(last.kb)} r={4} fill="#4c60d8">
+          <title>{last.build_id} · {fmtKiB(last.kb)}</title>
+        </circle>
+        <text x={pad.l} y={H - 8} class="fill-[#6b7385] font-mono text-[12px]">{day(visible[0].built_at)}</text>
+        <text x={W - pad.r} y={H - 8} text-anchor="end" class="fill-[#6b7385] font-mono text-[12px]">{day(last.built_at)}</text>
       </svg>
     </div>
   );

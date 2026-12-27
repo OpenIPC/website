@@ -502,6 +502,9 @@ func TestExplorerRoundTrip(t *testing.T) {
 	if len(got["removed_by_finalize"].([]any)) != len(want["removed_by_finalize"].([]any)) {
 		t.Error("removed_by_finalize differs from what was pushed")
 	}
+	if nor := jsonOf(got["nor"]); nor != jsonOf(map[string]any{"firmware_offset_kb": 320, "overlay_min_kb": 320, "kernel_read_kb": nil}) {
+		t.Errorf("nor %s", nor)
+	}
 	// The board's own tarball, not the other board's, at its dated release.
 	if dl := jsonOf(got["downloads"]); dl != jsonOf([]map[string]any{{
 		"name": "openipc.gk7205v200-nor-lite.tgz", "size": 7_000_000, "sha256": sum, "storage": "nor",
@@ -973,5 +976,48 @@ func TestLoadIndexSplitSupersedesOnTiedTimestamp(t *testing.T) {
 	}
 	if _, ok := idx.Asset("openipc.hi3518ev300-nor-lite-split.tgz"); !ok {
 		t.Errorf("split lite missing")
+	}
+}
+
+// A split package is offered like any other: firmware's, whose name the asset
+// columns do not hold, and builder's.
+func TestExplorerSplitDownloads(t *testing.T) {
+	pool := dbtest.New(t)
+	ctx := context.Background()
+	day := time.Date(2026, 12, 26, 17, 39, 40, 0, time.UTC)
+	sizes := func() *SizeReport { return readJSON[SizeReport](t, "testdata/sizes.gk7205v200-lite.json") }
+	mux := http.NewServeMux()
+	(&Explorer{DB: pool, Log: slog.New(slog.DiscardHandler),
+		NORLimits: func(string) firmware.NORLimits { return firmware.NORLimits{FirmwareOffset: 0xC0000, KernelRead: 0x600000} }}).Routes(mux)
+	for _, tc := range []struct{ source, id, platform, want, other string }{
+		{"firmware", "nightly-20261226-69a0349", "gk7205v200-lite", "openipc.gk7205v200-nor-lite-split.tgz", "openipc.gk7205v200-nor-ultimate-split.tgz"},
+		{"builder", "nightly-20261226-4ad23a3", "gk7205v200_lite_cam", "gk7205v200_lite_cam-nor-split.tgz", "gk7205v200_lite_cam-w-nor-split.tgz"},
+	} {
+		sum := strings.Repeat("a", 64)
+		p := &Payload{Schema: 1, Source: tc.source,
+			Build:     Build{ID: tc.id, Release: tc.id, SHA: strings.Repeat("b", 40), BuiltAt: day, PublishedAt: day},
+			Assets:    []Asset{{Name: tc.want, Size: 7, SHA256: sum}, {Name: tc.other, Size: 8, SHA256: sum}},
+			Platforms: []Platform{{Name: tc.platform, Sizes: sizes()}}}
+		if _, err := Save(ctx, pool, p, "test"); err != nil {
+			t.Fatal(err)
+		}
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v1/explorer/"+tc.source+"/builds/"+tc.id+"/platforms/"+tc.platform, nil))
+		var got struct {
+			Downloads []download
+			NOR       struct {
+				Offset     int `json:"firmware_offset_kb"`
+				KernelRead int `json:"kernel_read_kb"`
+			}
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+			t.Fatalf("%s: %d %s", tc.source, rec.Code, rec.Body)
+		}
+		if len(got.Downloads) != 1 || got.Downloads[0].Name != tc.want || got.Downloads[0].Storage == nil || *got.Downloads[0].Storage != "nor" {
+			t.Errorf("%s: downloads %+v", tc.source, got.Downloads)
+		}
+		if got.NOR.Offset != 768 || got.NOR.KernelRead != 6144 {
+			t.Errorf("%s: NOR limits %+v", tc.source, got.NOR)
+		}
 	}
 }
