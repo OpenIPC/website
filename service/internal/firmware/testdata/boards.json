@@ -288,6 +288,15 @@
     "nand_lite": "openipc.fh8852v200-nand-lite.tgz"
   },
   {
+    "urlname": "fh8852v201",
+    "vendor": "Fullhan",
+    "model": "FH8852V201",
+    "board": "fh8852v201",
+    "uboot": "",
+    "nor_lite": "openipc.fh8852v201-nor-lite.tgz",
+    "nand_lite": "openipc.fh8852v201-nand-lite.tgz"
+  },
+  {
     "urlname": "fh8852v210",
     "vendor": "Fullhan",
     "model": "FH8852V210",
