@@ -1,4 +1,4 @@
-# SigmaStar — 45 SoC(s).
+# SigmaStar — 46 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -502,10 +502,10 @@ socs:
   load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc325de-nor.bin
   nor_split: true
   linux_filename: openipc.ssc325de-nor-lite.tgz
-  notes: 'Infinity6 (SSC32X) with 128 MB of DDR in the package; OpenIPC builds it (nor and nand lite, a NAND U-Boot), untested by the team. The Dahua IPC-HDW2230TP-AS boots it from SPI NAND'
+  notes: 'Infinity6 (SSC32X) with 128 MB of DDR in the package. The Dahua IPC-HDW2230TP-AS boots it from SPI NAND'
   urlname: ssc325de
   featured: false
   segment: null
@@ -555,7 +555,7 @@ socs:
   load_address: '0x21000000'
   sdk: null
   kernel: null
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc327de-nor.bin
   linux_filename: ''
   notes: Infinity6 (SSC32X), SDK name - Macaron
   urlname: ssc327de
@@ -1010,11 +1010,11 @@ socs:
 - family: INFINITY6E
   model: SSC339G
   version: null
-  status: neq
+  status: twin
   load_address: '0x21000000'
   sdk: null
   kernel: null
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc339g-nor.bin
   linux_filename: ''
   notes: Infinity6e (SSC33X), SDK name - Pudding; also marked MSC339G
   urlname: ssc339g
@@ -1066,13 +1066,15 @@ socs:
 - family: MERCURY6
   model: SSC359G
   version: ''
-  status: wip
-  load_address: ''
+  status: mvp
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
-  linux_filename: ''
-  notes: Mercury6, as an Anjoy Vision MC-H12S boot log shows (512 MB DDR, SPI NAND); also marked MSC359G; no OpenIPC build yet
+  uboot_filename: u-boot-ssc359g-nor.bin
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.ssc359g-nor-lite.tgz
+  notes: 'Mercury6; also marked MSC359G. Runs on the Anjoy MC-D80 (two GC5623). The MC-H12S (IMX577, SPI NAND) is not supported yet'
   urlname: ssc359g
   featured: false
   segment: null
@@ -1124,16 +1126,29 @@ socs:
     - text: "His rough ranking (IMHO), weakest to strongest: ssc335/377, ssc335de, ssc337DE, ssc378DE, ssc30kd, ssc30kq, ssc338q, ssc339g, ssc359."
       sources:
       - https://t.me/c/1166652144/78861
-- family: ''
-  model: SSC375
+- family: IFADO
+  model: SSC373
   version: ''
-  status: neq
-  load_address: ''
+  status: mvp
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc373-nor.bin
   linux_filename: ''
-  notes: 'OpenIPC/u-boot builds u-boot-ssc375-nor.bin; no OpenIPC firmware yet, and its family is not confirmed'
+  notes: 'Ifado'
+  urlname: ssc373
+  featured: false
+  segment: null
+- family: IFADO
+  model: SSC375
+  version: ''
+  status: wip
+  load_address: '0x21000000'
+  sdk: ''
+  kernel: ''
+  uboot_filename: u-boot-ssc375-nor.bin
+  linux_filename: ''
+  notes: 'Ifado'
   urlname: ssc375
   featured: false
   segment: null
@@ -1350,13 +1365,13 @@ socs:
 - family: SSC38X
   model: SSC385
   version: ''
-  status: neq
-  load_address: ''
+  status: mvp
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc385-nor.bin
   linux_filename: ''
-  notes: SSC38X, the AI ISP line as Anjoy Vision names it (MC-J31H, MC-L12A); no OpenIPC build yet
+  notes: 'Ifliegen, SSC38X: the AI ISP line as Anjoy Vision names it (MC-J31H, MC-L12A)'
   urlname: ssc385
   featured: false
   segment: null
@@ -1372,26 +1387,26 @@ socs:
 - family: SSC38X
   model: SSC385D
   version: ''
-  status: neq
-  load_address: ''
+  status: twin
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc385d-nor.bin
   linux_filename: ''
-  notes: SSC38X, the AI ISP line as Anjoy Vision names it (MC-J40H); no OpenIPC build yet
+  notes: 'Ifliegen, SSC38X: the AI ISP line as Anjoy Vision names it (MC-J40H)'
   urlname: ssc385d
   featured: false
   segment: null
 - family: SSC38X
   model: SSC387
   version: ''
-  status: neq
-  load_address: ''
+  status: twin
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc387-nor.bin
   linux_filename: ''
-  notes: SSC38X, the AI ISP line as Anjoy Vision names it (MC-A87); no OpenIPC build yet
+  notes: 'Ifliegen, SSC38X: the AI ISP line as Anjoy Vision names it (MC-A87)'
   urlname: ssc387
   featured: false
   segment: null
@@ -1399,12 +1414,12 @@ socs:
   model: SSD201
   version: ''
   status: neq
-  load_address: ''
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssd201-nor.bin
   linux_filename: ''
-  notes: 'OpenIPC/u-boot builds its NOR and NAND bootloaders; no OpenIPC firmware yet'
+  notes: 'U-Boot only, no OpenIPC firmware yet'
   urlname: ssd201
   featured: false
   segment: null
@@ -1412,12 +1427,12 @@ socs:
   model: SSD202D
   version: ''
   status: neq
-  load_address: ''
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssd202d-nor.bin
   linux_filename: ''
-  notes: 'OpenIPC/u-boot builds its NOR and NAND bootloaders; no OpenIPC firmware yet'
+  notes: 'U-Boot only, no OpenIPC firmware yet'
   urlname: ssd202d
   featured: false
   segment: null
@@ -1440,12 +1455,12 @@ socs:
   model: SSC029A
   version: ''
   status: wip
-  load_address: ''
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc029a-nor.bin
   linux_filename: ''
-  notes: ''
+  notes: 'U-Boot only, no OpenIPC firmware yet'
   urlname: ssc029a
   featured: false
   segment: null
@@ -1453,12 +1468,12 @@ socs:
   model: SSC029B
   version: ''
   status: wip
-  load_address: ''
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc029b-nor.bin
   linux_filename: ''
-  notes: ''
+  notes: 'U-Boot only, no OpenIPC firmware yet'
   urlname: ssc029b
   featured: false
   segment: null
@@ -1466,12 +1481,12 @@ socs:
   model: SSC029C
   version: ''
   status: wip
-  load_address: ''
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc029c-nor.bin
   linux_filename: ''
-  notes: ''
+  notes: 'U-Boot only, no OpenIPC firmware yet'
   urlname: ssc029c
   featured: false
   segment: null
@@ -1479,12 +1494,12 @@ socs:
   model: SSC034A
   version: ''
   status: wip
-  load_address: ''
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc034a-nor.bin
   linux_filename: ''
-  notes: ''
+  notes: 'U-Boot only, no OpenIPC firmware yet'
   urlname: ssc034a
   featured: false
   segment: null
@@ -1492,12 +1507,12 @@ socs:
   model: SSC034B
   version: ''
   status: wip
-  load_address: ''
+  load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc034b-nor.bin
   linux_filename: ''
-  notes: ''
+  notes: 'U-Boot only, no OpenIPC firmware yet'
   urlname: ssc034b
   featured: false
   segment: null

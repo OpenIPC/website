@@ -83,6 +83,16 @@
       "website_url": null,
       "socs": [
         {
+          "model": "AK3910",
+          "family": "AK3918EV300",
+          "version": "",
+          "urlname": "ak3910",
+          "status": "nos",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": null
+        },
+        {
           "model": "AK3916EV300",
           "family": "AK3918EV300",
           "version": "",
@@ -103,11 +113,21 @@
           "segment": null
         },
         {
+          "model": "AK3918",
+          "family": "AK3918EV300",
+          "version": "",
+          "urlname": "ak3918",
+          "status": "nos",
+          "load_address": "0x82000000",
+          "featured": false,
+          "segment": null
+        },
+        {
           "model": "AK3918AV100",
           "family": "AK3918AV100",
           "version": "",
           "urlname": "ak3918av100",
-          "status": "wip",
+          "status": "mvp",
           "load_address": "0x82000000",
           "featured": false,
           "segment": null
@@ -117,7 +137,7 @@
           "family": "AK3918AV100",
           "version": "",
           "urlname": "ak3918av100x",
-          "status": "wip",
+          "status": "mvp",
           "load_address": "0x82000000",
           "featured": false,
           "segment": null
@@ -215,7 +235,7 @@
           "family": "AX620",
           "version": "",
           "urlname": "ax620e",
-          "status": "wip",
+          "status": "mvp",
           "load_address": "",
           "featured": false,
           "segment": null
@@ -354,7 +374,7 @@
           "family": "FH8852V100",
           "version": "",
           "urlname": "fh8856v100",
-          "status": "wip",
+          "status": "mvp",
           "load_address": "0xA1000000",
           "featured": false,
           "segment": null
@@ -364,7 +384,7 @@
           "family": "FH8852V200",
           "version": "",
           "urlname": "fh8856v200",
-          "status": "wip",
+          "status": "mvp",
           "load_address": "0xA1000000",
           "featured": false,
           "segment": null
@@ -443,7 +463,7 @@
           "family": "GK710X",
           "version": null,
           "urlname": "gk7102c",
-          "status": "hlp",
+          "status": "mvp",
           "load_address": "0xC1000000",
           "featured": false,
           "segment": "cctv"
@@ -453,7 +473,7 @@
           "family": "GK710X",
           "version": null,
           "urlname": "gk7102ca",
-          "status": "hlp",
+          "status": "mvp",
           "load_address": "0xC1000000",
           "featured": false,
           "segment": "cctv"
@@ -503,7 +523,7 @@
           "family": "GK7201V200",
           "version": null,
           "urlname": "gk7201v300",
-          "status": "neq",
+          "status": "wip",
           "load_address": "0x42000000",
           "featured": false,
           "segment": "cctv"
@@ -674,7 +694,7 @@
           "family": "GM8136",
           "version": "",
           "urlname": "gm8135",
-          "status": "wip",
+          "status": "mvp",
           "load_address": "0x2000000",
           "featured": false,
           "segment": null
@@ -1076,7 +1096,7 @@
           "family": "HI3519DV500",
           "version": "",
           "urlname": "hi3519dv500",
-          "status": "wip",
+          "status": "mvp",
           "load_address": "0x42000000",
           "featured": false,
           "segment": "cctv"
@@ -1534,7 +1554,7 @@
           "family": "T41",
           "version": null,
           "urlname": "t41lq",
-          "status": "wip",
+          "status": "mvp",
           "load_address": "0x80600000",
           "featured": false,
           "segment": "consumer"
@@ -1829,7 +1849,7 @@
           "family": "RV11XX",
           "version": null,
           "urlname": "rv1109",
-          "status": "wip",
+          "status": "mvp",
           "load_address": "",
           "featured": false,
           "segment": null
@@ -1870,6 +1890,26 @@
           "version": "",
           "urlname": "rv1106",
           "status": "mvp",
+          "load_address": "",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "RK3568",
+          "family": "RK35XX",
+          "version": "",
+          "urlname": "rk3568",
+          "status": "wip",
+          "load_address": "",
+          "featured": false,
+          "segment": null
+        },
+        {
+          "model": "RK3588",
+          "family": "RK35XX",
+          "version": "",
+          "urlname": "rk3588",
+          "status": "wip",
           "load_address": "",
           "featured": false,
           "segment": null
@@ -4818,7 +4858,7 @@
           "family": "INFINITY6E",
           "version": null,
           "urlname": "ssc339g",
-          "status": "neq",
+          "status": "twin",
           "load_address": "0x21000000",
           "featured": false,
           "segment": null,
@@ -5104,8 +5144,8 @@
           "family": "MERCURY6",
           "version": "",
           "urlname": "ssc359g",
-          "status": "wip",
-          "load_address": "",
+          "status": "mvp",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null,
           "community_notes": {
@@ -5234,12 +5274,22 @@
           }
         },
         {
+          "model": "SSC373",
+          "family": "IFADO",
+          "version": "",
+          "urlname": "ssc373",
+          "status": "mvp",
+          "load_address": "0x21000000",
+          "featured": false,
+          "segment": null
+        },
+        {
           "model": "SSC375",
-          "family": "",
+          "family": "IFADO",
           "version": "",
           "urlname": "ssc375",
-          "status": "neq",
-          "load_address": "",
+          "status": "wip",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null
         },
@@ -6460,8 +6510,8 @@
           "family": "SSC38X",
           "version": "",
           "urlname": "ssc385",
-          "status": "neq",
-          "load_address": "",
+          "status": "mvp",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null,
           "community_notes": {
@@ -6506,8 +6556,8 @@
           "family": "SSC38X",
           "version": "",
           "urlname": "ssc385d",
-          "status": "neq",
-          "load_address": "",
+          "status": "twin",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null,
           "community_notes": {
@@ -6540,8 +6590,8 @@
           "family": "SSC38X",
           "version": "",
           "urlname": "ssc387",
-          "status": "neq",
-          "load_address": "",
+          "status": "twin",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null,
           "community_notes": {
@@ -6575,7 +6625,7 @@
           "version": "",
           "urlname": "ssd201",
           "status": "neq",
-          "load_address": "",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null
         },
@@ -6585,7 +6635,7 @@
           "version": "",
           "urlname": "ssd202d",
           "status": "neq",
-          "load_address": "",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null
         },
@@ -6605,7 +6655,7 @@
           "version": "",
           "urlname": "ssc029a",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null
         },
@@ -6615,7 +6665,7 @@
           "version": "",
           "urlname": "ssc029b",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null
         },
@@ -6625,7 +6675,7 @@
           "version": "",
           "urlname": "ssc029c",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null
         },
@@ -6635,7 +6685,7 @@
           "version": "",
           "urlname": "ssc034a",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null
         },
@@ -6645,7 +6695,7 @@
           "version": "",
           "urlname": "ssc034b",
           "status": "wip",
-          "load_address": "",
+          "load_address": "0x21000000",
           "featured": false,
           "segment": null
         }
@@ -6733,7 +6783,7 @@
           "family": "XM535",
           "version": "",
           "urlname": "xm535d1",
-          "status": "twin",
+          "status": "wip",
           "load_address": "0x81000000",
           "featured": false,
           "segment": null

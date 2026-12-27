@@ -46,7 +46,7 @@ func TestAvailabilityAddress(t *testing.T) {
 		rec.Header().Get("Set-Cookie") != "" || rec.Header().Get("Cache-Control") == "" {
 		t.Fatalf("%d %v", rec.Code, rec.Header())
 	}
-	if !strings.HasPrefix(rec.Body.String(), `{"generated_at":"2026-09-21T14:13:20Z","socs":{"ak3916ev300":"none",`) {
+	if !strings.HasPrefix(rec.Body.String(), `{"generated_at":"2026-09-21T14:13:20Z","socs":{"ak3910":"firmware_only",`) {
 		t.Errorf("body %.120s", rec.Body.String())
 	}
 }

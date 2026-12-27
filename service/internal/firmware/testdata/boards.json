@@ -54,6 +54,15 @@
     "nand_lite": "openipc.s3l-nand-lite.tgz"
   },
   {
+    "urlname": "ak3910",
+    "vendor": "Anyka",
+    "model": "AK3910",
+    "board": "ak3910",
+    "uboot": "",
+    "nor_lite": "openipc.ak3910-nor-lite.tgz",
+    "nand_lite": "openipc.ak3910-nand-lite.tgz"
+  },
+  {
     "urlname": "ak3916ev300",
     "vendor": "Anyka",
     "model": "AK3916EV300",
@@ -70,6 +79,15 @@
     "uboot": "u-boot-ak3916ev300-nor.bin",
     "nor_lite": "openipc.ak3918ev200-nor-lite.tgz",
     "nand_lite": "openipc.ak3918ev200-nand-lite.tgz"
+  },
+  {
+    "urlname": "ak3918",
+    "vendor": "Anyka",
+    "model": "AK3918",
+    "board": "ak3918",
+    "uboot": "",
+    "nor_lite": "openipc.ak3918-nor-lite.tgz",
+    "nand_lite": "openipc.ak3918-nand-lite.tgz"
   },
   {
     "urlname": "ak3918av100",
@@ -94,7 +112,7 @@
     "vendor": "Anyka",
     "model": "AK3918AV130",
     "board": "ak3918av130",
-    "uboot": "",
+    "uboot": "u-boot-ak3918av130-nor.bin",
     "nor_lite": "openipc.ak3918av130-nor-lite.tgz",
     "nand_lite": "openipc.ak3918av130-nand-lite.tgz"
   },
@@ -354,19 +372,19 @@
     "urlname": "gk7102c",
     "vendor": "Goke",
     "model": "GK7102C",
-    "board": "gk7102s",
+    "board": "gk7102ca",
     "uboot": "u-boot-gk7102s-nor.bin",
-    "nor_lite": "openipc.gk7102s-nor-lite.tgz",
-    "nand_lite": "openipc.gk7102s-nand-lite.tgz"
+    "nor_lite": "openipc.gk7102ca-nor-lite.tgz",
+    "nand_lite": "openipc.gk7102ca-nand-lite.tgz"
   },
   {
     "urlname": "gk7102ca",
     "vendor": "Goke",
     "model": "GK7102CA",
-    "board": "gk7102s",
+    "board": "gk7102ca",
     "uboot": "u-boot-gk7102s-nor.bin",
-    "nor_lite": "openipc.gk7102s-nor-lite.tgz",
-    "nand_lite": "openipc.gk7102s-nand-lite.tgz"
+    "nor_lite": "openipc.gk7102ca-nor-lite.tgz",
+    "nand_lite": "openipc.gk7102ca-nand-lite.tgz"
   },
   {
     "urlname": "gk7102ct",
@@ -1442,6 +1460,24 @@
     "nand_lite": "openipc.nt98633-nand-lite.tgz"
   },
   {
+    "urlname": "rk3568",
+    "vendor": "Rockchip",
+    "model": "RK3568",
+    "board": "rk3568",
+    "uboot": "",
+    "nor_lite": "openipc.rk3568-nor-lite.tgz",
+    "nand_lite": "openipc.rk3568-nand-lite.tgz"
+  },
+  {
+    "urlname": "rk3588",
+    "vendor": "Rockchip",
+    "model": "RK3588",
+    "board": "rk3588",
+    "uboot": "",
+    "nor_lite": "openipc.rk3588-nor-lite.tgz",
+    "nand_lite": "openipc.rk3588-nand-lite.tgz"
+  },
+  {
     "urlname": "rv1103",
     "vendor": "Rockchip",
     "model": "RV1103",
@@ -1536,7 +1572,7 @@
     "vendor": "SigmaStar",
     "model": "SSC029A",
     "board": "ssc029a",
-    "uboot": "",
+    "uboot": "u-boot-ssc029a-nor.bin",
     "nor_lite": "openipc.ssc029a-nor-lite.tgz",
     "nand_lite": "openipc.ssc029a-nand-lite.tgz"
   },
@@ -1545,7 +1581,7 @@
     "vendor": "SigmaStar",
     "model": "SSC029B",
     "board": "ssc029b",
-    "uboot": "",
+    "uboot": "u-boot-ssc029b-nor.bin",
     "nor_lite": "openipc.ssc029b-nor-lite.tgz",
     "nand_lite": "openipc.ssc029b-nand-lite.tgz"
   },
@@ -1554,7 +1590,7 @@
     "vendor": "SigmaStar",
     "model": "SSC029C",
     "board": "ssc029c",
-    "uboot": "",
+    "uboot": "u-boot-ssc029c-nor.bin",
     "nor_lite": "openipc.ssc029c-nor-lite.tgz",
     "nand_lite": "openipc.ssc029c-nand-lite.tgz"
   },
@@ -1563,7 +1599,7 @@
     "vendor": "SigmaStar",
     "model": "SSC034A",
     "board": "ssc034a",
-    "uboot": "",
+    "uboot": "u-boot-ssc034a-nor.bin",
     "nor_lite": "openipc.ssc034a-nor-lite.tgz",
     "nand_lite": "openipc.ssc034a-nand-lite.tgz"
   },
@@ -1572,7 +1608,7 @@
     "vendor": "SigmaStar",
     "model": "SSC034B",
     "board": "ssc034b",
-    "uboot": "",
+    "uboot": "u-boot-ssc034b-nor.bin",
     "nor_lite": "openipc.ssc034b-nor-lite.tgz",
     "nand_lite": "openipc.ssc034b-nand-lite.tgz"
   },
@@ -1626,7 +1662,7 @@
     "vendor": "SigmaStar",
     "model": "SSC325DE",
     "board": "ssc325de",
-    "uboot": "",
+    "uboot": "u-boot-ssc325de-nor.bin",
     "nor_lite": "openipc.ssc325de-nor-lite.tgz",
     "nand_lite": "openipc.ssc325de-nand-lite.tgz",
     "uboot_nand": ""
@@ -1663,7 +1699,7 @@
     "vendor": "SigmaStar",
     "model": "SSC327DE",
     "board": "ssc327de",
-    "uboot": "",
+    "uboot": "u-boot-ssc327de-nor.bin",
     "nor_lite": "openipc.ssc327de-nor-lite.tgz",
     "nand_lite": "openipc.ssc327de-nand-lite.tgz"
   },
@@ -1807,7 +1843,7 @@
     "vendor": "SigmaStar",
     "model": "SSC339G",
     "board": "ssc339g",
-    "uboot": "",
+    "uboot": "u-boot-ssc339g-nor.bin",
     "nor_lite": "openipc.ssc339g-nor-lite.tgz",
     "nand_lite": "openipc.ssc339g-nand-lite.tgz"
   },
@@ -1816,16 +1852,25 @@
     "vendor": "SigmaStar",
     "model": "SSC359G",
     "board": "ssc359g",
-    "uboot": "",
+    "uboot": "u-boot-ssc359g-nor.bin",
     "nor_lite": "openipc.ssc359g-nor-lite.tgz",
     "nand_lite": "openipc.ssc359g-nand-lite.tgz"
+  },
+  {
+    "urlname": "ssc373",
+    "vendor": "SigmaStar",
+    "model": "SSC373",
+    "board": "ssc373",
+    "uboot": "u-boot-ssc373-nor.bin",
+    "nor_lite": "openipc.ssc373-nor-lite.tgz",
+    "nand_lite": "openipc.ssc373-nand-lite.tgz"
   },
   {
     "urlname": "ssc375",
     "vendor": "SigmaStar",
     "model": "SSC375",
     "board": "ssc375",
-    "uboot": "",
+    "uboot": "u-boot-ssc375-nor.bin",
     "nor_lite": "openipc.ssc375-nor-lite.tgz",
     "nand_lite": "openipc.ssc375-nand-lite.tgz"
   },
@@ -1888,7 +1933,7 @@
     "vendor": "SigmaStar",
     "model": "SSC385",
     "board": "ssc385",
-    "uboot": "",
+    "uboot": "u-boot-ssc385-nor.bin",
     "nor_lite": "openipc.ssc385-nor-lite.tgz",
     "nand_lite": "openipc.ssc385-nand-lite.tgz"
   },
@@ -1897,7 +1942,7 @@
     "vendor": "SigmaStar",
     "model": "SSC385D",
     "board": "ssc385d",
-    "uboot": "",
+    "uboot": "u-boot-ssc385d-nor.bin",
     "nor_lite": "openipc.ssc385d-nor-lite.tgz",
     "nand_lite": "openipc.ssc385d-nand-lite.tgz"
   },
@@ -1906,7 +1951,7 @@
     "vendor": "SigmaStar",
     "model": "SSC387",
     "board": "ssc387",
-    "uboot": "",
+    "uboot": "u-boot-ssc387-nor.bin",
     "nor_lite": "openipc.ssc387-nor-lite.tgz",
     "nand_lite": "openipc.ssc387-nand-lite.tgz"
   },
@@ -1915,7 +1960,7 @@
     "vendor": "SigmaStar",
     "model": "SSD201",
     "board": "ssd201",
-    "uboot": "",
+    "uboot": "u-boot-ssd201-nor.bin",
     "nor_lite": "openipc.ssd201-nor-lite.tgz",
     "nand_lite": "openipc.ssd201-nand-lite.tgz"
   },
@@ -1924,7 +1969,7 @@
     "vendor": "SigmaStar",
     "model": "SSD202D",
     "board": "ssd202d",
-    "uboot": "",
+    "uboot": "u-boot-ssd202d-nor.bin",
     "nor_lite": "openipc.ssd202d-nor-lite.tgz",
     "nand_lite": "openipc.ssd202d-nand-lite.tgz"
   },

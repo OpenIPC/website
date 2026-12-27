@@ -12,7 +12,7 @@ socs:
 - family: AX620
   model: AX620E
   version: ''
-  status: wip
+  status: mvp
   load_address: ''
   sdk: ''
   kernel: ''

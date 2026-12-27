@@ -1,4 +1,4 @@
-# Rockchip — 5 SoC(s).
+# Rockchip — 7 SoC(s).
 #
 # Exported from the catalogue table (#161). This file is the source of
 # truth for the hardware pages: edit it in a pull request, not in the
@@ -12,7 +12,7 @@ socs:
 - family: RV11XX
   model: RV1109
   version: null
-  status: wip
+  status: mvp
   load_address: ''
   sdk: null
   kernel: null
@@ -74,5 +74,31 @@ socs:
   linux_filename: openipc.rv1106-nor-lite.tgz
   notes: ''
   urlname: rv1106
+  featured: false
+  segment: null
+- family: RK35XX
+  model: RK3568
+  version: ''
+  status: wip
+  load_address: ''
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: 'FriendlyElec NanoPi R5C, from eMMC or an SD card.'
+  urlname: rk3568
+  featured: false
+  segment: null
+- family: RK35XX
+  model: RK3588
+  version: ''
+  status: wip
+  load_address: ''
+  sdk: ''
+  kernel: ''
+  uboot_filename: ''
+  linux_filename: ''
+  notes: 'Orange Pi 5 Plus, from eMMC or an SD card.'
+  urlname: rk3588
   featured: false
   segment: null

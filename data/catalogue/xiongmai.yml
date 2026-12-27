@@ -85,7 +85,7 @@ socs:
 - family: XM535
   model: XM535D1
   version: ''
-  status: twin
+  status: wip
   load_address: '0x81000000'
   sdk: ''
   kernel: ''

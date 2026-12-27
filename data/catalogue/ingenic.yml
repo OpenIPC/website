@@ -438,7 +438,7 @@ socs:
 - family: T41
   model: T41LQ
   version: null
-  status: wip
+  status: mvp
   load_address: '0x80600000'
   sdk: null
   kernel: null

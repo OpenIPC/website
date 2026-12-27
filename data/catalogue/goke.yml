@@ -53,13 +53,13 @@ socs:
 - family: GK710X
   model: GK7102C
   version: null
-  status: hlp
+  status: mvp
   load_address: '0xC1000000'
   sdk: null
   kernel: null
   uboot_filename: u-boot-gk7102s-nor.bin
   nor_split: true
-  linux_filename: openipc.gk7102s-nor-lite.tgz
+  linux_filename: openipc.gk7102ca-nor-lite.tgz
   notes: ''
   urlname: gk7102c
   featured: false
@@ -67,13 +67,13 @@ socs:
 - family: GK710X
   model: GK7102CA
   version: null
-  status: hlp
+  status: mvp
   load_address: '0xC1000000'
   sdk: null
   kernel: null
   uboot_filename: u-boot-gk7102s-nor.bin
   nor_split: true
-  linux_filename: openipc.gk7102s-nor-lite.tgz
+  linux_filename: openipc.gk7102ca-nor-lite.tgz
   notes: ''
   urlname: gk7102ca
   featured: false
@@ -138,7 +138,7 @@ socs:
 - family: GK7201V200
   model: GK7201V300
   version: null
-  status: neq
+  status: wip
   load_address: '0x42000000'
   sdk: null
   kernel: null

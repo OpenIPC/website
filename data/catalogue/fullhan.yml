@@ -152,7 +152,7 @@ socs:
 - family: FH8852V100
   model: FH8856V100
   version: ''
-  status: wip
+  status: mvp
   load_address: '0xA1000000'
   sdk: ''
   kernel: ''
@@ -166,7 +166,7 @@ socs:
 - family: FH8852V200
   model: FH8856V200
   version: ''
-  status: wip
+  status: mvp
   load_address: '0xA1000000'
   sdk: ''
   kernel: ''

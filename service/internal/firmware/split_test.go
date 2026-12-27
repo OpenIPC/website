@@ -496,8 +496,9 @@ func TestSigmaStarHasNoNANDFullImage(t *testing.T) {
 
 // The Goke SoCs on OpenIPC/u-boot's bootloaders install the split package
 // of their own board behind an OpenIPC -nor.bin, in the fixture index as in
-// firmware's latest: GK7102C, CA, CT and CW are the GK7102S die, and every
-// GK7206 runs the GK7206V11A build, as firmware's own board aliases say.
+// firmware's latest: GK7102C, CA, CT and CW take the GK7102S bootloader, C and
+// CA with the gk7102ca build (OpenIPC/firmware#3255, #3086), and every GK7206
+// runs the GK7206V11A build, as firmware's own board aliases say.
 func TestGokeOpenIPCBootloadersInstallSplit(t *testing.T) {
 	cat := loadCatalogue(t)
 	raw, err := os.ReadFile("testdata/release-index.json")
@@ -511,8 +512,8 @@ func TestGokeOpenIPCBootloadersInstallSplit(t *testing.T) {
 	for _, tc := range []struct{ soc, uboot, board string }{
 		{"gk7102", "u-boot-gk7102-nor.bin", "gk7102"},
 		{"gk7102s", "u-boot-gk7102s-nor.bin", "gk7102s"},
-		{"gk7102c", "u-boot-gk7102s-nor.bin", "gk7102s"},
-		{"gk7102ca", "u-boot-gk7102s-nor.bin", "gk7102s"},
+		{"gk7102c", "u-boot-gk7102s-nor.bin", "gk7102ca"},
+		{"gk7102ca", "u-boot-gk7102s-nor.bin", "gk7102ca"},
 		{"gk7102ct", "u-boot-gk7102s-nor.bin", "gk7102s"},
 		{"gk7102cw", "u-boot-gk7102s-nor.bin", "gk7102s"},
 		{"gk7206v10", "u-boot-gk7206v11a-nor.bin", "gk7206v11a"},
