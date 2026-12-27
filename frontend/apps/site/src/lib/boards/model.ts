@@ -49,6 +49,16 @@ export function ownPhoto(m: Pick<Model, 'units' | 'coverage'>): boolean {
   return photos.length === 0 || photos.some((f) => !((f.shared ?? 0) > 1));
 }
 
+/**
+ * Whether nothing here says which chip a board has: no catalogue, no board
+ * found inside it and no OpenIPC image made for it. Its owner is asked for
+ * the chip before anything else, since the chip decides the firmware.
+ */
+export function chipUnknown(m: Entry, inside: Inside[]): boolean {
+  return !socKey(m) && !m.family && !m.coupler && couplerDevices(m).length === 0
+    && !inside.some((r) => r.board && socKey(r.board));
+}
+
 /** The kinds that are pictures of the board itself (a pinout is a drawing). */
 const BOARD_PHOTOS: BoardFile['kind'][] = ['photo_front', 'photo_back', 'photo_other'];
 

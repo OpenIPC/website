@@ -63,7 +63,8 @@ func newClub(bg context.Context, cfg *config.Config, log *slog.Logger, pool *pgx
 // on the boards it was linked to, as contributed units: searchable and
 // counted like any board's files -- and a dump, listed when its sender
 // shared it, counted as private when not. It runs at start and after each review;
-// a failure is logged, and the next run catches up.
+// a failure is logged, and the next run catches up. A board no catalogue
+// names a chip for shows the one those reports name (RefreshReportChips).
 func refreshReportUnits(ctx context.Context, cfg *config.Config, log *slog.Logger, pool *pgxpool.Pool) {
 	im := &boards.Importer{Pool: pool, Log: log, Root: cfg.BoardsRoot}
 	// The list is read under the apply's lock (RefreshReportUnits): a refresh
@@ -78,6 +79,14 @@ func refreshReportUnits(ctx context.Context, cfg *config.Config, log *slog.Logge
 	}
 	for _, m := range missing {
 		log.Warn("boards: a published report names a board the catalogue does not have", "model", m)
+	}
+	if cat, err := catalogue.Load(cfg.CatalogueDir); err != nil {
+		log.Error("boards: reports' chips not refreshed", "err", err)
+	} else {
+		im.Resolve = socResolver(cat)
+		if err := im.RefreshReportChips(ctx, (&reports.Store{DB: pool}).PublishedChips); err != nil {
+			log.Error("boards: reports' chips not refreshed", "err", err)
+		}
 	}
 	// A board a review added goes once its report is rejected and nothing
 	// else is on it (#452) -- after the units, so the report's unit and its
