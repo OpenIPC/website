@@ -1279,6 +1279,48 @@ func TestAHikvisionCameraAnswersToItsSubModels(t *testing.T) {
 	}
 }
 
+// A Uniview page covers a camera's lens variants, and the one an owner sent may
+// be any of them: the page's camera is that board, chip and all, and its maker
+// answers to the UNV on the housing.
+func TestAUniviewCameraJoinsTheOneAnOwnerSent(t *testing.T) {
+	pool, root := imported(t)
+	im := &Importer{Pool: pool, Log: quiet(), Root: root, Resolve: supported}
+	ctx := context.Background()
+	for _, q := range []string{
+		`INSERT INTO board_manufacturers (id, name, aliases) VALUES ('uniview', 'Uniview', ARRAY['UNV', '宇视'])`,
+		`INSERT INTO board_models (id, manufacturer_id, model, soc, kind) VALUES ('uniview-ipc2122lb-af40k-dl', 'uniview', 'IPC2122LB-AF40K-DL', 'ssc335', 'camera')`,
+		`INSERT INTO board_model_aliases (maker_id, code_norm, code_as_printed, model_id, source) VALUES
+			('uniview', 'IPC2122LB-AF40K-DL', 'IPC2122LB-AF40K-DL', 'uniview-ipc2122lb-af40k-dl', 'club')`,
+	} {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	page := func(code string, aliases ...string) map[string]any {
+		return model("uniview", code, map[string]any{"category": "EasyBasic Series", "soc_label": "", "sensor": "", "kind": "camera",
+			"aliases": aliases, "original": []string{"en"}, "translated_from": ""})
+	}
+	for range 2 {
+		if _, err := im.FromSnapshot(ctx, donor(t, "uniview", page("IPC2122LB-AF28K-DL", "IPC2122LB-AF40K-DL"), page("IPC3628LE-ADF28K-WP"))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := count(t, pool, `SELECT count(*) FROM board_models WHERE manufacturer_id = 'uniview'`); n != 2 {
+		t.Errorf("%d Uniview cameras, want 2", n)
+	}
+	if n := count(t, pool, `SELECT count(*) FROM board_units u JOIN board_models m ON m.id = u.model_id
+		WHERE u.source = 'uniview' AND m.id = 'uniview-ipc2122lb-af40k-dl' AND m.soc = 'ssc335'`); n != 1 {
+		t.Errorf("the page has %d units on the owner's camera, want 1", n)
+	}
+	s, err := Suggest(ctx, pool, "UNV", "IPC2122LB-AF28K-DL", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.MakerID != "uniview" || s.Existing != "uniview-ipc2122lb-af40k-dl" {
+		t.Errorf("the page's code suggests maker %q, board %q", s.MakerID, s.Existing)
+	}
+}
+
 // The lab's camera reached the catalogue through a report before the snapshot
 // did: importing it fills that board in, under the same id, and adds no twin.
 func TestAHikvisionCameraFromAReportIsFoundByTheImport(t *testing.T) {

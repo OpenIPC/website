@@ -22,11 +22,25 @@ import urllib.request
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
 
 
+class _Within(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect to one of hosts only; any other fails as its 3xx."""
+
+    def __init__(self, hosts):
+        self.hosts = hosts
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(newurl).hostname not in self.hosts:
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 class Capture:
-    def __init__(self, root, insecure_hosts=(), delay=1.0):
+    def __init__(self, root, insecure_hosts=(), delay=1.0, hosts=None):
         self.root = root
         self.delay = delay
         self.insecure_hosts = set(insecure_hosts)
+        # Where given, the only hosts a redirect may lead to.
+        self.hosts = hosts
         os.makedirs(os.path.join(root, "files"), exist_ok=True)
         self.log_path = os.path.join(root, "log.jsonl")
         self.seen = {}
@@ -51,6 +65,12 @@ class Capture:
         if any(host == h or host.endswith("." + h) for h in self.insecure_hosts):
             return self._unverified
         return None
+
+    def _open(self, req, url):
+        if self.hosts is None:
+            return urllib.request.urlopen(req, timeout=60, context=self._context(url))
+        opener = urllib.request.build_opener(_Within(self.hosts), urllib.request.HTTPSHandler(context=self._context(url)))
+        return opener.open(req, timeout=60)
 
     def _wait(self):
         dt = time.monotonic() - self._last
@@ -92,7 +112,7 @@ class Capture:
         req = urllib.request.Request(wire, headers={"User-Agent": UA, **(headers or {})})
         for attempt in range(3):
             try:
-                with urllib.request.urlopen(req, timeout=60, context=self._context(url)) as r:
+                with self._open(req, url) as r:
                     body = r.read()
                     entry.update(status=r.status, final_url=r.geturl(), type=r.headers.get("Content-Type", ""))
                     break

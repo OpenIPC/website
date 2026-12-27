@@ -101,6 +101,10 @@ var Snapshots = map[string]string{
 	// sheets and pinouts, and the chip of 33, which the page, Vatilon's firmware
 	// or the photo names.
 	"vatilon": "1dd431fad8c1398bfb367ee251baf6296d8aa135036682d52c9a20157e9b7d06",
+	// boards-donors/uniview/snapshot-46b9653ed976.tar: Uniview's network and PTZ
+	// cameras, 370 product pages of its site: specifications, a photo and the
+	// datasheets of each. No chip: its pages name none.
+	"uniview": "46b9653ed976c04457e8985d0503d6a77df8093959f9b4b02908e9e9066f98b3",
 }
 
 type Snapshot struct {

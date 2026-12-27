@@ -95,6 +95,9 @@ var makers = map[string]Manufacturer{
 	// Huishi, whose site is Vatilon's (深圳市华天龙): first added by owners'
 	// reports, then its IP boards and cloud modules from the site.
 	"HUISHI": {ID: "huishi", Name: "Huishi", Aliases: []string{"Vatilon", "华天龙"}, Position: 12},
+	// Uniview (宇视科技), UNV on its cameras: first added by owners' reports,
+	// then its network cameras from its site.
+	"UNIVIEW": {ID: "uniview", Name: "Uniview", Aliases: []string{"UNV", "宇视"}, Position: 13},
 	"?":      {ID: "unknown", Name: "Unidentified maker", Position: 99},
 }
 
