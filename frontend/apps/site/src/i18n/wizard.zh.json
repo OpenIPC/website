@@ -36,6 +36,7 @@
         "camera_ip_address_title": "由小数点分隔的四个数字",
         "camera_mac_address_help": "可选。留空即可 — 摄像机会在首次启动时为自己分配一个固定的唯一地址。只有在想保留摄像机原有地址（即标签上那个）时才需要填写。",
         "camera_mac_address_title": "六个 8 位十六进制字段，用冒号或横线分隔",
+        "card_image_alert": "OpenIPC 为 {name} 提供的固件是 SD 卡或 eMMC 镜像。引导式安装和现成的刷机镜像仅支持 NOR 和 NAND 闪存。",
         "export_unreachable": "无法加载这颗芯片的安装命令，因此本页暂时无法显示它们。这是本站的问题，与您的摄像机无关——硬件没有任何故障。",
         "export_unreachable_link": "重试",
         "for": "对于 {name}",

@@ -36,6 +36,7 @@
         "camera_ip_address_title": "four 8-bit fields separated by periods",
         "camera_mac_address_help": "Optional. Leave it empty and the camera gives itself a stable unique address on first boot. Fill it in only to keep an address the camera already has — the one on its label.",
         "camera_mac_address_title": "six 8-bit hex fields separated by columns or dashes",
+        "card_image_alert": "OpenIPC publishes firmware for the {name} as an image for an SD card or eMMC. The guided installation and the ready-made flash image cover NOR and NAND flash only.",
         "export_unreachable": "The installation commands for this camera could not be loaded, so this page cannot show them right now. It is this site's fault, not your camera's — nothing has gone wrong with the hardware.",
         "export_unreachable_link": "Try again",
         "for": "for {name}",

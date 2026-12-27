@@ -368,13 +368,13 @@ function Unavailable({ t, facts, doc }: { t: Props['t']; facts: SocFacts; doc: W
     <>
       <div class="site-col-md-6 site-col-xl-7 site-col-xxl-8 mb-4">
         <div class="site-alert site-alert-info">
-          {doc.availability === 'firmware_only'
+          {cardOnly(doc) ? (
+            <p class="mb-0">{show('card_image_alert', { name: facts.fullName })}</p>
+          ) : doc.availability === 'firmware_only'
             ? (
               <>
                 <p>{show('no_bootloader_alert', { name: facts.fullName })}</p>
-                {!cardOnly(doc) && (
-                  <p class="mb-0" dangerouslySetInnerHTML={{ __html: show('stock_bootloader_html') }} />
-                )}
+                <p class="mb-0" dangerouslySetInnerHTML={{ __html: show('stock_bootloader_html') }} />
               </>
             )
             : (
