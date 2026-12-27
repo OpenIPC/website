@@ -550,11 +550,11 @@ en:
       build_not_built: Not built for any SoC yet.
       build_upstream: Project page
       build_waybeam_name: Waybeam
-      build_waybeam_text: "wfb-ng's link with Waybeam in place of Majestic: an open-source encoder for SigmaStar SSC338Q/SSC30KQ with sensor modes unlocked up to 144 fps, its own web page and HTTP API. Experimental."
+      build_waybeam_text: "wfb-ng's link with Waybeam in place of Majestic: an open-source encoder with sensor modes unlocked up to 144 fps, its own web page and HTTP API. The encoder supports SSC338Q, SSC30KQ, SSC378QE and Hi3516CV610; the buttons show which have a ready build. Experimental."
       builds_lede: Four builds of the air unit. wfb-ng, RubyFPV and apfpv differ in the radio link; Waybeam keeps wfb-ng and changes the encoder. Which one you want is decided by what is at the other end. Each installs from the same instructions as any other OpenIPC firmware.
       builds_title: Pick the build, and install it
       business_bridge_html: Building a product on this link? <a href="/business">Talk to us</a> — we do custom development and OEM work.
-      credits_text_html: The radio link exists thanks to wfb-ng and devourer, and the ecosystem grows with friends like <a href="https://rubyfpv.com/">RubyFPV</a> and <a href="https://www.youtube.com/@mariofpv">Mario FPV</a>. Open source is a team sport.
+      credits_text_html: "The radio link exists thanks to wfb-ng and devourer, and the ecosystem grows with friends like <a href=\"https://rubyfpv.com/\">RubyFPV</a> and <a href=\"https://www.youtube.com/@mariofpv\">Mario FPV</a>. Analog reception is the work of <a href=\"https://github.com/djObsidian/ac54_sdr\">djObsidian</a>, <a href=\"https://github.com/snokvist\">snokvist</a>, <a href=\"https://github.com/gilankpam\">gilankpam</a>, <a href=\"https://github.com/scerstt\">scerstt</a> and <a href=\"https://github.com/Auburn\">Auburn</a>. Open source is a team sport."
       credits_title: Standing on open shoulders
       cta_chat: Join the FPV chat
       cta_guide: Read the build guide
@@ -581,13 +581,13 @@ en:
       fpv_title: 'FPV: from lens to goggles'
       hardware_text_html: Air units are built from supported cameras and AIO boards — start from the <a href="/supported-hardware">supported hardware list</a>. RunCam and other vendors ship OpenIPC-based FPV hardware out of the box.
       hardware_title: Hardware
-      hero_lede: 'FPV drones, robots, teleoperation: an open ultra-low-latency video stack from camera to screen. Glass-to-glass from about 30 ms on supported hardware.'
+      hero_lede: "One cheap Wi-Fi adapter, several jobs: an open ultra-low-latency video link for FPV drones, robots and teleoperation, and a receiver for analog 5.8 GHz video. Digital glass-to-glass from about 30 ms on supported hardware."
       hero_title: Open video links for machines that can't wait.
-      how_link_text_html: <a href="https://github.com/OpenIPC/devourer">devourer</a> carries video, telemetry, and control over commodity Realtek adapters, straight from userspace — no association, no retransmit stalls, and rate, power and channel set per frame.
+      how_link_text_html: "<a href=\"https://github.com/OpenIPC/devourer\">devourer</a> carries video, telemetry, and control straight from userspace, over commodity Realtek adapters and, in opt-in builds, some MediaTek ones. It broadcasts with no association, and sets rate, power and channel per frame."
       how_link_title: The radio link
       how_rx_text_html: <a href="https://github.com/OpenIPC/PixelPilot_rk">PixelPilot</a> turns a Rockchip board into a dedicated ground station — the fastest way to receive. <a href="https://github.com/OpenIPC/aviateur">Aviateur</a> runs on the Windows, Linux, or macOS machine you already own.
       how_rx_title: RX — your side
-      how_title: How the link works
+      how_title: "The digital link"
       how_tx_text_html: An OpenIPC camera runs the <a href="https://github.com/OpenIPC/waybeam">Waybeam</a> encoder, turning the sensor into a stream and handing it straight to the radio. The frame rate set here decides most of your latency budget.
       how_tx_title: TX — the air side
       latency_axis_unit: ms glass-to-glass
@@ -608,6 +608,62 @@ en:
       support_text: "OpenIPC's core developers answer paid support requests by email, through the project's Open Collective: an hour of work on your air unit, your link or your integration."
       support_title: "Stuck on a build? Ask a core developer by email"
       title: Low-Latency Video
+      jobs_label: "What the adapter can do"
+      job_link_title: "Digital link"
+      job_link_text: "Video, telemetry and control between an OpenIPC camera and your screen."
+      job_analog_title: "Analog receiver"
+      job_analog_text: "PAL and NTSC video from ordinary 5.8 GHz transmitters, decoded in software."
+      job_spectrum_title: "Spectrum view"
+      job_spectrum_text: "See what else is on the band before you pick a channel."
+      features_title: "What the radio can do now"
+      features_note: "Building blocks in devourer. Which of them you get depends on the adapter and on the link you run."
+      feature_more: "How it works"
+      feature_hop_title: "Hop between channels"
+      feature_hop_text: "A channel change takes about 0.5 to 2.5 ms, depending on the chip. The order comes from a key, so an outsider cannot predict it."
+      feature_move_title: "Move to a cleaner channel"
+      feature_move_text: "A second adapter surveys the band while the video keeps flowing. When another channel proves better, both ends move together."
+      feature_range_title: "Trade speed for range"
+      feature_range_text_html: "5 and 10 MHz channels gain about 3 dB each time the width is halved. On Wi-Fi 6 adapters (RTL8852, RTL8832), <a href=\"https://github.com/OpenIPC/devourer/blob/master/docs/he-extended-range.md\">extended range mode</a> adds a nominal 8 to 10 dB."
+      feature_resend_title: "Resend in hardware"
+      feature_resend_text: "On a one-to-one link, the receiving chip confirms packets and the sending chip repeats lost ones, without waiting for software."
+      manual_title: "Experimental links, set up by hand"
+      manual_lede: "Not in our installer. Follow the project's own instructions."
+      manual_mabur_text: "Encoder, error correction and adaptive link in one program, for SSC338Q cameras. The flight below was flown on it."
+      manual_waybeam_now_text: "One camera to one viewer, with lost packets resent in hardware while they are still useful. Early software; you build the camera image yourself."
+      analog_title: "The same adapter as an analog receiver"
+      analog_lede: "Many small FPV drones still send analog video. Community apps built on devourer now receive it with a Wi-Fi adapter, and no analog receiver module. It has to be the right adapter, ideally an RTL8812BU on USB 3."
+      analog_step1_title: "Tune"
+      analog_step1_text: "The adapter tunes to the 5.8 GHz video channel as it would to a Wi-Fi one."
+      analog_step2_title: "Tap"
+      analog_step2_text: "A debug feature in the chip records raw radio samples, before any Wi-Fi decoding."
+      analog_step3_title: "Stream"
+      analog_step3_text: "A small program in the chip's memory sends them on without a break. Nothing is flashed."
+      analog_step4_title: "Decode"
+      analog_step4_text: "The app turns the FM signal into a PAL or NTSC picture."
+      analog_adapters_title: "Which adapters work"
+      analog_col_adapter: "Adapter"
+      analog_col_result: "Analog video"
+      analog_adapter_bu_usb3: "RTL8812BU on USB 3"
+      analog_adapter_bu_usb2: "RTL8812BU on USB 2"
+      analog_adapter_ce: "RTL8822CE, built into the Steam Deck LCD"
+      analog_adapter_eu_cu: "RTL8812EU, RTL8812CU"
+      analog_adapter_au: "RTL8812AU, RTL8821AU"
+      analog_result_bu_usb3: "Yes, in colour"
+      analog_result_bu_usb2: "Black and white, in some apps"
+      analog_result_ce: "Yes, with fpvNOW"
+      analog_result_eu_cu: "No: digital only in today's apps"
+      analog_result_au: "No: the chip lacks the debug feature"
+      analog_apps_title: "Apps to watch with"
+      analog_app_fpvdroid: "Android phones; early versions for Windows, macOS and Linux"
+      analog_app_kepyur: "Android phones, Meta Quest 3, and Chrome or Edge"
+      analog_app_fpvnow: "Steam Deck and Linux PCs; also shows waybeam-now video"
+      analog_app_playrx: "Windows, macOS and Linux; up to eight feeds, one adapter each"
+      analog_latency_html: "<b>12 ms</b> average glass-to-glass on a phone, as measured by the author of <a href=\"https://github.com/Auburn/fpvDROID\">fpvDROID</a> with a 240 fps camera."
+      analog_caveat: "These are community projects and young software: do not rely on them as your only view of an aircraft. While an app uses the adapter, it does not work as Wi-Fi; fpvDROID on Windows and Linux keeps it until you press Give back."
+      spectrum_title: "See the band before you fly"
+      spectrum_text_html: "<a href=\"https://github.com/snokvist/wsdr-studio\">wsdr-studio</a> draws a live spectrum and waterfall from the same adapters, and marks the Wi-Fi, analog video and ExpressLRS signals it finds. Underneath is <a href=\"https://github.com/snokvist/waybeam-sdr\">waybeam-sdr</a>, which also feeds SoapySDR programs such as GNU Radio. An RTL8812BU on USB 3 shows 40 MHz without gaps."
+      handover_title: "Drive from one cell to the next"
+      handover_text: "devourer can run several access points on one shared clock and hand a device from one to the next, making the new connection before dropping the old."
     majestic_endpoints:
       moved_html: 'The list of endpoints your camera serves now lives in the camera''s own web interface, under <b>Majestic &rarr; Endpoints</b>. Open <code>http://&lt;camera-address&gt;/</code> in a browser and pick it from the menu.'
       reason_address: 'your camera''s real address is filled in, so a URL can be copied straight into a player;'

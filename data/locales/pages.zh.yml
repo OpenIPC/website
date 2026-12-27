@@ -550,11 +550,11 @@ zh:
       build_not_built: 尚未为任何 SoC 构建。
       build_upstream: 项目主页
       build_waybeam_name: Waybeam
-      build_waybeam_text: 沿用 wfb-ng 链路，但以 Waybeam 取代 Majestic：面向 SigmaStar SSC338Q/SSC30KQ 的开源编码器，解锁最高 144 fps 的传感器模式，自带网页和 HTTP API。实验性构建。
+      build_waybeam_text: "沿用 wfb-ng 链路，但以 Waybeam 取代 Majestic：开源编码器，解锁最高 144 fps 的传感器模式，自带网页和 HTTP API。编码器支持 SSC338Q、SSC30KQ、SSC378QE 和 Hi3516CV610；下方按钮列出已有现成固件的型号。实验性构建。"
       builds_lede: 机载端共有四种固件。wfb-ng、RubyFPV 和 apfpv 的差别在无线链路；Waybeam 保留 wfb-ng，换掉编码器。选哪一种，取决于地面端用的是什么。每一种都按与其他 OpenIPC 固件相同的步骤安装。
       builds_title: 选择固件并安装
       business_bridge_html: 想基于这条链路做产品？<a href="/business">和我们谈谈</a>——我们承接定制开发与 OEM 合作。
-      credits_text_html: 这条无线链路得益于 wfb-ng 与 devourer，整个生态也在 <a href="https://rubyfpv.com/">RubyFPV</a>、<a href="https://www.youtube.com/@mariofpv">Mario FPV</a> 等伙伴的参与下不断成长。开源是一项团队运动。
+      credits_text_html: "这条无线链路得益于 wfb-ng 与 devourer，整个生态也在 <a href=\"https://rubyfpv.com/\">RubyFPV</a>、<a href=\"https://www.youtube.com/@mariofpv\">Mario FPV</a> 等伙伴的参与下不断成长。模拟接收则出自 <a href=\"https://github.com/djObsidian/ac54_sdr\">djObsidian</a>、<a href=\"https://github.com/snokvist\">snokvist</a>、<a href=\"https://github.com/gilankpam\">gilankpam</a>、<a href=\"https://github.com/scerstt\">scerstt</a> 和 <a href=\"https://github.com/Auburn\">Auburn</a> 之手。开源是一项团队运动。"
       credits_title: 站在开放的肩膀上
       cta_chat: 加入 FPV 聊天群
       cta_guide: 阅读搭建指南
@@ -581,13 +581,13 @@ zh:
       fpv_title: 'FPV：从镜头到眼镜'
       hardware_text_html: 天空端由受支持的摄像机和 AIO 板搭建——请从<a href="/supported-hardware">支持硬件列表</a>开始。RunCam 等厂商出厂即提供基于 OpenIPC 的 FPV 硬件。
       hardware_title: 硬件
-      hero_lede: 'FPV 无人机、机器人、遥操作：一套从摄像机到屏幕的开放超低延迟视频方案。在受支持的硬件上，端到端延迟低至约 30 毫秒。'
+      hero_lede: "一块便宜的 Wi-Fi 网卡，多种用途：为 FPV 无人机、机器人和遥操作提供开放的超低延迟视频链路，也能接收 5.8 GHz 模拟图传。在受支持的硬件上，数字链路端到端延迟低至约 30 毫秒。"
       hero_title: 为等不起的机器提供开放视频链路。
-      how_link_text_html: <a href="https://github.com/OpenIPC/devourer">devourer</a> 直接在用户态承载视频、遥测与控制信号，运行于常见的 Realtek 网卡——无需关联，不会因重传而卡顿，速率、功率与信道逐包设定。
+      how_link_text_html: "<a href=\"https://github.com/OpenIPC/devourer\">devourer</a> 直接在用户态承载视频、遥测与控制信号，运行于常见的 Realtek 网卡；开启相应编译选项后，也支持部分 MediaTek 网卡。它以广播方式发送，无需关联，速率、功率与信道逐帧设定。"
       how_link_title: 无线链路
       how_rx_text_html: <a href="https://github.com/OpenIPC/PixelPilot_rk">PixelPilot</a> 把一块 Rockchip 板子变成专用地面站——这是最快的接收方式。<a href="https://github.com/OpenIPC/aviateur">Aviateur</a> 则直接跑在你已有的 Windows、Linux 或 macOS 电脑上。
       how_rx_title: 接收端——你这一侧
-      how_title: 这条链路是怎么工作的
+      how_title: "数字链路"
       how_tx_text_html: 装有 <a href="https://github.com/OpenIPC/waybeam">Waybeam</a> 编码器的 OpenIPC 摄像机把传感器画面变成码流，直接送入无线链路。在这里设定的帧率决定了延迟预算的大部分。
       how_tx_title: 发送端——天空这一侧
       latency_axis_unit: ms 端到端延迟
@@ -608,6 +608,62 @@ zh:
       support_text: "OpenIPC 核心开发者通过邮件提供付费技术支持，经由项目的 Open Collective 支付：针对你的机载端、图传链路或集成方案，按小时计。"
       support_title: "搭建卡住了？通过邮件咨询核心开发者"
       title: 低延迟视频
+      jobs_label: "这块网卡能做什么"
+      job_link_title: "数字链路"
+      job_link_text: "在 OpenIPC 摄像机与你的屏幕之间传输视频、遥测和控制信号。"
+      job_analog_title: "模拟接收机"
+      job_analog_text: "接收普通 5.8 GHz 发射机的 PAL 和 NTSC 视频，全部由软件解码。"
+      job_spectrum_title: "频谱视图"
+      job_spectrum_text: "选信道之前，先看看频段上还有什么。"
+      features_title: "如今这套无线能做什么"
+      features_note: "这些是 devourer 提供的能力。实际能用到哪些，取决于网卡和你所用的链路。"
+      feature_more: "工作原理"
+      feature_hop_title: "跳频"
+      feature_hop_text: "切换一次信道约需 0.5 至 2.5 毫秒，视芯片而定。跳频顺序由密钥决定，外人无法预测。"
+      feature_move_title: "换到更干净的信道"
+      feature_move_text: "视频照常传输时，第二块网卡在巡查频段。一旦证实别的信道更好，两端就一起切换过去。"
+      feature_range_title: "用速率换距离"
+      feature_range_text_html: "使用 5 和 10 MHz 信道，带宽每减半一次约增益 3 dB。在 Wi-Fi 6 网卡（RTL8852、RTL8832）上，<a href=\"https://github.com/OpenIPC/devourer/blob/master/docs/he-extended-range.md\">扩展距离模式</a>标称可再增加 8 至 10 dB。"
+      feature_resend_title: "由硬件重传"
+      feature_resend_text: "在一对一链路上，接收芯片确认数据包，发送芯片重发丢失的包，无需等待软件处理。"
+      manual_title: "实验性链路，需手动安装"
+      manual_lede: "我们的安装器不提供这些，请按项目自己的说明操作。"
+      manual_mabur_text: "把编码器、纠错和自适应链路合为一个程序，面向 SSC338Q 摄像机。下方的飞行就是用它完成的。"
+      manual_waybeam_now_text: "一台摄像机对一个观看端，丢失的数据包在仍有用时由硬件重发。软件尚处早期；摄像机固件需要自行构建。"
+      analog_title: "同一块网卡，也是模拟接收机"
+      analog_lede: "许多小型 FPV 无人机仍在使用模拟图传。基于 devourer 的社区应用如今用一块 Wi-Fi 网卡就能接收，无需模拟接收模块。但并非所有网卡都行，首选接 USB 3 的 RTL8812BU。"
+      analog_step1_title: "调谐"
+      analog_step1_text: "网卡像调到 Wi-Fi 信道那样，调到 5.8 GHz 图传频道。"
+      analog_step2_title: "取样"
+      analog_step2_text: "芯片的调试功能在 Wi-Fi 解码之前，直接记录原始无线采样。"
+      analog_step3_title: "传输"
+      analog_step3_text: "芯片内存中的一段小程序将采样不间断地送出，不刷写任何固件。"
+      analog_step4_title: "解码"
+      analog_step4_text: "应用把 FM 信号还原成 PAL 或 NTSC 画面。"
+      analog_adapters_title: "哪些网卡可用"
+      analog_col_adapter: "网卡"
+      analog_col_result: "模拟视频"
+      analog_adapter_bu_usb3: "RTL8812BU，USB 3"
+      analog_adapter_bu_usb2: "RTL8812BU，USB 2"
+      analog_adapter_ce: "RTL8822CE（Steam Deck LCD 内置）"
+      analog_adapter_eu_cu: "RTL8812EU、RTL8812CU"
+      analog_adapter_au: "RTL8812AU、RTL8821AU"
+      analog_result_bu_usb3: "可以，彩色"
+      analog_result_bu_usb2: "黑白，部分应用支持"
+      analog_result_ce: "可以，使用 fpvNOW"
+      analog_result_eu_cu: "不行：现有应用仅支持数字链路"
+      analog_result_au: "不行：芯片没有该调试功能"
+      analog_apps_title: "可用的应用"
+      analog_app_fpvdroid: "Android 手机；另有 Windows、macOS 和 Linux 早期版本"
+      analog_app_kepyur: "Android 手机、Meta Quest 3，以及 Chrome 或 Edge 浏览器"
+      analog_app_fpvnow: "Steam Deck 和 Linux 电脑；也能显示 waybeam-now 视频"
+      analog_app_playrx: "Windows、macOS 和 Linux；最多八路画面，每路一块网卡"
+      analog_latency_html: "手机上端到端延迟平均 <b>12 毫秒</b>，由 <a href=\"https://github.com/Auburn/fpvDROID\">fpvDROID</a> 作者用 240 fps 相机测得。"
+      analog_caveat: "这些都是社区项目，软件还很年轻：不要把它们当作飞行时唯一的画面来源。应用占用网卡期间，它不能用作 Wi-Fi；在 Windows 和 Linux 上，fpvDROID 会一直占用，直到你点击 Give back。"
+      spectrum_title: "起飞前先看看频段"
+      spectrum_text_html: "<a href=\"https://github.com/snokvist/wsdr-studio\">wsdr-studio</a> 用同样的网卡绘制实时频谱和瀑布图，并标出发现的 Wi-Fi、模拟图传和 ExpressLRS 信号。其底层是 <a href=\"https://github.com/snokvist/waybeam-sdr\">waybeam-sdr</a>，也可供 GNU Radio 等 SoapySDR 程序使用。RTL8812BU 接 USB 3 时可无间断显示 40 MHz。"
+      handover_title: "从一个小区驶入下一个"
+      handover_text: "devourer 可以让多个接入点共用同一时钟，把设备从一个交接到下一个：先建立新连接，再断开旧连接。"
     majestic_endpoints:
       moved_html: '摄像机提供的接口列表现在位于摄像机自身的 Web 界面中，菜单路径为 <b>Majestic &rarr; Endpoints</b>。在浏览器中打开 <code>http://&lt;摄像机地址&gt;/</code>，然后从菜单中选择该项。'
       reason_address: '页面中填入的是您摄像机的真实地址，可以直接把链接复制到播放器；'
