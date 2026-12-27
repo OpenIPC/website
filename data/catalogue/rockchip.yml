@@ -43,6 +43,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: ''
+  nor_split_only: true
   nor_split: true
   linux_filename: openipc.rv1103-nor-lite.tgz
   notes: ''
@@ -70,6 +71,7 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: ''
+  nor_split_only: true
   nor_split: true
   linux_filename: openipc.rv1106-nor-lite.tgz
   notes: ''

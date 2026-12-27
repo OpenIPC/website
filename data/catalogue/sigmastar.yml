@@ -1133,8 +1133,10 @@ socs:
   load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: u-boot-ssc373-nor.bin
-  linux_filename: ''
+  uboot_filename: ''
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.ssc373-nor-lite.tgz
   notes: 'Ifado'
   urlname: ssc373
   featured: false
@@ -1146,8 +1148,10 @@ socs:
   load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: u-boot-ssc375-nor.bin
-  linux_filename: ''
+  uboot_filename: ''
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.ssc375-nor-lite.tgz
   notes: 'Ifado'
   urlname: ssc375
   featured: false
@@ -1370,7 +1374,9 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-ssc385-nor.bin
-  linux_filename: ''
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.ssc385-nor-lite.tgz
   notes: 'Ifliegen, SSC38X: the AI ISP line as Anjoy Vision names it (MC-J31H, MC-L12A)'
   urlname: ssc385
   featured: false
@@ -1392,7 +1398,9 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-ssc385d-nor.bin
-  linux_filename: ''
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.ssc385d-nor-lite.tgz
   notes: 'Ifliegen, SSC38X: the AI ISP line as Anjoy Vision names it (MC-J40H)'
   urlname: ssc385d
   featured: false
@@ -1405,7 +1413,9 @@ socs:
   sdk: ''
   kernel: ''
   uboot_filename: u-boot-ssc387-nor.bin
-  linux_filename: ''
+  nor_split: true
+  nor_split_only: true
+  linux_filename: openipc.ssc387-nor-lite.tgz
   notes: 'Ifliegen, SSC38X: the AI ISP line as Anjoy Vision names it (MC-A87)'
   urlname: ssc387
   featured: false

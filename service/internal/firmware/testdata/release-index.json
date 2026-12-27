@@ -2264,6 +2264,30 @@
       "digest": "sha256:a6cbc8d7c8294e15aefdb2d2f32d25bcc74f9efe5fb1047c0e6811981bccdbeb",
       "updated_at": "2026-12-26T22:18:36Z",
       "release": "latest"
+    },
+    "openipc.ax620e-nor-lite-split.tgz": {
+      "size": 14032641,
+      "digest": "sha256:c7eb43d6080194ea6a690cdd36faf61e2fc882adf90a68decd944e7324432f94",
+      "updated_at": "2026-12-25T08:19:15Z",
+      "release": "latest"
+    },
+    "openipc.s3l-nor-ultimate-split.tgz": {
+      "size": 7496847,
+      "digest": "sha256:5445a24bbc73453f4921cea81ce09e2e347d5bb7c24d55e9263cbeb2d0004e37",
+      "updated_at": "2026-12-26T20:15:32Z",
+      "release": "latest"
+    },
+    "openipc.ssc373-nor-lite-split.tgz": {
+      "size": 5119990,
+      "digest": "sha256:974b99984a92c9ad34c5cf3f53cb5dfd03b01a9d546af93afa15f8f4edbc3488",
+      "updated_at": "2026-12-26T20:18:00Z",
+      "release": "latest"
+    },
+    "openipc.ssc375-nor-lite-split.tgz": {
+      "size": 5119612,
+      "digest": "sha256:8cbf532088e62920cf3b1eba0ea7442fcf29f61fb9c69b53522242302dcc8cae",
+      "updated_at": "2026-12-26T20:18:02Z",
+      "release": "latest"
     }
   },
   "fits": {
