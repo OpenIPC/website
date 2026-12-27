@@ -657,6 +657,31 @@ func TestTheBackupCheckFindsAXiongmaiSerialFile(t *testing.T) {
 	}
 }
 
+// A JOOAN keeps its serial in a raw partition, in a record that names nothing
+// (r-fswz4azs): the backup check knows the record by its magic.
+func TestTheBackupCheckFindsAJooanSerial(t *testing.T) {
+	record := func(v string) []byte {
+		return append([]byte("JOAN\x01\x00\x00\x00\x80\x02\xff\x00"+v), make([]byte, 64)...)
+	}
+	const serial = "ABCD1234EFGHJKLM567N"
+	// Where an ipctool backup puts it, unaligned, and across two chunks' reads.
+	for _, at := range []int{0x12f9, scanChunk - 2, scanChunk - 20} {
+		fs := scan(t, append(append(bytes.Repeat([]byte{0xff}, at), record(serial)...), bytes.Repeat([]byte{0xff}, 4096)...))
+		if len(fs) != 1 || fs[0].Kind != "cloud_id" || fs[0].Offset != int64(at) {
+			t.Errorf("at %#x: %+v", at, fs)
+		}
+		if j, _ := json.Marshal(fs); bytes.Contains(j, []byte(serial)) {
+			t.Errorf("the finding carries the value: %s", j)
+		}
+	}
+	// The partition's other records, an empty one, and the name in a program.
+	for _, v := range []string{"admin", "JA-A1B", "", "00000000000000000000", "ABCDEFGHJKLMNPQRSTUV", serial + "XYZ"} {
+		if fs := scan(t, append(bytes.Repeat([]byte{0xff}, 4096), record(v)...)); len(fs) != 0 {
+			t.Errorf("a record holding %q taken for the serial: %+v", v, fs)
+		}
+	}
+}
+
 // A secret repeated all over a dump -- the same Wi-Fi network in every
 // node of a JFFS2 -- keeps a few findings of its kind and does not stop the
 // scan: a different secret after them is still found, so a review that

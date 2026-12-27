@@ -115,6 +115,33 @@ var sshKeyNames = [][]byte{
 	[]byte("\x00\x00\x00\x13ecdsa-sha2-nistp"),
 }
 
+// jooanMagic starts a record of a JOOAN camera's raw settings partition, which
+// no file system holds (r-fswz4azs, at 0x480000): eight bytes, and in the
+// record that has them the camera's serial, twenty capitals and digits, and a
+// key, none of it named.
+var jooanMagic = []byte("JOAN")
+
+// jooanSerial is that record from its magic on.
+var jooanSerial = regexp.MustCompile(`^(?s:JOAN.{8})([A-Z0-9]{20})\x00`)
+
+// jooan looks for those records starting in b[:own].
+func (s *backupScan) jooan(b []byte, own int, at int64) {
+	for i := 0; i < own; i++ {
+		j := bytes.Index(b[i:], jooanMagic)
+		if j < 0 || i+j >= own {
+			return
+		}
+		i += j
+		var rec [33]byte
+		n, _ := s.r.ReadAt(rec[:], at+int64(i))
+		m := jooanSerial.FindSubmatch(rec[:n])
+		if m != nil && plausibleIdentifier("cloud_id", string(m[1])) {
+			s.add("cloud_id", at+int64(i), "raw")
+			s.unredactable = true
+		}
+	}
+}
+
 // sshPrivate: b, from a key's name on, is a private key and not a public
 // one, which holds fewer of its numbers.
 func sshPrivate(b []byte) bool {
@@ -625,6 +652,7 @@ func scanFlat(r io.ReaderAt, size int64, whole bool) (*backupScan, error) {
 			m, _ := r.ReadAt(s.sshBuf, at+int64(i))
 			return s.sshBuf[:m]
 		}, at, "raw")
+		s.jooan(b, own, at)
 		if err := s.nodes(b, own, at); err != nil {
 			return nil, err
 		}
