@@ -141,6 +141,9 @@ type Fit struct {
 	FlashMB  int
 	KernelKB int
 	RootfsKB int
+	// Board is the board a camera's build names its files for, where its size
+	// report says it: a gk7205v510 camera's build may be a gk7205v500 one.
+	Board string
 }
 
 // Index is what the site can hand out right now: for each asset name, the
@@ -270,6 +273,9 @@ func (i *Index) Devices(soc *catalogue.SoC) []Device {
 		f, ok := i.DeviceFit(DeviceName(board, edition, device))
 		if !ok {
 			continue
+		}
+		if f.Board != "" {
+			board = f.Board
 		}
 		out = append(out, Device{board, edition, device, a, f})
 	}

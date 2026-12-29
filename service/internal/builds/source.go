@@ -159,7 +159,8 @@ func LoadIndex(ctx context.Context, pool *pgxpool.Pool) (*firmware.Index, error)
 func loadBuilderDevices(ctx context.Context, pool *pgxpool.Pool, fits map[string]firmware.Fit) ([]firmware.Asset, error) {
 	rows, err := pool.Query(ctx, `
 		SELECT DISTINCT ON (a.name) a.name, a.size, a.sha256, b.release,
-			coalesce(r.flash_mb, 0), coalesce(r.kernel_used_kb, 0), coalesce(r.rootfs_used_kb, 0)
+			coalesce(r.flash_mb, 0), coalesce(r.kernel_used_kb, 0), coalesce(r.rootfs_used_kb, 0),
+			coalesce(r.board, '')
 		FROM build_assets a JOIN builds b ON b.id = a.build_id
 		LEFT JOIN platform_reports r ON r.build_id = b.id AND r.platform || '-nor-split.tgz' = a.name
 		WHERE b.source = 'builder' AND a.name LIKE '%-nor-split.tgz'
@@ -173,7 +174,7 @@ func loadBuilderDevices(ctx context.Context, pool *pgxpool.Pool, fits map[string
 		a := firmware.Asset{Repo: firmware.RepoBuilder}
 		var sha string
 		var f firmware.Fit
-		if err := rows.Scan(&a.Name, &a.Size, &sha, &a.Release, &f.FlashMB, &f.KernelKB, &f.RootfsKB); err != nil {
+		if err := rows.Scan(&a.Name, &a.Size, &sha, &a.Release, &f.FlashMB, &f.KernelKB, &f.RootfsKB, &f.Board); err != nil {
 			return nil, err
 		}
 		board, edition, device, ok := firmware.BuilderDevice(a.Name)

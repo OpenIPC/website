@@ -860,7 +860,7 @@ func TestLoadIndexBuilderDevices(t *testing.T) {
 	if _, ok := idx.Asset("ak3918ev330_lite_rollei-ipc88-nor.tgz"); ok {
 		t.Error("the plain package is in the index")
 	}
-	if f, ok := idx.DeviceFit("ak3918ev330_lite_rollei-ipc88"); !ok || f.FlashMB != 8 || f.RootfsKB != 5024 {
+	if f, ok := idx.DeviceFit("ak3918ev330_lite_rollei-ipc88"); !ok || f.FlashMB != 8 || f.RootfsKB != 5024 || f.Board != "ak3918ev330" {
 		t.Errorf("fit %+v %v", f, ok)
 	}
 }

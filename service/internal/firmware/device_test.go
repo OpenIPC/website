@@ -100,3 +100,30 @@ func TestDeviceImage(t *testing.T) {
 		t.Error("a build made for 16 MB is given for 8")
 	}
 }
+
+// A camera's build may be another board's, which runs its SoC by an alias: its
+// firmware.bin has that board's name, not the one in the package's.
+func TestDeviceImageOfAnotherBoard(t *testing.T) {
+	soc := loadCatalogue(t).SoC("gk7205v510")
+	dir := t.TempDir()
+	pkg := "gk7205v510_ultimate_zenointel-sd-2n-4g-nor-split.tgz"
+	idx := splitIndex(t, filepath.Join(dir, "releases"), soc.UBootFilename, 240_640, pkg, "gk7205v500",
+		splitFirmware(1_800_000, 3_000_000))
+	a := idx.assets[pkg]
+	a.Repo = RepoBuilder
+	idx.assets[pkg] = a
+	idx.fits = map[string]Fit{"gk7205v510_ultimate_zenointel-sd-2n-4g": {FlashMB: 16, Board: "gk7205v500"}}
+	spec, err := NewSpec(soc, "nor", "ultimate", 16, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec.Device = "zenointel-sd-2n-4g"
+	in, err := Resolve(spec, idx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	images := &Images{Root: filepath.Join(dir, "images"), Releases: &Releases{Root: filepath.Join(dir, "releases")}}
+	if _, err := images.Build(context.Background(), in); err != nil {
+		t.Error(err)
+	}
+}
