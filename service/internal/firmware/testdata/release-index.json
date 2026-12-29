@@ -2318,6 +2318,12 @@
       "digest": "sha256:ad27e4ad3648a748cd1cb28b9573e325fea538faa8082f46a474385956e14457",
       "updated_at": "2026-12-26T20:15:01Z",
       "release": "latest"
+    },
+    "openipc.fh8852v201-nor-lite-split.tgz": {
+      "size": 5694369,
+      "digest": "sha256:a4b6b0512ab2dc70e87dd61eb7efc7f1f10a2f76b59a7d3b510369785158d6fc",
+      "updated_at": "2026-12-28T20:13:26Z",
+      "release": "latest"
     }
   },
   "fits": {
