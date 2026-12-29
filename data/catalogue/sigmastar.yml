@@ -1133,7 +1133,7 @@ socs:
   load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc373-nor.bin
   nor_split: true
   nor_split_only: true
   linux_filename: openipc.ssc373-nor-lite.tgz
@@ -1148,7 +1148,7 @@ socs:
   load_address: '0x21000000'
   sdk: ''
   kernel: ''
-  uboot_filename: ''
+  uboot_filename: u-boot-ssc375-nor.bin
   nor_split: true
   nor_split_only: true
   linux_filename: openipc.ssc375-nor-lite.tgz
