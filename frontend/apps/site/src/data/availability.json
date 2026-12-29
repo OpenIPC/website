@@ -28,7 +28,7 @@
     "fh8833v100": "wizard",
     "fh8852v100": "wizard",
     "fh8852v200": "wizard",
-    "fh8852v201": "none",
+    "fh8852v201": "firmware_only",
     "fh8852v210": "wizard",
     "fh8856v100": "wizard",
     "fh8856v200": "wizard",
