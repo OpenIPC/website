@@ -43,11 +43,10 @@ export type PartnerGroupKey =
  * partners/majestic_mini.png is on no list and is kept on purpose.
  */
 export const PARTNER_GROUPS: Record<PartnerGroupKey, Partner[]> = {
-  // Who hosts our money and our code, and reviews it.
+  // Who hosts our money and our code.
   global: [
     { name: 'Open Source Collective', url: 'https://www.oscollective.org/', img: 'osc_mini' },
     { name: 'GitHub', url: 'https://github.com/', img: 'github_mini' },
-    { name: 'Qodo', url: 'https://www.qodo.ai/', img: 'qodo_mini' },
   ],
   // Ships hardware with OpenIPC on it.
   manufacturers: [
