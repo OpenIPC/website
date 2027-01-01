@@ -120,6 +120,7 @@
       "edit_add": "添加",
       "edit_answer": "保存即回答维护者的问题：报告会回到维护者那里。",
       "edit_cancel": "取消",
+      "edit_dump_stays": "闪存转储无法在此更改。如果发错了，请撤回报告后重新发送。",
       "edit_remove": "移除",
       "edit_rereview": "维护者已经审核过这份报告。保存后它会重新进入审核，在再次通过之前不会出现在目录中。",
       "edit_save": "保存",
@@ -390,6 +391,9 @@
       "why_3": "为你记录的电路板和保持在线的 Open Wall 摄像头获得星星，并在你记录的电路板旁显示你的名字。",
       "why_note": "浏览目录或下载固件无需账户。对不登录的访客，本站不设置任何 cookie。",
       "why_title": "为什么要登录",
+      "withdraw": "撤回",
+      "withdraw_confirm": "撤回 {id}？其文件将被永久删除。之后你可以重新发送报告。",
+      "withdraw_failed": "无法撤回报告：{error}",
       "your_note": "你的备注"
     },
     "console_copied": "已复制",

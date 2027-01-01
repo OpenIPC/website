@@ -2,7 +2,8 @@
  * A member changing a report of theirs from /club
  * (POST /api/v1/club/reports/{id}/edit): the note, the camera they proposed,
  * files taken out, photos and text added, and a flash dump added to a report
- * that has none (#456). ipctool's output and a backup stay as sent. A report a maintainer has decided goes back to them: the form says
+ * that has none (#456). ipctool's output and a backup stay as sent: a wrong
+ * dump is the report withdrawn and sent again (#732). A report a maintainer has decided goes back to them: the form says
  * so before it is saved. On a report a maintainer asked about, saving is the
  * answer, and the form says that.
  */
@@ -11,8 +12,8 @@ import type { BoardsT } from '../../lib/boards-i18n';
 import { MAX_SEND_MB, editReport, tooLarge, type MemberReport } from '../../lib/club';
 import PhotoChecks from './PhotoChecks';
 
-type AddKind = 'photo' | 'boot_log' | 'uboot_env' | 'backup' | 'firmware';
-const ADD_KINDS: AddKind[] = ['photo', 'boot_log', 'uboot_env', 'backup', 'firmware'];
+type AddKind = 'photo' | 'boot_log' | 'uboot_env' | 'note' | 'document' | 'backup' | 'firmware';
+const ADD_KINDS: AddKind[] = ['photo', 'boot_log', 'uboot_env', 'note', 'document', 'backup', 'firmware'];
 const field = 'rounded-md border border-hairline px-2.5 py-1.5 text-sm text-body';
 
 export default function EditReport({ report, t, onSaved, onCancel }: {
@@ -32,7 +33,8 @@ export default function EditReport({ report, t, onSaved, onCancel }: {
   const [error, setError] = useState<string | null>(null);
   const decided = report.status === 'published' || report.status === 'rejected';
   // One dump a report: the one it has stays as sent, so none is offered.
-  const kinds = report.files.some((f) => f.kind === 'backup') ? ADD_KINDS.filter((k) => k !== 'backup') : ADD_KINDS;
+  const hasDump = report.files.some((f) => f.kind === 'backup');
+  const kinds = hasDump ? ADD_KINDS.filter((k) => k !== 'backup') : ADD_KINDS;
 
   const toggle = (pos: number) => {
     const next = new Set(remove);
@@ -106,6 +108,7 @@ export default function EditReport({ report, t, onSaved, onCancel }: {
           ))}
         </fieldset>
       )}
+      {hasDump && report.withdrawable && <p class="m-0 text-[12px] text-body-secondary">{t('club.edit_dump_stays')}</p>}
       <div class="grid gap-1">
         <span class="text-body-secondary">{t('club.edit_add')}</span>
         <div class="flex flex-wrap items-center gap-2">
@@ -114,7 +117,7 @@ export default function EditReport({ report, t, onSaved, onCancel }: {
           </select>
           {/* keyed on the kind: switching it clears what was picked, input and all */}
           <input key={kind} type="file" multiple={kind !== 'backup'} aria-label={t('club.edit_add')}
-            accept={kind === 'photo' ? 'image/jpeg,image/png,image/webp' : kind === 'backup' || kind === 'firmware' ? '' : '.txt,.log,text/plain'}
+            accept={kind === 'photo' ? 'image/jpeg,image/png,image/webp' : kind === 'backup' || kind === 'firmware' || kind === 'document' ? '' : kind === 'note' ? '.md,.txt,text/markdown,text/plain' : '.txt,.log,text/plain'}
             onChange={(e) => setAdd([...((e.target as HTMLInputElement).files ?? [])])} class="text-sm text-body" />
         </div>
         {kind === 'photo' && <PhotoChecks files={add} onFiles={setAdd} own={own} onOwn={setOwn} onBusy={setProcessing} t={t} />}

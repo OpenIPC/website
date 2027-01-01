@@ -104,6 +104,8 @@ export interface MemberReport {
   files: MemberFile[];
   stars: number;
   pending: number;
+  /** Never published and still waiting: its sender can take it back. */
+  withdrawable?: boolean;
   /** ipctool's output's part, as a file's points and reason are the file's. */
   yaml_points?: number;
   yaml_reason?: StarReason;
@@ -295,6 +297,9 @@ export interface Sent {
 export interface Claimed { id: string; points: number; total: number }
 
 export const claimReport = (code: string) => post<Claimed>('/reports/claim', { code: code.trim() });
+
+/** Takes back a report never published: its files are deleted for good. */
+export const withdrawReport = (id: string) => post<{ status: ReportState }>(`/reports/${encodeURIComponent(id)}/withdraw`);
 
 /** A member's change to a report of theirs; pending again if it had been decided. */
 export async function editReport(id: string, form: FormData): Promise<{ status: ReportState; rereview: boolean }> {

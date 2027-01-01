@@ -99,6 +99,8 @@ type MemberReport struct {
 	YAMLReason string `json:"yaml_reason,omitempty"`
 	// Duplicate: a dump the catalogue already had.
 	Duplicate bool `json:"duplicate,omitempty"`
+	// Withdrawable: its sender can take it back themselves (Store.Withdraw).
+	Withdrawable bool `json:"withdrawable,omitempty"`
 	// potential: what publishing it now would pay, whatever its state.
 	potential int
 }
@@ -190,6 +192,9 @@ func (s *Store) memberReport(ctx context.Context, id string, book *cameraBook) (
 		return nil, err
 	}
 	m.Status, m.ReviewedAt = st.State, st.At
+	if m.Withdrawable, err = s.withdrawable(ctx, s.DB, id, st.State); err != nil {
+		return nil, err
+	}
 	if m.Status == "published" || m.Status == "rejected" || m.Status == "asked" {
 		if err := s.DB.QueryRow(ctx, `SELECT note FROM report_reviews WHERE report_id = $1 ORDER BY id DESC LIMIT 1`, id).
 			Scan(&m.ReviewNote); err != nil {
@@ -621,6 +626,14 @@ func (s *Store) Decide(ctx context.Context, id, decision, by, note string, model
 			if now != nil {
 				return ErrChanged
 			}
+		}
+		// Withdrawn since the reviewer opened it: nothing is left to decide.
+		st, err := s.status(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		if st.State == "withdrawn" {
+			return ErrWithdrawn
 		}
 		var book *cameraBook
 		if owner != "" {

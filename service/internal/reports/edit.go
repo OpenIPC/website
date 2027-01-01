@@ -151,7 +151,7 @@ func (s *Store) Edit(ctx context.Context, id, member, by string, c Change, noteP
 				return refusal{fmt.Errorf("remove: the report has no file %d", pos)}
 			}
 			if h.kind == "backup" {
-				return refusal{errors.New("remove: a backup stays as it was sent; ask a maintainer to take the report down instead")}
+				return refusal{errors.New("remove: a backup stays as it was sent; withdraw the report and send it again, or ask a maintainer to take it down")}
 			}
 			removed[pos] = true
 		}

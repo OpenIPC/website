@@ -14,7 +14,7 @@ import { pathFor, type Locale } from '../../lib/i18n';
 import { boardPath } from '../../lib/boards/shell';
 import {
   clock, fetchCameras, fetchMe, fetchMine, finishConfirm, finishWho, pollLogin, rename, secondsLeft, setListed, setQuiet, signOut,
-  startEmail, startTelegram, STARS, type Cameras as CameraData, type Me, type Member, type MemberReport,
+  startEmail, startTelegram, STARS, type Cameras as CameraData, type Me, type Member, type MemberReport, withdrawReport,
 } from '../../lib/club';
 import { size, waiting } from '../../lib/reports';
 import Cameras from './Cameras';
@@ -435,7 +435,8 @@ function Ledger({ reports, locale, t, onChange }: { reports: MemberReport[]; loc
                         {t('club.edit')}
                       </button>
                     )}
-                  {r.status !== 'rejected' && !r.joins && <IpctoolCode joins={r.id} locale={locale} t={t} label={t('club.code_add_ipctool')} />}
+                  {r.withdrawable && editing !== r.id && <Withdraw id={r.id} t={t} onDone={onChange} />}
+                  {r.status !== 'rejected' && r.status !== 'withdrawn' && !r.joins && <IpctoolCode joins={r.id} locale={locale} t={t} label={t('club.code_add_ipctool')} />}
                   {r.review_note && r.status !== 'asked' && (
                     <span class="text-[12.5px] text-body"><b class="font-semibold">{t('club.review_note_label')}:</b> {r.review_note}</span>
                   )}
@@ -450,6 +451,29 @@ function Ledger({ reports, locale, t, onChange }: { reports: MemberReport[]; loc
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** Takes a report back, asked twice: its files are deleted for good. */
+function Withdraw({ id, t, onDone }: { id: string; t: BoardsT; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const withdraw = () => {
+    if (!confirm(t('club.withdraw_confirm', { id }))) return;
+    setBusy(true);
+    setError(null);
+    withdrawReport(id)
+      .then(onDone)
+      .catch((err: Error) => setError(t('club.withdraw_failed', { error: err.message })))
+      .finally(() => setBusy(false));
+  };
+  return (
+    <>
+      <button type="button" disabled={busy} class="w-fit cursor-pointer p-0 text-left text-[13px] text-[#a3262e] underline" onClick={withdraw}>
+        {t('club.withdraw')}
+      </button>
+      {error && <span class="text-[12.5px] text-[#a3262e]" role="alert">{error}</span>}
+    </>
   );
 }
 

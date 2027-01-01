@@ -251,7 +251,9 @@ restores the image but never the schema, so keep migrations additive.
   stay as sent. Like takedown it stands the guard down for its transaction,
   and every change is logged in append-only `report_edits`. An edit to a
   report already decided adds a review row `edit`: pending again, off the
-  board until a maintainer accepts it once more, the stars settled then. A report sent from
+  board until a maintainer accepts it once more, the stars settled then. A
+  report never published is its member's to withdraw from `/club`
+  (`Store.Withdraw`, #732), which is how a wrong dump is replaced. A report sent from
   the camera is a member's when it carries a one-time code from `/club`
   (`report_codes`, migration 029), in the note because every ipctool in the
   field can send one: `ipctool upload --note club-XXXX-XXXX`. A code may
