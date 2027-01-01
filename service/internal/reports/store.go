@@ -615,6 +615,12 @@ func Unguarded(ctx context.Context, db *pgxpool.Pool, fn func(pgx.Tx) error) err
 // written when they were paid (report_star_cameras, report_star_parts): the
 // camera stays paid for, so a later report of it is not paid again.
 func (s *Store) Takedown(ctx context.Context, id, by, note string) ([]string, error) {
+	return s.takedown(ctx, id, by, note, nil)
+}
+
+// takedown is Takedown once allowed, when not nil, has agreed to it under
+// the report's lock.
+func (s *Store) takedown(ctx context.Context, id, by, note string, allowed func(pgx.Tx) error) ([]string, error) {
 	if err := s.exists(ctx, id); err != nil {
 		return nil, err
 	}
@@ -624,6 +630,11 @@ func (s *Store) Takedown(ctx context.Context, id, by, note string) ([]string, er
 		// write into a report this takes down.
 		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('report-stars:' || $1, 0))`, id); err != nil {
 			return err
+		}
+		if allowed != nil {
+			if err := allowed(tx); err != nil {
+				return err
+			}
 		}
 		rows, err := tx.Query(ctx, `
 			DELETE FROM report_files WHERE report_id = $1 RETURNING sha256, public_sha256`, id)

@@ -120,6 +120,7 @@
       "edit_add": "Add",
       "edit_answer": "Saving answers the maintainer's question: the report goes back to them.",
       "edit_cancel": "Cancel",
+      "edit_dump_stays": "The flash dump cannot be changed here. If it is the wrong one, withdraw the report and send it again.",
       "edit_remove": "Take out",
       "edit_rereview": "A maintainer has already decided on this report. Once you save, it goes back to them, and it is off the catalogue until they accept it again.",
       "edit_save": "Save",
@@ -392,6 +393,9 @@
       "why_3": "Collect stars for what you document and for keeping a camera on the Open Wall, and your name next to the boards you documented.",
       "why_note": "You don't need an account to browse or download firmware. The site sets no cookie for anyone who doesn't sign in.",
       "why_title": "Why sign in",
+      "withdraw": "Withdraw",
+      "withdraw_confirm": "Withdraw {id}? Its files are deleted for good. You can send the report again afterwards.",
+      "withdraw_failed": "Could not withdraw the report: {error}",
       "your_note": "Your note"
     },
     "console_copied": "Copied",

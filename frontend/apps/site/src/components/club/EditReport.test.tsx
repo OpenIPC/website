@@ -89,5 +89,32 @@ test('a report that has a dump is not offered another', () => {
   const withDump = report({ files: [{ position: 1, kind: 'backup', name: 'backup.bin', bytes: 1 << 20, url: '', points: 10 }] });
   const { container } = render(<EditReport report={withDump} t={t} onSaved={() => {}} onCancel={() => {}} />);
   const values = [...container.querySelectorAll('option')].map((o) => o.value);
-  expect(values).toEqual(['photo', 'boot_log', 'uboot_env', 'firmware']);
+  expect(values).toEqual(['photo', 'boot_log', 'uboot_env', 'note', 'document', 'firmware']);
+});
+
+test('a note file is replaced: the old one out, the new .md in (#732)', async () => {
+  const sent = capture();
+  const saved = vi.fn();
+  const withNote = report({ files: [{ position: 4, kind: 'note', name: 'old.md', bytes: 10, url: '', points: 1 }] });
+  const { container, getByText, getByLabelText } = render(<EditReport report={withNote} t={t} onSaved={saved} onCancel={() => {}} />);
+  fireEvent.click(getByText(/old\.md/));
+  fireEvent.change(container.querySelector('select')!, { target: { value: 'note' } });
+  const input = getByLabelText('Add', { selector: 'input' }) as HTMLInputElement;
+  expect(input.accept).toContain('.md');
+  fireEvent.change(input, { target: { files: [new File(['# new'], 'new.md')] } });
+  fireEvent.click(getByText('Save'));
+  await waitFor(() => expect(saved).toHaveBeenCalled());
+  expect(sent[0].form.getAll('remove')).toEqual(['4']);
+  expect((sent[0].form.get('note') as File).name).toBe('new.md');
+});
+
+test('a dump that cannot be changed says to withdraw, where its sender can', () => {
+  capture();
+  const files: MemberReport['files'] = [{ position: 1, kind: 'backup', name: 'backup.bin', bytes: 1 << 20, url: '', points: 10 }];
+  const hint = /withdraw the report and send it again/;
+  const can = render(<EditReport report={report({ files, withdrawable: true })} t={t} onSaved={() => {}} onCancel={() => {}} />);
+  expect(can.queryByText(hint)).not.toBeNull();
+  cleanup();
+  const cannot = render(<EditReport report={report({ files, status: 'published' })} t={t} onSaved={() => {}} onCancel={() => {}} />);
+  expect(cannot.queryByText(hint)).toBeNull();
 });

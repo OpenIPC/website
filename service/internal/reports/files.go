@@ -145,7 +145,7 @@ func (s *Files) Has(sum string) (bool, error) {
 	return hex.EncodeToString(h.Sum(nil)) == sum, nil
 }
 
-// Remove deletes a stored file. Takedown only, and only once no row names it.
+// Remove deletes a stored file. A takedown's or an edit's only, and only once no row names it.
 func (s *Files) Remove(sum string) error {
 	if !hexSum.MatchString(sum) {
 		return fmt.Errorf("not a sha256: %q", sum)

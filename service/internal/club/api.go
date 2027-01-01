@@ -99,6 +99,7 @@ func (a *API) Handlers() map[string]http.Handler {
 		"POST /api/v1/club/reports/{id}/edit":                   a.post(a.editReport),
 		"GET /api/v1/club/reports/{id}/files/{position}":        http.HandlerFunc(a.file),
 		"GET /api/v1/club/reports/{id}/files/{position}/public": http.HandlerFunc(a.publicCopy),
+		"POST /api/v1/club/reports/{id}/withdraw":               a.post(a.withdrawReport),
 		"GET /api/v1/club/review":                               http.HandlerFunc(a.queue),
 		"POST /api/v1/club/review/{id}":                         a.post(a.decide),
 		"POST /api/v1/club/review/{id}/files/{position}":        a.post(a.reviewPhoto),
@@ -559,6 +560,17 @@ func (a *API) editReport(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// withdrawReport is POST /api/v1/club/reports/{id}/withdraw: the member
+// taking back a report of theirs that was never published. It is on no
+// board, so nothing is listed anew.
+func (a *API) withdrawReport(w http.ResponseWriter, r *http.Request) {
+	m, ok := a.signedIn(w, r)
+	if !ok {
+		return
+	}
+	a.Reports.Withdraw(w, r, m.ID, m.Name+" ("+m.ID+")", r.PathValue("id"))
+}
+
 // reportCode is POST /api/v1/club/reports/code {"joins": "r-..."}: a code
 // for a report sent from the camera -- `ipctool upload --note <code>` -- that
 // makes it the member's, joining one of their reports when joins names it.
@@ -790,7 +802,7 @@ func (a *API) decide(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	d, err := a.Reports.Store().Decide(r.Context(), id, in.Decision, by, in.Note, in.Models, in.Basis, in.NewBoard, in.Markings, in.Revision)
-	if errors.Is(err, reports.ErrChanged) {
+	if errors.Is(err, reports.ErrChanged) || errors.Is(err, reports.ErrWithdrawn) {
 		a.refuse(w, http.StatusConflict, err.Error())
 		return
 	}

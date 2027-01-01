@@ -211,6 +211,7 @@ var routes = []Route{
 	{"web", "POST", "/api/v1/club/reports/{id}/edit"},
 	{"web", "GET", "/api/v1/club/reports/{id}/files/{position}"},
 	{"web", "GET", "/api/v1/club/reports/{id}/files/{position}/public"},
+	{"web", "POST", "/api/v1/club/reports/{id}/withdraw"},
 	{"web", "GET", "/api/v1/club/review"},
 	{"web", "POST", "/api/v1/club/review/{id}"},
 	{"web", "POST", "/api/v1/club/review/{id}/files/{position}"},
