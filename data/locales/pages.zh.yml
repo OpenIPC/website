@@ -360,7 +360,7 @@ zh:
       proj_axnpu_models: "面向爱芯元智 AX620Q 与 AX630C NPU 的目标检测和车牌识别模型。"
       proj_builder: 基于 firmware 构建树、为具体零售摄像头型号构建的固件：每台设备的 defconfig、GPIO 映射、首次启动脚本和排除列表。sysupgrade 为这些摄像头下载的镜像就来自这里。
       proj_camex: "面向嵌入式 Linux 的 UDP/TCP 隧道：NAT 后的摄像头主动连接同一台服务器，并可按名称打开。始终加密，只依赖 libc。"
-      proj_cerberus: "运行在摄像头内部的代理，把摄像头接入私有 WireGuard 网络：通过 OpenIPC 云可在任何地方访问视频、设置和 SSH。源代码在 Prosperity 许可证下提供。"
+      proj_cerberus: "运行在摄像头内部的代理，把摄像头接入私有 WireGuard 网络：通过 OpenIPC 云可在任何地方访问视频、设置和 SSH。源代码以 MIT 许可证开源。"
       proj_chrome_qa: 在无头 Linux GPU 服务器上启用硬件 HEVC 解码的 Chrome，附带通过/失败测试：这个流能播放吗？
       proj_coupler: 在原厂固件与 OpenIPC 之间平滑迁移、并可回退的方案。无需焊接，也不需要特殊技能。
       proj_cpu_models: "面向没有 NPU 的摄像头：在摄像头自身 CPU 上运行的小型人形检测模型。"

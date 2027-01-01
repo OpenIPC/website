@@ -359,7 +359,7 @@
       "proj_axnpu_models": "Object detection and licence plates for the NPU of Axera's AX620Q and AX630C.",
       "proj_builder": "Firmware for named retail cameras, layered on the firmware tree: each device's defconfig, GPIO map, first-boot customizer and excludes. The images sysupgrade fetches for those cameras come from here.",
       "proj_camex": "A UDP/TCP tunnel for embedded Linux: cameras behind NAT connect out to one server and open by name. Always encrypted, and needs only libc.",
-      "proj_cerberus": "An agent inside the camera that puts it on a private WireGuard network, so video, settings and SSH are reachable from anywhere through the OpenIPC cloud. Source available under the Prosperity license.",
+      "proj_cerberus": "An agent inside the camera that puts it on a private WireGuard network, so video, settings and SSH are reachable from anywhere through the OpenIPC cloud. Open source under the MIT license.",
       "proj_chrome_qa": "Chrome with hardware HEVC decoding on a headless Linux GPU server, with a pass/fail driver: does this stream play?",
       "proj_coupler": "The smooth migration path from vendor firmware to OpenIPC and back. No soldering, no special skills.",
       "proj_cpu_models": "Detection for cameras without an NPU: a small person detector that runs on the camera's own CPU.",
