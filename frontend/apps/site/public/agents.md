@@ -214,6 +214,16 @@ instead, in `question`: answer it with a new report sent with
 `answers=<this one's id>` (a report sent signed in to the OpenIPC Club is
 edited from `/club` instead).
 
+To correct a report already sent, point the owner to
+<https://openipc.org/club/>: you cannot change it through this API. The
+report must be theirs there, sent with `club` or claimed with its
+`claim_code`. **Edit** changes the `note` line, adds or takes out photos,
+logs, notes and documents, and adds a flash dump to a report without one.
+ipctool's output and a dump already there stay as sent: if one is wrong, the
+owner can **Withdraw** the report, as long as it was never published and is
+still `pending` or `asked`, and you send it again. Withdrawing deletes its
+files for good.
+
 ## Machine-readable
 
 - `GET https://openipc.org/api/v1/boards`: the whole catalogue (JSON).
