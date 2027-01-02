@@ -443,6 +443,11 @@ func (c *camera) writeFirmware() []string {
 		// volume, making the volumes on an empty UBI partition. urfile is
 		// named for the board, whose build may not be the SoC's (GK7205V510
 		// installs the GK7205V500 one).
+		//
+		// The erase first, on a line of its own: fwupd makes the volumes only
+		// on an empty partition. Over what a vendor's firmware left there UBI
+		// does not attach ("UBI init error 22") and nothing is written.
+		text = append(text, "nand erase.part ubi")
 		fw := "setenv urfile rootfs.ubifs." + c.board + "; run fwupd"
 		if c.fromSD() {
 			fw = "run srcmmc; " + fw

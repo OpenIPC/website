@@ -323,8 +323,8 @@ func TestHandler(t *testing.T) {
 }
 
 // The UBI-only NAND layout (hi3516ev300 and the other HiSilicon/Goke NAND
-// SoCs): the NAND bootloader into a 768 KiB boot partition, then its `run
-// fwupd`, which writes rootfs.ubifs into the rootfs volume; the full image
+// SoCs): the NAND bootloader into a 768 KiB boot partition, then the ubi
+// partition erased and its `run fwupd`, which writes rootfs.ubifs into the rootfs volume; the full image
 // with write.trimffs; and no uknand/urnand/setnand -- OpenIPC's NAND U-Boot
 // defines none.
 func TestUBINandLines(t *testing.T) {
@@ -361,9 +361,12 @@ func TestUBINandLines(t *testing.T) {
 			t.Errorf("U-Boot block:\n%s", uboot)
 		}
 		linux := block(c, "flashing_linux")
-		// OpenIPC U-Boot's own install: rootfs.ubifs into the rootfs volume.
-		if !strings.Contains(linux, "setenv urfile rootfs.ubifs.hi3516ev300; run fwupd") ||
-			strings.Contains(linux, "rootfs.ubi.") || strings.Contains(linux, "nand erase") {
+		// OpenIPC U-Boot's own install: rootfs.ubifs into the rootfs volume,
+		// over a partition erased first, or UBI does not attach to what the
+		// vendor's firmware left in it. By name only: no size is known here.
+		erase := strings.Index(linux, "nand erase.part ubi\n")
+		if erase < 0 || erase > strings.Index(linux, "setenv urfile rootfs.ubifs.hi3516ev300; run fwupd") ||
+			strings.Contains(linux, "rootfs.ubi.") || strings.Count(linux, "nand erase") != 1 {
 			t.Errorf("Linux block:\n%s", linux)
 		}
 		full := block(c, "flashing_everything")
